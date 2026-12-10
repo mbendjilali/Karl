@@ -49,7 +49,7 @@
   .menu .row button { flex: 1; justify-content: center; padding: 0; }
   .menu .check { margin-left: auto; width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(255,255,255,.3); flex: 0 0 auto; position: relative; }
   .menu .on .check { background: var(--acc); border-color: var(--acc); }
-  .menu .on .check::after { content: ''; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid #1b1c19; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .menu .on .check::after { content: ''; position: absolute; left: calc(50% + .6px); top: 43%; width: 4px; height: 8px; box-sizing: content-box; border: solid #1b1c19; border-width: 0 2px 2px 0; transform: translate(-50%, -50%) rotate(45deg); }
   .menu hr { border: 0; border-top: 1px solid rgba(255,255,255,.07); margin: 4px 2px; }
   .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
   .menu .themes button { height: 28px; gap: 7px; font-size: 12px; }
