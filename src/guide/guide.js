@@ -818,10 +818,27 @@ function quete(id) {
 
   const suite = suitesDe(id).filter((x) => D.quetes[x]);
   const proch = prochaine(id);
+  // bouton de fin : se remplit avec les objectifs, s'allume quand tout est fait, fête la quête au clic
+  const clTitre = h('b'), clSous = h('small');
+  const COCHE = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+  const coche = SVG(COCHE); coche.setAttribute('class', 'cloture-coche');
+  const cloture = h('button', { class: 'cloture', onclick: () => terminer() },
+    h('span', { class: 'cloture-fond' }), h('span', { class: 'cloture-rond' }, coche),
+    h('span', { class: 'cloture-txt' }, clTitre, clSous), h('span', { class: 'cloture-fleche', text: '→' }));
+  const suivTxt = proch ? D.quetes[proch].nom : null;
+  const dejaFaite = estFaite(id);   // terminée avant d'ouvrir la page : pas de fête
+
+  function majCloture(nf, total) {
+    const deja = dejaFaite && nf === total, pret = deja || (total > 0 && nf === total), reste = total - nf;
+    cloture.className = 'cloture ' + (deja ? 'deja' : pret ? 'pret' : 'reste');
+    cloture.style.setProperty('--p', total ? nf / total : 1);
+    clTitre.textContent = deja ? 'Quête terminée' : pret ? 'Valider la quête !' : 'Terminer la quête';
+    clSous.textContent = [deja || pret ? null : `${reste} objectif${reste > 1 ? 's' : ''} restant${reste > 1 ? 's' : ''}`,
+      suivTxt ? 'Suivante : ' + suivTxt : null].filter(Boolean).join(' · ');
+  }
   const fin = h('div', { class: 'fin' },
-    h('button', { class: 'bouton', onclick: terminer }, h('span', { text: estFaite(id) ? '✓ Déjà terminée' : '✓ Quête terminée' }),
-      proch ? h('small', { text: 'Suivante : ' + D.quetes[proch].nom + ' →' }) : null),
-    estFaite(id) ? h('button', { class: 'bouton discret', onclick: () => { setQuete(id, { fait: false, obj: [] }); rendre(); } }, 'Recommencer cette quête') : null,
+    cloture,
+    estFaite(id) ? h('a', { class: 'recommencer', onclick: () => { setQuete(id, { fait: false, obj: [] }); rendre(); }, text: 'Recommencer cette quête' }) : null,
     suite.length ? h('div', { class: 'infos-val', style: 'font-size:13px' }, h('span', { class: 'libelle', style: 'margin:0 6px 0 0', text: 'Débloque' }), suite.slice(0, 6).map((x) => lienQ(x))) : null,
     h('p', { class: 'credit', text: 'Données du jeu DOFUS © Ankama Games · extraites par dofusdude' }));
 
@@ -851,6 +868,7 @@ function quete(id) {
     const pos = cour ? lignes.indexOf(cour) + 1 : lignes.length;
     compte.replaceChildren(...(lignes.length ? ['Objectif ', h('b', { text: pos }), ` / ${lignes.length}`] : ['Aucun objectif']));
     jauge.style.width = `${lignes.length ? (100 * nf / lignes.length).toFixed(1) : 100}%`;
+    majCloture(nf, lignes.length);
     if (defiler && cour) {
       const top = cour.getBoundingClientRect().top - $('defile').getBoundingClientRect().top + $('defile').scrollTop - 14;
       $('defile').scrollTo({ top, behavior: 'smooth' });
@@ -867,9 +885,17 @@ function quete(id) {
     enregistrer(); maj(!lignes[i].classList.contains('faite') ? false : true);
   }
   function terminer() {
+    if (cloture.classList.contains('fete')) return;
+    const deja = dejaFaite;
     faireAvecPrerequis(id);
     const p = prochaine(id);
-    go(p ? '#/q/' + p : (c ? '#/cat/' + c.id : '#/'));
+    const suite = () => go(p ? '#/q/' + p : (c ? '#/cat/' + c.id : '#/'));
+    if (deja || matchMedia('(prefers-reduced-motion: reduce)').matches) return transition(suite);
+    lignes.forEach((l) => l.classList.add('faite')); jauge.style.width = '100%';
+    cloture.className = 'cloture pret fete'; cloture.style.setProperty('--p', 1);
+    clTitre.textContent = 'Quête terminée !'; clSous.textContent = p ? 'En route : ' + D.quetes[p].nom : 'Bravo !';
+    eclats(cloture);
+    setTimeout(() => transition(suite), 900);
   }
   maj(false);
   const cour = lignes.find((l) => !l.classList.contains('faite'));
@@ -878,6 +904,24 @@ function quete(id) {
 
 // ---------- navigation ----------
 function page(el) { $('page').replaceChildren(el); }
+// passage d'une page à l'autre : la page sort à gauche, la suivante arrive de la droite
+let entree = false;
+function transition(suite) {
+  const pg = $('page');
+  pg.classList.add('sortie'); entree = true;
+  setTimeout(() => { pg.classList.remove('sortie'); suite(); }, 220);
+}
+// gerbe d'éclats aux couleurs du thème
+function eclats(el) {
+  const r = el.getBoundingClientRect(), cx = r.left + 34, cy = r.top + r.height / 2;
+  for (let i = 0; i < 26; i++) {
+    const a = Math.PI * 2 * Math.random(), d = 50 + Math.random() * 110;
+    const e = h('i', { class: 'eclat' + (i % 3 === 0 ? ' etoile' : '') });
+    e.style.cssText = `left:${cx}px;top:${cy}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 30}px;--r:${Math.random() * 360}deg;--c:var(${['--accent', '--hi', '--halo'][i % 3]});animation-delay:${Math.random() * 80}ms`;
+    document.body.append(e);
+    setTimeout(() => e.remove(), 1100);
+  }
+}
 function go(hash) { if (location.hash === hash) rendre(); else location.hash = hash; }
 const defil = new Map(); // position de défilement par page
 let courant = null;
@@ -902,6 +946,7 @@ function rendre() {
   if (courant !== hsh && memo != null && !(m && m[1] === 'q')) $('defile').scrollTop = memo;
   if (courant !== hsh && m && m[1] === 'q' && !(etat(+m[2]).obj || []).length) $('defile').scrollTop = 0;
   courant = hsh;
+  if (entree) { entree = false; const pg = $('page'); pg.classList.remove('entree'); void pg.offsetWidth; pg.classList.add('entree'); }
   K.vue(hsh);
 }
 window.addEventListener('hashchange', rendre);

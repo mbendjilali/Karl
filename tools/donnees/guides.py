@@ -129,6 +129,10 @@ def calculer():
         elif q['repeatType'] == 0 or repetable_gardee(q):
             g = foyers.get(f"categorie:{q['categoryId']}")
             if g: foyer[qid] = g
+    # quêtes qui demandent un niveau de métier : guide Métiers plutôt que Mon aventure
+    for qid, g in list(foyer.items()):
+        if g == 'progression' and f'quete:{qid}' not in foyers and 'PJ>' in (Q[qid].get('startCriterion') or ''):
+            foyer[qid] = 'theme:Métiers'
     for c in sorted({q['categoryId'] for qid, q in Q.items() if T(q['nameId']) and qid not in foyer and (q['repeatType'] == 0 or repetable_gardee(q))}):
         if f'categorie:{c}' not in foyers and any(Q[x]['categoryId'] == c and x not in par_quete for x in Q if T(Q[x]['nameId'])):
             print('À VÉRIFIER : catégorie', c, 'sans guide dans guides.csv', file=__import__('sys').stderr)

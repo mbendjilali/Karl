@@ -15,7 +15,7 @@ body.jour {
   --fond: radial-gradient(120% 60% at 50% 0%, #fdfaf2 0%, #f6f1e2 60%, #eee6d1 100%);
   --fond-uni: #f6f1e2;
   --barre: rgba(247,242,228,.97);
-  --accent: #b49a5e; --accent-txt: #7f6833; --sur-accent: #fff;
+  --accent: #b49a5e; --accent-txt: #7f6833; --sur-accent: #2f2510;
   --coche-bg: rgba(255,255,255,.85);
   --ico: #9a8048;
 }
@@ -273,3 +273,75 @@ body.jour .danger-zone summary { color: #b8443b; }
 .sur-icone .ico-sur, .sur-icone svg.ico { width: 22px; height: 22px; flex: 0 0 auto; }
 .cond + .cond { margin-top: 6px; }
 .cond .ico-mini { vertical-align: -4px; margin-right: 4px; }
+
+/* ---- éclat des thèmes : tons clair/sombre de l'accent et lueur prise sur l'icône du Dofus ---- */
+:root { --hi: #ecebe6; --lo: #5f5d58; --halo: #b0573a; --halo-rgb: 176,87,58; }
+body.jour { --hi: #efdfb4; --lo: #8c733e; --halo: #e8c766; --halo-rgb: 232,199,102; }
+body.t-emeraude { --hi: #effb4a; --lo: #4f8a12; --halo: #e3f51a; --halo-rgb: 227,245,26; }
+body.t-pourpre { --hi: #fdb00d; --lo: #9c2706; --halo: #f6710b; --halo-rgb: 246,113,11; }
+body.t-turquoise { --hi: #9af2d9; --lo: #24676a; --halo: #3d8fe0; --halo-rgb: 61,143,224; }
+body.t-ocre { --hi: #fff07a; --lo: #b07b14; --halo: #ffd43c; --halo-rgb: 255,212,60; }
+body { background-image: radial-gradient(90% 45% at 105% -5%, rgba(var(--halo-rgb),.16), transparent 70%),
+  radial-gradient(80% 40% at -10% 105%, rgba(var(--accent-rgb),.10), transparent 70%), var(--fond); }
+body.jour { background-image: radial-gradient(90% 45% at 105% -5%, rgba(var(--halo-rgb),.22), transparent 70%), var(--fond); }
+.bouton { background: linear-gradient(135deg, var(--hi) 0%, var(--accent) 45%, var(--lo) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 20px -8px rgba(var(--accent-rgb),.7); text-shadow: 0 1px 0 rgba(255,255,255,.2); }
+.bouton.discret { background: rgba(var(--ink),.08); box-shadow: none; text-shadow: none; }
+.bouton.danger { background: linear-gradient(135deg, #e0665c, #c4403a 50%, #8f2a25); }
+.jauge i, .mini-jauge i, .carte-prog .mini-jauge i, .chapitre .mini-jauge i { background: linear-gradient(90deg, var(--lo), var(--accent) 60%, var(--hi)); }
+.carte-prog { background: linear-gradient(135deg, rgba(var(--accent-rgb),.16), rgba(var(--halo-rgb),.05) 60%, rgba(var(--ink),.03));
+  border: 1px solid rgba(var(--accent-rgb),.28); }
+.obj.courante { background: linear-gradient(135deg, rgba(var(--accent-rgb),.18), rgba(var(--halo-rgb),.08)); }
+.chapitre.ouvert { background: linear-gradient(90deg, rgba(var(--accent-rgb),.13), rgba(var(--ink),.06)); }
+.puce.dofus, .puce.butin { background: linear-gradient(90deg, rgba(var(--accent-rgb),.22), rgba(var(--halo-rgb),.14)); }
+
+/* ---- bouton de fin de quête ---- */
+.cloture { position: relative; overflow: hidden; width: 100%; max-width: 420px; display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px;
+  border-radius: 18px; cursor: pointer; text-align: left; font: inherit; color: rgb(var(--ink));
+  border: 1.5px solid rgba(var(--accent-rgb),.45); background: rgba(var(--ink),.05); transition: transform .15s, box-shadow .3s, border-color .3s; }
+.cloture:hover { transform: translateY(-1px); border-color: var(--accent); }
+.cloture:active { transform: scale(.98); }
+.cloture-fond { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform .45s cubic-bezier(.2,.8,.2,1);
+  background: linear-gradient(90deg, rgba(var(--accent-rgb),.10), rgba(var(--accent-rgb),.24)); }
+.cloture-rond { position: relative; flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  border: 2px dashed rgba(var(--accent-rgb),.6); transition: all .3s; }
+.cloture-coche { width: 22px; height: 22px; fill: none; stroke: var(--accent-txt); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset .35s .05s; }
+.cloture-txt { position: relative; flex: 1; min-width: 0; display: grid; line-height: 1.25; }
+.cloture-txt b { font-size: 15.5px; font-weight: 800; }
+.cloture-txt small { font-size: 12px; font-weight: 600; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cloture-fleche { position: relative; font-size: 20px; font-weight: 800; opacity: .55; transition: transform .25s, opacity .25s; }
+.cloture:hover .cloture-fleche { transform: translateX(3px); opacity: .9; }
+/* tous les objectifs cochés : le bouton s'allume */
+.cloture.pret { border-color: transparent; color: var(--sur-accent);
+  background: linear-gradient(135deg, var(--hi) 0%, var(--accent) 45%, var(--lo) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 10px 26px -8px rgba(var(--accent-rgb),.8), 0 0 0 4px rgba(var(--halo-rgb),.12); animation: pouls 2.2s ease-in-out infinite; }
+.cloture.pret .cloture-fond { background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%); background-size: 250% 100%; animation: reflet 2.6s linear infinite; }
+.cloture.pret .cloture-rond { border: 0; background: var(--sur-accent); box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.cloture.pret .cloture-coche { stroke-dashoffset: 0; stroke: var(--hi); }
+.cloture.pret .cloture-txt small, .cloture.pret .cloture-fleche { opacity: .8; }
+/* quête déjà terminée : calme */
+.cloture.deja { border-color: rgba(var(--accent-rgb),.3); }
+.cloture.deja .cloture-fond { background: rgba(var(--accent-rgb),.10); }
+.cloture.deja .cloture-rond { border-style: solid; background: rgba(var(--accent-rgb),.2); }
+.cloture.deja .cloture-coche { stroke-dashoffset: 0; }
+/* la fête */
+.cloture.fete { animation: hourra .6s cubic-bezier(.3,1.6,.5,1); }
+.cloture.fete .cloture-rond { animation: tampon .5s cubic-bezier(.3,1.8,.5,1); }
+.eclat { position: fixed; z-index: 50; width: 7px; height: 7px; margin: -3.5px; border-radius: 2px; background: var(--c); pointer-events: none;
+  box-shadow: 0 0 6px var(--c); animation: eclat 1s cubic-bezier(.15,.7,.3,1) forwards; }
+.eclat.etoile { width: 9px; height: 9px; border-radius: 50%; }
+@keyframes eclat { 0% { transform: translate(0,0) rotate(0) scale(1.3); opacity: 1; }
+  100% { transform: translate(var(--dx), calc(var(--dy) + 70px)) rotate(var(--r)) scale(.4); opacity: 0; } }
+@keyframes hourra { 0% { transform: scale(1); } 35% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes tampon { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
+@keyframes pouls { 0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 10px 26px -8px rgba(var(--accent-rgb),.8), 0 0 0 4px rgba(var(--halo-rgb),.12); }
+  50% { box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 12px 32px -6px rgba(var(--accent-rgb),.95), 0 0 0 7px rgba(var(--halo-rgb),.08); } }
+@keyframes reflet { 0% { background-position: 150% 0; } 100% { background-position: -100% 0; } }
+.recommencer { font-size: 12.5px; border: 0; color: rgba(var(--ink),.5); }
+.recommencer:hover { color: var(--accent-txt); }
+/* passage d'une quête à l'autre */
+.page.sortie { transition: transform .22s ease-in, opacity .22s ease-in; transform: translateX(-36px); opacity: 0; }
+.page.entree { animation: entree .35s cubic-bezier(.2,.8,.2,1); }
+@keyframes entree { from { transform: translateX(36px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cloture.pret, .cloture.pret .cloture-fond, .page.entree { animation: none; } }
