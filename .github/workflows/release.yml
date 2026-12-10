@@ -57,5 +57,5 @@ jobs:
           if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "v$VERSION" $FICHIERS --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "v$VERSION" $FICHIERS --target "$GITHUB_SHA" --title "Karl $VERSION" --notes "Karl $VERSION" --repo "$GITHUB_REPOSITORY"
+            gh release create "v$VERSION" $FICHIERS --target "$GITHUB_SHA" --title "Karl $VERSION" --notes "Karl $VERSION" --latest --repo "$GITHUB_REPOSITORY"
           fi

@@ -20,6 +20,13 @@ python3 telecharger.py      # dernière version publiée par dofusdude
 python3 build.py            # écrit src/data/quetes-fr.json et progression-fr.json
 ```
 
+Les guides viennent de `tools/donnees/guides.csv` : un guide (Progression, un Dofus ou un
+thème) pour chaque succès de quêtes, ou chaque catégorie de quêtes hors succès. Une quête
+qu'un guide exige est toujours dans ce guide (`tools/donnees/guides.py`).
+
+Icônes : téléchargées à la demande (API dofusdude pour les objets, archive des données pour
+les succès) et gardées dans un cache limité à 50 Mo et 30 jours (`src/images.js`).
+
 Le chemin de progression (`tools/donnees/progression.py`) est calculé pour chaque
 combinaison camp × classe par trois règles : prérequis du jeu (alternatives comprises),
 niveau où la quête devient faisable, puis continuité de la chaîne et proximité.

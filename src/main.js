@@ -31,6 +31,10 @@ let saveTimer = null;
 function saveNow() { clearTimeout(saveTimer); try { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); } catch {} }
 function saveSettings() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 300); }
 
+// ---------- images (icônes d'objets et de succès, © Ankama) : voir images.js ----------
+const images = require('./images');
+images.enregistrer();
+
 // Pas d'accélération matérielle : un guide n'en a pas besoin, et ça évite tout le processus GPU
 app.disableHardwareAcceleration();
 
@@ -279,6 +283,7 @@ app.on('second-instance', reveiller);
 
 app.whenReady().then(() => {
   loadSettings();
+  images.installer(() => app.getPath('userData'), CHEMIN);
   // ancienne entrée de démarrage : sous Windows on passe la main à KarlVeille et on quitte
   if (startHidden && settings.avecDofus && WIN && fs.existsSync(VEILLE)) { setAvecDofus(true); quitting = true; app.quit(); return; }
   // sinon (hors Windows) : pas de fenêtre au démarrage de session, Karl attend Dofus en veille

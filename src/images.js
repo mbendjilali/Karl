@@ -1,0 +1,125 @@
+// Images de Karl (icônes d'objets et de succès, © Ankama Games, via dofusdude),
+// servies par l'adresse karl-img://item/<icône>.png et karl-img://succes/<icône>.png.
+const { protocol, net } = require('electron');
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+
+// à appeler avant app.whenReady()
+function enregistrer() {
+  protocol.registerSchemesAsPrivileged([{ scheme: 'karl-img', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
+}
+// Téléchargées à la demande puis gardées en cache, sans laisser le cache grossir :
+// 50 Mo au plus (les moins récemment utilisées partent d'abord), rien de plus de 30 jours sans usage,
+// et tout est vidé quand la version des données du jeu change.
+const CACHE_MAX = 50 * 1024 * 1024, CACHE_GARDE = 40 * 1024 * 1024, CACHE_JOURS = 30;
+let dossierDonnees = null, fichierVersion = null;
+const cacheDir = () => path.join(dossierDonnees(), 'images');
+let versionJeu = null;
+function lireVersionJeu() {
+  if (versionJeu) return versionJeu;
+  try { versionJeu = JSON.parse(fs.readFileSync(fichierVersion, 'utf8')).version; } catch { versionJeu = '?'; }
+  return versionJeu;
+}
+function fichiersCache(dir = cacheDir()) {
+  const out = [];
+  let noms = [];
+  try { noms = fs.readdirSync(dir, { withFileTypes: true }); } catch { return out; }
+  for (const n of noms) {
+    const f = path.join(dir, n.name);
+    if (n.isDirectory()) out.push(...fichiersCache(f));
+    else if (n.name.endsWith('.png')) { try { const s = fs.statSync(f); out.push({ f, taille: s.size, vu: s.mtimeMs }); } catch {} }
+  }
+  return out;
+}
+function nettoyerCache() {
+  const dir = cacheDir();
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    const marque = path.join(dir, 'version.txt');
+    const v = lireVersionJeu();
+    if ((fs.existsSync(marque) ? fs.readFileSync(marque, 'utf8') : '') !== v) {   // nouvelle version du jeu : tout repart de zéro
+      fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(marque, v);
+      return;
+    }
+    const limite = Date.now() - CACHE_JOURS * 86400000;
+    let fichiers = fichiersCache().filter((x) => { if (x.vu < limite) { try { fs.unlinkSync(x.f); } catch {} return false; } return true; });
+    let total = fichiers.reduce((s, x) => s + x.taille, 0);
+    if (total > CACHE_MAX) {
+      for (const x of fichiers.sort((a, b) => a.vu - b.vu)) {
+        if (total <= CACHE_GARDE) break;
+        try { fs.unlinkSync(x.f); total -= x.taille; } catch {}
+      }
+    }
+  } catch {}
+}
+const toucher = (f) => { const t = new Date(); try { fs.utimesSync(f, t, t); } catch {} };
+const enCours = new Map();
+async function telecharger(url) {
+  const r = await net.fetch(url);
+  if (!r.ok) throw new Error(String(r.status));
+  return Buffer.from(await r.arrayBuffer());
+}
+// Pack des icônes de succès (une archive .tar.gz publiée avec les données du jeu)
+async function packSucces(forcer = false) {
+  const dir = path.join(cacheDir(), 'succes');
+  if (fs.existsSync(path.join(dir, 'ok')) && !forcer) return dir;
+  if (enCours.has('succes')) return enCours.get('succes');
+  const p = (async () => {
+    const gz = await telecharger(`https://github.com/dofusdude/dofus3-main/releases/download/${lireVersionJeu()}/achievement_images.tar.gz`);
+    const tar = zlib.gunzipSync(gz), ids = [];
+    fs.mkdirSync(dir, { recursive: true });
+    for (let o = 0; o + 512 <= tar.length;) {                 // lecture d'une archive tar
+      const nom = tar.toString('utf8', o, o + 100).replace(/\0.*$/s, '');
+      if (!nom) break;
+      const taille = parseInt(tar.toString('utf8', o + 124, o + 136).replace(/\0.*$/s, '').trim() || '0', 8);
+      const m = nom.match(/(\d+)-\d+\.png$/);
+      if (m) { fs.writeFileSync(path.join(dir, m[1] + '.png'), tar.subarray(o + 512, o + 512 + taille)); ids.push(m[1]); }
+      o += 512 + Math.ceil(taille / 512) * 512;
+    }
+    fs.writeFileSync(path.join(dir, 'ok'), JSON.stringify(ids));   // les icônes que contient le pack
+    return dir;
+  })().finally(() => enCours.delete('succes'));
+  enCours.set('succes', p);
+  return p;
+}
+async function image(type, id) {
+  if (!/^\d+$/.test(id)) throw new Error('id');
+  if (type === 'succes') {
+    let f = path.join(await packSucces(), id + '.png');
+    if (!fs.existsSync(f)) {   // effacée par le nettoyage alors que le pack la contient : on le reprend une fois
+      let liste = [];
+      try { liste = JSON.parse(fs.readFileSync(path.join(path.dirname(f), 'ok'), 'utf8')); } catch {}
+      if (liste.includes(id)) f = path.join(await packSucces(true), id + '.png');
+    }
+    return f;
+  }
+  if (type !== 'item') throw new Error('type');
+  const f = path.join(cacheDir(), 'item', id + '.png');
+  if (fs.existsSync(f)) return f;
+  const cle = 'item' + id;
+  if (!enCours.has(cle)) enCours.set(cle, (async () => {
+    const buf = await telecharger(`https://api.dofusdu.de/dofus3/v1/img/item/${id}-128.png`);
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, buf);
+    return f;
+  })().finally(() => enCours.delete(cle)));
+  return enCours.get(cle);
+}
+function installer(dossier, fichier) {
+  dossierDonnees = dossier; fichierVersion = fichier;
+  nettoyerCache();
+  setInterval(nettoyerCache, 24 * 3600 * 1000);
+  protocol.handle('karl-img', async (req) => {
+    try {
+      const u = new URL(req.url);                              // karl-img://item/23040.png
+      const f = await image(u.hostname, u.pathname.replace(/^\/|\.png$/g, ''));
+      if (!fs.existsSync(f)) return new Response(null, { status: 404 });
+      toucher(f);
+      return new Response(fs.readFileSync(f), { headers: { 'content-type': 'image/png', 'cache-control': 'max-age=86400' } });
+    } catch { return new Response(null, { status: 404 }); }
+  });
+}
+
+
+module.exports = { enregistrer, installer, nettoyerCache, image, _cache: () => cacheDir() };

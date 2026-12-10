@@ -10,12 +10,12 @@ def obj(o):
     p=o['parameters']; t=o['typeId']; a=[p[f'parameter{k}'] for k in range(5)]
     r={'t':t}
     if t in (1,9): r['npc']=name(NPC,a[0])
-    elif t in (2,3): r.update(npc=name(NPC,a[0]), item=name(IT,a[1]), iid=a[1], n=a[2] or 1)
+    elif t in (2,3): r.update(npc=name(NPC,a[0]), item=name(IT,a[1]), iid=a[1], n=a[2] or 1, ic=IT.get(a[1],{}).get('iconId'))
     elif t==4: r['txt']=T(a[0])
     elif t==5: r['zone']=name(SUB,a[0])
-    elif t in (6,14,16): r.update(mob=name(MON,a[0]), n=a[1] or 1)
+    elif t in (6,14,16): r.update(mob=name(MON,a[0]), mid=a[0], n=a[1] or 1)
     elif t==12: r.update(npc=name(NPC,a[0]), mob=name(MON,a[1]))
-    elif t==17: r.update(item=name(IT,a[0]), iid=a[0], n=a[1] or 1)
+    elif t==17: r.update(item=name(IT,a[0]), iid=a[0], n=a[1] or 1, ic=IT.get(a[0],{}).get('iconId'))
     else: r['txt']=T(a[0])
     c=pos(o['mapId']) if o.get('mapId') else None
     if c: r['pos']=[c[0],c[1]]; r['lieu']=c[2]
@@ -61,12 +61,60 @@ for q in quetes.values():
             if i and i in REC and i not in recettes:
                 r=REC[i]
                 recettes[i]={'metier':T(JOBS.get(r['jobId'],{}).get('nameId')),'niv':r.get('resultLevel',1),
-                             'ing':[[n,name(IT,x)] for x,n in zip(r['ingredientIds']['Array'],r['quantities']['Array'])]}
+                             'ing':[[n,name(IT,x),IT.get(x,{}).get('iconId')] for x,n in zip(r['ingredientIds']['Array'],r['quantities']['Array'])]}
+# où trouver les objets à apporter : butin (meilleurs taux, sans archimonstres ni boss sauf s'ils sont seuls) et récolte
+DONJ=table('dungeons')
+BOSS={b:d['id'] for d in DONJ.values() for b in d.get('bosses',{}).get('Array',[])}
+ARCHI=78
+def zones(m, n=2):
+    ids=([m['favoriteSubareaId']] if m.get('favoriteSubareaId') else [])+[s for s in m.get('subareas',{}).get('Array',[]) if s!=m.get('favoriteSubareaId')]
+    return [T(SUB[s]['nameId']) for s in ids if s in SUB][:n]
+sources={}
+for q in quetes.values():
+    for e in q['etapes']:
+        for o in e['obj']:
+            i=o.get('iid')
+            if o['t'] not in (2,3) or not i or i in sources or i not in IT: continue
+            it=IT[i]; butin=[]
+            for mid in it.get('dropMonsterIds',{}).get('Array',[]):
+                m=MON.get(mid)
+                if not m: continue
+                d=[x for x in m.get('drops',{}).get('Array',[]) if x['objectId']==i]
+                if not d: continue
+                pct=max(d[0].get('percentDropsForGrades',{}).get('Array',[0]) or [d[0].get('maxDropPercentage',0)])
+                special = m.get('race')==ARCHI or mid in BOSS
+                # monstres d'événement (Halouine, Nowel, Vulkania, Pwâk, Temporis…) : après les autres
+                special = special or bool(re.search(r"Halouine|Nowel|Vulkania|Pwâk|Temporis|vénementiel", T(m['nameId']) + ' ' + T(table('monster_races').get(m.get('race'),{}).get('nameId'))))
+                zs=zones(m, 4); zn=[z for z in zs if not z.startswith('Expédition')]
+                butin.append((special, not zn, -pct, T(m['nameId']), pct, (zn or zs)[:2], BOSS.get(mid)))
+            normaux=[b for b in butin if not b[0]]
+            vus=set(); choisis=[]
+            for b in sorted(normaux or butin):          # un même monstre (variantes) une seule fois
+                if b[3] in vus: continue
+                vus.add(b[3]); choisis.append(b)
+            choisis=choisis[:3]
+            recolte=sorted(it.get('resourcesBySubarea',{}).get('Array',[]), key=lambda v:-v['values']['Array'][1])
+            s={}
+            if choisis: s['butin']=[[b[3], round(b[4],2), b[5]] + ([T(DONJ[b[6]]['nameId'])] if b[6] else []) for b in choisis]
+            if recolte: s['recolte']=[T(SUB[v['values']['Array'][0]]['nameId']) for v in recolte[:3] if v['values']['Array'][0] in SUB]
+            if s: sources[i]=s
+# donjons des boss à vaincre dans les quêtes
+donjons={}
+for q in quetes.values():
+    for e in q['etapes']:
+        for o in e['obj']:
+            if o.get('mid') in BOSS:
+                d=DONJ[BOSS[o['mid']]]; o['donjon']=d['id']
+                if d['id'] not in donjons:
+                    l=pos(d.get('entranceMapId'))
+                    donjons[d['id']]={'nom':T(d['nameId']),'niv':d.get('optimalPlayerLevel') or d.get('minLevel'),'min':d.get('minLevel'),
+                                      'pos':[l[0],l[1]] if l else None,'lieu':l[2] if l else '',
+                                      'cles':[[x['quantity'],name(IT,x['id'])] for x in d.get('requiredObjects',{}).get('Array',[])]}
 cats=[{'id':c['id'],'nom':T(c['nameId']),'ordre':c['order'],
        'quetes':[i for i in c['questIds']['Array'] if i in quetes]} for c in C.values()]
 cats=[c for c in cats if c['quetes']]; cats.sort(key=lambda c:c['ordre'])
 out={'source':'Données du jeu DOFUS © Ankama Games, extraites par dofusdude (github.com/dofusdude/dofus3-main)',
-     'recettes':recettes,
+     'recettes':recettes,'sources':sources,'donjons':donjons,
      'version':open(D+'VERSION').read().strip() if os.path.exists(D+'VERSION') else '?','categories':cats,'quetes':quetes}
 sortie=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','src','data','quetes-fr.json')
 json.dump(out,open(sortie,'w'),ensure_ascii=False,separators=(',',':'))

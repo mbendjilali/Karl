@@ -62,6 +62,12 @@ def besoins(node, camp, classe=0, ok=None):
         m = re.match(r'(Q[fac])=(\d+)$', a)
         if m:                                                       # quête finie / en cours : à faire avant
             return ({int(m.group(2))}, 0) if ok is None or ok(int(m.group(2))) else None
+        m = re.match(r'Qo[>=](\d+)$', a)                             # objectif d'une quête atteint : la quête est à faire
+        if m:
+            o = table('quest_objectives').get(int(m.group(1)))
+            q = S.get(o['stepId'], {}).get('questId') if o else None
+            if q: return ({q}, 0) if ok is None or ok(q) else None
+            return (set(), 0)
         m = re.match(r'Ps=(\d)$', a)
         if m: return (set(), 0) if camp is None or (camp and int(m.group(1)) == camp) else None
         m = re.match(r'PG=(\d+)$', a)
@@ -139,7 +145,7 @@ for _qid, _q in Q.items():
     for _b in re.findall(r'Qf!(\d+)', _q.get('startCriterion', '')):
         EXCLUSIONS[_qid].add(int(_b)); EXCLUSIONS[int(_b)].add(_qid)
 
-def construire(camp, classe, ordre_choisi=0):
+def construire(camp, classe, ordre_choisi=0, base_ids=None):
     crit = {qid: parse(q.get('startCriterion', '')) for qid, q in Q.items()}
     interdites = set(x for x in ORDRES.get(camp, []) if x != ordre_choisi)   # les autres ordres
     besoin = {qid: (None if qid in interdites else besoins(c, camp, classe)) for qid, c in crit.items()}
@@ -201,7 +207,10 @@ def construire(camp, classe, ordre_choisi=0):
 
     # quêtes du chemin
     essentielles = set().union(*(j['quetes'] for j in jalons if j['possible']))
-    base = {qid for qid, q in Q.items() if T(q['nameId']) and q['categoryId'] not in EXCLUS and q['repeatType'] == 0 and faisable(qid)}
+    if base_ids is not None:   # contenu des guides (guides.py)
+        base = {qid for qid in base_ids if qid in Q and faisable(qid)}
+    else:
+        base = {qid for qid, q in Q.items() if T(q['nameId']) and q['categoryId'] not in EXCLUS and q['repeatType'] == 0 and faisable(qid)}
     chemin = fermeture(base | essentielles, set())
     # quêtes exclusives : on en garde une (celle d'un Dofus, puis celle dont d'autres dépendent, puis la plus ancienne)
     alt = collections.defaultdict(list)
@@ -264,15 +273,17 @@ if __name__ == '__main__':
         print(f"  {j['nom']:27} {'obtenable niv ' + str(j['niveau']) if j.get('apres') else ('IMPOSSIBLE' if not j['possible'] else 'sans quête'):18} équip {j.get('equip')}  {len(j['quetes']):4} quêtes  ({j['source']} {j['sourceNom']})  autres: {j['autres'][:3]}")
 
 def exporter(sortie):
+    import guides as G
+    g = G.calculer()
+    tout = set().union(*map(set, g['membres'].values()))
     B = table('breeds'); C = table('quest_categories')
     classes = sorted(B)
     variantes = {}
     for camp in (0, 1, 2):
         for od in (ORDRES.get(camp) or [0]):
             for cl in classes:
-                r = construire(camp, cl, od)
+                r = construire(camp, cl, od, tout)
                 jal = []
-                # début d'un Dofus : niveau de la première quête qui lui est propre
                 deja = set()
                 for j in sorted(r['jalons'], key=lambda j: (j.get('niveau') or 999)):
                     propres = [x for x in j['quetes'] if x not in deja]
@@ -280,16 +291,28 @@ def exporter(sortie):
                     deja |= j['quetes']
                 for j in sorted(r['jalons'], key=lambda j: ((j.get('niveau') or j.get('equip') or 999) if j['possible'] else 999, j['nom'])):
                     saison = sorted({T(C[Q[x]['categoryId']]['nameId']) for x in j['quetes'] if Q[x]['categoryId'] in SAISON})
-                    hors = sorted({T(C[Q[x]['categoryId']]['nameId']) for x in j['quetes'] if Q[x]['categoryId'] in HORS_GUIDE})
                     jal.append({'nom': j['nom'], 'item': j['item'], 'apres': j.get('apres'), 'niv': j.get('niveau'), 'debut': j.get('debut'),
                                 'equip': j.get('equip') or IT[j['item']].get('level'), 'possible': bool(j['possible']),
                                 'src': ('Quête ' if j['source'] == 'quete' else 'Succès ') + j['sourceNom'],
-                                'nq': len(j['quetes']), 'autres': j['autres'], 'saison': saison, 'hors': hors, 'quetes': sorted(j['quetes'])})
+                                'nq': len(j['quetes']), 'saison': saison, 'quetes': sorted(j['quetes'])})
                 variantes[f'{camp}-{cl}-{od}'] = {'ordre': [[x, r['neff'][x]] for x in r['ordre']], 'jalons': jal,
                                                   'alt': {str(k): v for k, v in r['alt'].items()}}
                 print(camp, od, cl, len(r['ordre']), 'quêtes', file=sys.stderr)
+    # guides : Progression, un par Dofus obtenable par quêtes, un par thème
+    dofus = {}
+    for v in variantes.values():
+        for j in v['jalons']:
+            if j['possible']: dofus[j['nom']] = j['item']
+    themes = sorted({k for k in g['membres'] if k.startswith('theme:')})
+    liste = [{'cle': 'progression', 'nom': 'Progression', 'type': 'progression'}]
+    liste += [{'cle': 'dofus:' + n, 'nom': n, 'type': 'dofus', 'item': it, 'icone': IT[it].get('iconId'), 'equip': IT[it].get('level')}
+              for n, it in sorted(dofus.items(), key=lambda x: (IT[x[1]].get('level', 0), x[0]))]
+    liste += [{'cle': k, 'nom': k[6:], 'type': 'theme'} for k in themes]
     out = {'source': 'Chemin calculé par Karl à partir des données du jeu DOFUS © Ankama Games (dofusdude)',
+           'version': open(D + 'VERSION').read().strip() if os.path.exists(D + 'VERSION') else '?',
            'tranches': TRANCHES, 'classes': [{'id': c, 'nom': T(B[c]['shortNameId'])} for c in classes],
            'ordres': {str(k): [{'id': x, 'nom': T(Q[x]['nameId']).replace('Apprentissage : ', '')} for x in v] for k, v in ORDRES.items()},
-           'saison': sorted(SAISON), 'horsGuide': sorted(HORS_GUIDE), 'variantes': variantes}
+           'saison': sorted(SAISON), 'horsGuide': sorted(HORS_GUIDE),
+           'guides': liste, 'membres': g['membres'], 'donjons': g['donjons'], 'donjonsGuide': g['donjonsGuide'],
+           'succes': g['succes'], 'variantes': variantes}
     json.dump(out, open(sortie, 'w'), ensure_ascii=False, separators=(',', ':'))

@@ -13,53 +13,49 @@ INSTALLER
   "Informations complémentaires" > "Exécuter quand même".
   Désinstaller : Paramètres Windows > Applications > Karl.
 
-LE GUIDE
-  - Accueil : recherche (nom de quête, PNJ, objet, monstre), quêtes en cours,
-    et le livre de quêtes classé comme dans le jeu (Astrub, Frigost, Srambad…),
-    avec ta progression par catégorie.
-  - Dans une catégorie, les quêtes sont dans l'ordre où elles se débloquent
-    (prérequis d'abord, puis niveau). "après : …" indique ce qu'il faut finir
-    avant. "Masquer les terminées" allège la liste.
-  - Le rond à gauche d'une quête la marque comme terminée, ainsi que toute sa
-    chaîne de prérequis : pour reprendre ta progression, coche la dernière
-    quête faite de chaque suite, Karl coche tout ce qui la précède.
-  - Page d'une quête : PNJ de départ et position, prérequis, puis chaque
-    objectif (parler à, apporter, vaincre, se rendre à, fabriquer…) avec sa
-    position et sa zone.
-  - Les actions répétées qui se suivent (fabriquer, apporter au même PNJ,
-    vaincre) sont regroupées dans une seule carte. Les objets à fabriquer
-    ont leur recette : métier, niveau et ingrédients.
-  - Clique sur un objectif pour le cocher (et ceux d'avant) : le suivant
-    remonte en haut, surligné "EN COURS". "Objectif x / y" reste affiché.
-  - Clique sur une position [x,y] : la commande /travel est copiée, colle-la
-    dans le chat du jeu.
-  - "Quête terminée" ouvre directement la suite (la quête qu'elle débloque),
-    sinon la prochaine quête non faite de la catégorie.
-  - Ta progression est enregistrée sur ton PC (progression.json, dans le
-    dossier de données de Karl). La dernière page ouverte est rouverte.
+LES GUIDES (accueil)
+  - Progression 1 → 200 : ton chemin principal, calculé pour ta classe, ton
+    alignement et ton ordre (réglages du personnage).
+  - Un guide par Dofus : seulement les quêtes qu'il exige, dans l'ordre où
+    elles se débloquent, avec où il devient obtenable et son niveau pour
+    l'équiper.
+  - Des guides thématiques pour ce qui n'est pas de la progression : Krosmoz,
+    îles saisonnières (Nowel, Vulkania, Pwâk), événements, avis de recherche,
+    Justiciers, Almanax, Temporis…
+  - Une quête cochée l'est partout (guides, succès, livre de quêtes).
+  - Dans un guide : "▶ Prochaine quête" (à ta portée selon ton niveau),
+    chapitres par niveaux, "Masquer les terminées" (les chapitres finis
+    disparaissent aussi), et "Quête terminée" passe à la suivante du guide.
+  - Le rond à gauche d'une quête la marque comme terminée, avec toute sa
+    chaîne de prérequis.
 
-PROGRESSION 1 → 200
-  - En haut de l'accueil : choisis ta classe et ton alignement (Bonta,
-    Brâkmar ou neutre) ; Karl calcule ton chemin de quêtes du niveau 1 au 200.
-  - Le chemin suit trois règles, à partir des données du jeu : une quête vient
-    après ses prérequis ; elle est placée au niveau où elle devient faisable ;
-    à niveau égal, on enchaîne la suite de la quête précédente, sinon la quête
-    la plus proche. Les quêtes de ton camp et de ta classe seulement.
-  - "▶ Prochaine quête" ouvre la première quête non faite du chemin, et
-    "Quête terminée" passe à la suivante du chemin.
-  - Les Dofus apparaissent dans le chemin à l'endroit où ils deviennent
-    obtenables : succès ou quête qui les donne, niveaux de ses quêtes,
-    niveau pour l'équiper, objectifs hors quêtes, contenu saisonnier.
-  - "Seulement les quêtes des Dofus" ne garde que ce qui mène aux Dofus.
-  - Ordre d'alignement : les trois ordres de ton camp s'excluent (Disciple de
-    Ménalt, Jiva ou Silvosse ; Djaul, Hécate ou Brumaire) ; le chemin ne suit
-    que celui que tu choisis. Karl le détecte si tu as importé ta progression.
-  - Quêtes exclusives (« l'une ou l'autre ») : une seule est dans le chemin ;
-    si tu as fait l'autre, elle compte comme faite.
-  - Pas d'avis de recherche dans le chemin, sauf celui qu'une quête exige.
-  - Ton niveau (réglages du personnage) : "Prochaine quête" propose la
-    première quête non faite à ta portée ; les quêtes au-dessus de ton niveau
-    sont grisées.
+SUCCÈS
+  Les succès de quêtes, rangés par guide, avec leur icône et ta progression.
+  Un succès est fait quand toutes ses quêtes le sont. Les succès de monstres
+  et de donjons ne sont pas dans Karl.
+
+PAGE D'UNE QUÊTE
+  - PNJ de départ et position, prérequis, quêtes au choix (exclusives).
+  - Chaque objectif avec sa position et sa zone ; les actions répétées qui se
+    suivent sont regroupées en une carte.
+  - Objets à fabriquer : recette (métier, niveau, ingrédients).
+  - Objets à apporter : où les trouver (récolte, puis butin des monstres,
+    meilleurs taux d'abord, sans archimonstres ni boss sauf s'ils sont seuls).
+  - Boss de donjon : nom du donjon, entrée, clé à apporter.
+  - Clique sur une position [x,y] : la commande /travel est copiée.
+  - Coche un objectif (et ceux d'avant) : le suivant remonte, "EN COURS".
+
+RÉGLAGES DU PERSONNAGE
+  Classe, alignement (Bonta, Brâkmar ou neutre), ordre d'alignement (les
+  trois ordres d'un camp s'excluent) et niveau. Les quêtes exclusives
+  (« l'une ou l'autre ») : une seule est dans les guides ; si tu as fait
+  l'autre, elle compte comme faite.
+
+IMAGES
+  Les icônes (objets, Dofus, succès) sont téléchargées au premier besoin puis
+  gardées sur ton PC : 50 Mo au plus, rien de plus de 30 jours sans usage, et
+  tout est renouvelé quand les données du jeu changent. Sans internet, Karl
+  marche sans les icônes.
 
 IMPORTER TA PROGRESSION (Progression › Importer ma progression)
   - Depuis Duffus : ouvre duffus.fr/guide-complet connecté, F12 › Console,

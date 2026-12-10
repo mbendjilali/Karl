@@ -69,7 +69,7 @@ b { font-weight: 700; }
 .rond { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(var(--ink),.25); background: var(--coche-bg); position: relative; }
 .rond:hover { border-color: var(--accent); }
 .faite .rond { background: var(--accent); border-color: var(--accent); }
-.faite .rond::after, .faite > .coche::after { content: ''; position: absolute; left: 6.5px; top: 2.5px; width: 5px; height: 10px; border: solid var(--sur-accent); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.faite .rond::after, .faite > .coche::after { content: ''; position: absolute; left: 50%; top: 45%; width: 5px; height: 10px; border: solid var(--sur-accent); border-width: 0 2.5px 2.5px 0; transform: translate(-50%, -50%) rotate(45deg); }
 .ligne.encours .rond { border-color: var(--accent); background: linear-gradient(90deg, rgba(180,220,100,.5) 50%, transparent 50%); }
 .puce { display: inline-block; padding: 0 6px; margin-left: 4px; border-radius: 99px; background: rgba(var(--ink),.08); font-size: 10.5px; font-weight: 700; color: rgba(var(--ink),.6); vertical-align: 1px; }
 .filtre { display: flex; justify-content: flex-end; margin: -4px 0 8px; }
@@ -99,7 +99,7 @@ b { font-weight: 700; }
 .coche { position: absolute; top: 13px; right: 12px; width: 19px; height: 19px; border-radius: 6px; border: 1px solid rgba(var(--ink),.2); background: var(--coche-bg); }
 .obj.faite { opacity: .4; }
 .obj.faite .coche { background: var(--accent); border-color: var(--accent); }
-.obj.faite .coche::after { left: 6px; top: 2px; }
+
 .obj.courante { background: rgba(180,220,100,.16); box-shadow: 0 0 0 2px var(--accent), 0 0 22px rgba(180,220,100,.28); margin-top: 8px; }
 .obj.courante::before { content: 'EN COURS'; position: absolute; top: -9px; left: 12px; padding: 1px 7px; border-radius: 99px;
   background: var(--accent); color: var(--sur-accent); font: 800 9.5px Barlow, 'Segoe UI', sans-serif; letter-spacing: 1px; }
@@ -181,3 +181,37 @@ body.jour .jalon-saison { color: #a5621b; }
 .recette[open] summary::before { content: '▾ '; }
 .recette-ing { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 2px; color: rgba(var(--ink),.8); }
 .recette-ing b { color: rgb(var(--ink)); }
+
+/* Guides, Dofus, succès */
+.grille-dofus { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.tuile { position: relative; display: grid; justify-items: center; gap: 2px; padding: 8px 4px 9px; border-radius: 12px; background: rgba(var(--ink),.045); cursor: pointer; text-align: center; }
+.tuile:hover { background: rgba(var(--ink),.08); }
+.tuile.fini { background: rgba(180,220,100,.12); }
+.tuile .mini-jauge { position: absolute; left: 8px; right: 8px; bottom: 4px; height: 2px; border-radius: 2px; background: rgba(var(--ink),.06); overflow: hidden; }
+.tuile .mini-jauge i { display: block; height: 100%; background: var(--accent); }
+.ico-tuile { width: 40px; height: 40px; object-fit: contain; }
+.tuile-nom { font-size: 12px; font-weight: 700; line-height: 1.15; }
+.tuile-sous { font-size: 10.5px; color: rgba(var(--ink),.5); }
+.ico-guide, .ico-jalon { flex: 0 0 auto; width: 30px; height: 30px; object-fit: contain; }
+.ico-succes { flex: 0 0 auto; width: 30px; height: 30px; object-fit: contain; }
+.ligne > svg.ico { flex: 0 0 auto; width: 24px; height: 24px; fill: none; stroke: var(--ico); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.titre-guide { display: flex; align-items: center; gap: 10px; }
+.titre-guide .titre { margin-bottom: 8px; }
+.ico-titre { width: 44px; height: 44px; object-fit: contain; margin-bottom: 8px; }
+.ico-mini { width: 20px; height: 20px; object-fit: contain; vertical-align: -5px; margin-right: 4px; }
+.ico-ing { width: 16px; height: 16px; object-fit: contain; vertical-align: -3px; margin-right: 3px; }
+img.sans-image { visibility: hidden; width: 0 !important; margin: 0 !important; }
+.livre > summary { cursor: pointer; list-style: none; }
+.livre > summary::-webkit-details-marker { display: none; }
+.livre > summary::after { content: ' ▸'; }
+.livre[open] > summary::after { content: ' ▾'; }
+.groupe-succes { margin: 8px 0; }
+.groupe-succes > summary { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; background: rgba(var(--ink),.07); cursor: pointer; list-style: none; font-weight: 800; font-size: 14px; }
+.groupe-succes > summary::-webkit-details-marker { display: none; }
+.groupe-succes > summary > span:first-child { flex: 1; }
+.groupe-succes > .liste { margin: 6px 0 0 8px; }
+.sources { margin-top: 3px; font-size: 12.5px; color: rgba(var(--ink),.75); line-height: 1.4; }
+.sources-lbl { display: inline-block; padding: 0 6px; border-radius: 99px; background: rgba(var(--ink),.08); font-size: 10.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: rgba(var(--ink),.6); }
+.donjon { display: flex; gap: 8px; align-items: flex-start; margin-top: 6px; padding: 7px 10px; border-radius: 10px; background: rgba(224,163,90,.1); border: 1px solid rgba(224,163,90,.25); font-size: 13px; }
+.donjon svg.ico { flex: 0 0 auto; width: 18px; height: 18px; fill: none; stroke: #e0a35a; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-top: 1px; }
+.filtre { gap: 10px; }
