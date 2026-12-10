@@ -465,3 +465,25 @@ body.jour::before { background-image: radial-gradient(90% 45% at 105% -5%, rgba(
 .prep-donjon::after, .session::after, .en-cours::after, .butin-info::after, .perso::after, .groupe-succes > summary::after, .cloture::after,
 .cimetiere::after, .vide::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--fond-uni); pointer-events: none; }
 .ligne.lancer::after { opacity: var(--a-fond, 1); }
+
+/* fondu progressif du fond ; coins arrondis (la fenêtre transparente n'a plus ceux de Windows) */
+body::before { transition: opacity .8s ease; border-radius: 0 0 9px 9px; }
+html, body { border-radius: 0 0 9px 9px; overflow: hidden; }
+
+/* ---- « Préparer » compact ---- */
+.prep-quete, .prep-donjon { padding: 7px 10px; border-radius: 12px; }
+.prep-titre { font-size: 13.5px; margin-bottom: 1px; }
+.prep-objet { padding: 3px 0 2px; font-size: 13px; border-top: 0; }
+.prep-objet .ico-mini { width: 18px; height: 18px; }
+.prep-objet .sources { margin: 0 0 0 23px; font-size: 11.5px; line-height: 1.35; color: rgba(var(--ink),.62); }
+.prep-objet .sources > div { display: inline; }
+.prep-objet .sources > div + div::before { content: ' · '; }
+.prep-objet .sources-lbl { font-size: 9.5px; padding: 0 5px; }
+.prep-objet .recette { margin: 1px 0 0 23px; font-size: 12px; }
+.prep-objet .recette-ing > span { padding: 1px 0; font-size: 12px; }
+.prep-objet .recette-ing .sources { margin-left: 22px; }
+.prep-donjon .boss-tete { gap: 8px; }
+.boss-portrait.petit { width: 44px; height: 44px; }
+.prep-donjon .boss-donjon { font-size: 13px; margin: 0; }
+.prep-donjon .boss-sous { font-size: 11.5px; }
+.prep-donjon .prep-objet { margin-top: 4px; padding-top: 4px; }

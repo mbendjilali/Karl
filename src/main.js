@@ -107,13 +107,14 @@ function sendState() {
 }
 
 // Opacité : la fenêtre entière suit le réglage (cadres et texte) ; le fond de la page est 5 points plus
-// transparent. Sans la souris depuis 2 s, tout baisse de 10 points (« estompé »).
+// transparent. Sans la souris depuis 2 s, le fond seul baisse encore de 10 points (« estompé »).
 let estompe = false, dernierSurvol = Date.now();
 function appliquerOpacite() {
   if (!win) return;
-  const op = Math.max(0.15, settings.opacity - (estompe ? 0.10 : 0));
+  // estompé : seul le fond de la page baisse (10 points de plus), en douceur ; cadres et barres ne bougent pas
+  const op = settings.opacity, fond = op - 0.05 - (estompe ? 0.10 : 0);
   win.setOpacity(op);
-  if (view && !view.webContents.isDestroyed()) view.webContents.send('guide-fond', Math.max(0, Math.min(1, 1 - 0.05 / op)));
+  if (view && !view.webContents.isDestroyed()) view.webContents.send('guide-fond', Math.max(0, Math.min(1, fond / op)));
 }
 function setOpacity(v) { settings.opacity = Math.min(1, Math.max(0.25, v)); appliquerOpacite(); saveSettings(); sendState(); }
 function setZoom(v) { settings.zoom = Math.min(1.5, Math.max(0.5, Math.round(v * 100) / 100)); view && view.webContents.setZoomFactor(settings.zoom); saveSettings(); sendState(); }

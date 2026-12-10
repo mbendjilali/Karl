@@ -17,6 +17,12 @@ Q = table('quests'); S = table('quest_steps'); A = table('achievements'); AO = t
 MAP = table('maps_information'); SUB = table('subareas'); IT = table('items'); TY = table('item_types')
 R = table('quest_step_rewards'); AR = table('achievement_rewards')
 
+# Prérequis connus mais absents des données publiées (portails, éléments interactifs…) : requis-manuels.csv
+import csv as _csv
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'requis-manuels.csv'), newline='') as _f:
+    for _r in _csv.DictReader(_f):
+        _q = Q.get(int(_r['quete']))
+        if _q: _q['startCriterion'] = ('(' + _q['startCriterion'] + ')&' if _q.get('startCriterion') else '') + 'Qf=' + _r['requis']
 SAISON = {31, 28, 47, 26, 29}  # Almanax, Événements, Temporis, îles saisonnières (Nowel, Vulkania)
 BUTIN = set()                   # quêtes de butin, fournies par build.py
 HORS_GUIDE = {6}                # Avis de recherche : pas un guide, sauf si un Dofus en a besoin

@@ -101,6 +101,9 @@ def source_de(i):
             s={}
             if choisis: s['butin']=[[b[3], round(b[4],2), b[5]] + ([T(DONJ[b[6]]['nameId'])] if b[6] else []) for b in choisis]
             if recolte: s['recolte']=[T(SUB[v['values']['Array'][0]]['nameId']) for v in recolte[:3] if v['values']['Array'][0] in SUB]
+            # lâché seulement quand une quête est en cours : rien à réunir à l'avance
+            lies=[x for mid in it.get('dropMonsterIds',{}).get('Array',[]) for x in MON.get(mid,{}).get('drops',{}).get('Array',[]) if x['objectId']==i]
+            if s.get('butin') and not s.get('recolte') and lies and all(re.search(r'Q[aoc][=>]', x.get('criterions','') or '') for x in lies): s['lie']=True
             if s: sources[i]=s
 for q in quetes.values():
     for e in q['etapes']:
