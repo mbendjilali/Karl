@@ -17,8 +17,13 @@ Mettre à jour la base après un patch du jeu :
 ```
 cd tools/donnees
 python3 telecharger.py      # dernière version publiée par dofusdude
-python3 build.py            # écrit src/data/quetes-fr.json
+python3 build.py            # écrit src/data/quetes-fr.json et progression-fr.json
 ```
+
+Le chemin de progression (`tools/donnees/progression.py`) est calculé pour chaque
+combinaison camp × classe par trois règles : prérequis du jeu (alternatives comprises),
+niveau où la quête devient faisable, puis continuité de la chaîne et proximité.
+Aucun guide existant ne sert de modèle.
 
 ## Publier une version
 

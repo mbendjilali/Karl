@@ -10,6 +10,7 @@ const APP = 'Karl';
 const BAR_H = 34;
 const GUIDE = path.join(__dirname, 'guide', 'guide.html');
 const DONNEES = path.join(__dirname, 'data', 'quetes-fr.json');
+const CHEMIN = path.join(__dirname, 'data', 'progression-fr.json');
 
 // ---------- nom et données ----------
 // L'app s'appelait "Duffus Overlay" : on garde son dossier de données (connexion Duffus, étapes cochées, réglages).
@@ -237,7 +238,10 @@ ipcMain.on('guide-initial', (e) => {
   e.returnValue = { theme: settings.theme, prog: loadProg(), reprendre: restorePending && settings.vue ? settings.vue : '' };
   restorePending = false;
 });
-ipcMain.handle('guide-donnees', async () => JSON.parse(await fs.promises.readFile(DONNEES, 'utf8')));
+ipcMain.handle('guide-donnees', async () => {
+  const [q, p] = await Promise.all([DONNEES, CHEMIN].map((f) => fs.promises.readFile(f, 'utf8')));
+  return { ...JSON.parse(q), progression: JSON.parse(p) };
+});
 ipcMain.on('guide-prog', (_e, p) => {
   if (!p || typeof p !== 'object') return;
   prog = p; clearTimeout(progTimer); progTimer = setTimeout(saveProgNow, 400);

@@ -35,6 +35,22 @@ LE GUIDE
   - Ta progression est enregistrée sur ton PC (progression.json, dans le
     dossier de données de Karl). La dernière page ouverte est rouverte.
 
+PROGRESSION 1 → 200
+  - En haut de l'accueil : choisis ta classe et ton alignement (Bonta,
+    Brâkmar ou neutre) ; Karl calcule ton chemin de quêtes du niveau 1 au 200.
+  - Le chemin suit trois règles, à partir des données du jeu : une quête vient
+    après ses prérequis ; elle est placée au niveau où elle devient faisable ;
+    à niveau égal, on enchaîne la suite de la quête précédente, sinon la quête
+    la plus proche. Les quêtes de ton camp et de ta classe seulement.
+  - "▶ Prochaine quête" ouvre la première quête non faite du chemin, et
+    "Quête terminée" passe à la suivante du chemin.
+  - Les Dofus apparaissent dans le chemin à l'endroit où ils deviennent
+    obtenables : succès ou quête qui les donne, niveaux de ses quêtes,
+    niveau pour l'équiper, objectifs hors quêtes, contenu saisonnier.
+  - "Seulement les quêtes des Dofus" ne garde que ce qui mène aux Dofus.
+  - Pas dans le chemin : Almanax, événements, Temporis, îles saisonnières
+    (Nowel, Vulkania) et quêtes répétables, sauf quand un Dofus en a besoin.
+
 MISES À JOUR
   La version installée est indiquée en bas du menu ⋯.
 

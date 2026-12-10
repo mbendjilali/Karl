@@ -128,6 +128,8 @@ function suitesDe(id) {
 }
 const catDe = (q) => D.categories.find((c) => c.id === q.cat);
 function prochaine(id) {
+  const ch = chemin();
+  if (ch && ch.rang.has(+id)) return prochaineDuChemin(id);
   const s = suitesDe(id).filter((x) => !estFaite(x));
   if (s.length) return s[0];
   const c = catDe(D.quetes[id]);
@@ -135,6 +137,37 @@ function prochaine(id) {
   const o = ordre(c), i = o.indexOf(+id);
   return o.slice(i + 1).concat(o.slice(0, i)).find((x) => x !== +id && !estFaite(x)) || null;
 }
+
+// ---------- chemin de progression ----------
+const CAMPS = [[1, 'Bonta'], [2, 'Brâkmar'], [0, 'Neutre']];
+const profil = () => prog.profil && prog.profil.classe ? prog.profil : null;
+let cheCache = null;
+function chemin() {
+  const pf = profil();
+  if (!pf) return null;
+  const cle = `${pf.camp}-${pf.classe}`;
+  if (cheCache && cheCache.cle === cle) return cheCache;
+  const v = D.progression.variantes[cle];
+  if (!v) return null;
+  const ids = v.ordre.map((x) => x[0]), niv = new Map(v.ordre), rang = new Map(ids.map((x, i) => [x, i]));
+  const essentielles = new Set(v.jalons.filter((j) => j.possible).flatMap((j) => j.quetes));
+  const apres = new Map();
+  for (const j of v.jalons) if (j.apres) { if (!apres.has(j.apres)) apres.set(j.apres, []); apres.get(j.apres).push(j); }
+  cheCache = { cle, ids, niv, rang, essentielles, jalons: v.jalons, apres };
+  return cheCache;
+}
+const saisonniere = (q) => D.progression.saison.includes(q.cat);
+function prochaineDuChemin(apresId) {
+  const c = chemin();
+  if (!c) return null;
+  const debut = apresId != null && c.rang.has(+apresId) ? c.rang.get(+apresId) + 1 : 0;
+  for (let i = debut; i < c.ids.length; i++) if (!estFaite(c.ids[i])) return c.ids[i];
+  for (let i = 0; i < debut; i++) if (!estFaite(c.ids[i])) return c.ids[i];
+  return null;
+}
+const nomClasse = (id) => (D.progression.classes.find((c) => c.id === id) || {}).nom || '?';
+const nomCamp = (id) => (CAMPS.find((c) => c[0] === id) || [0, '?'])[1];
+const OEUF = '<path d="M12 3c3.6 0 6.5 5.2 6.5 10.2A6.5 6.5 0 0 1 5.5 13.2C5.5 8.2 8.4 3 12 3z"/><path d="M8.5 13.5l2 1.5 2.5-3 2.5 2.5"/>';
 
 // ---------- haut de page ----------
 function haut(contenu) { $('haut').replaceChildren(...(contenu ? [contenu].flat(Infinity) : [])); }
@@ -154,7 +187,7 @@ function accueil() {
   if (requete) { champ.focus(); champ.setSelectionRange(champ.value.length, champ.value.length); }
 }
 function tableau() {
-  const out = [];
+  const out = [carteProgression()];
   const cours = Object.keys(prog.quetes).filter((id) => enCours(id) && D.quetes[id]);
   if (cours.length) {
     out.push(h('p', { class: 'libelle', text: 'En cours' }), h('div', { class: 'liste' }, cours.slice(0, 8).map((id) => ligneQuete(+id, true))));
@@ -171,6 +204,91 @@ function tableau() {
   out.push(h('p', { class: 'credit', style: 'margin-top:22px;text-align:center', text: 'Données du jeu DOFUS © Ankama Games · extraites par dofusdude' }));
   return out;
 }
+function carteProgression() {
+  const c = chemin();
+  if (!c) return h('div', { class: 'carte-prog', onclick: () => go('#/prog') },
+    SVG(OEUF), h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom', text: 'Progression 1 → 200' }),
+      h('div', { class: 'ligne-sous', text: 'Ton chemin vers les Dofus, quête par quête' })), h('span', { class: 'fleche', text: '›' }));
+  const faites = c.ids.filter(estFaite).length, p = prochaineDuChemin();
+  return h('div', { class: 'carte-prog', onclick: () => go('#/prog') },
+    SVG(OEUF), h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom' }, 'Progression ', h('span', { class: 'puce', text: `${nomClasse(profil().classe)} · ${nomCamp(profil().camp)}` })),
+      h('div', { class: 'ligne-sous', text: p ? `Prochaine : ${D.quetes[p].nom} (niv ${c.niv.get(p)})` : 'Chemin terminé !' })),
+    h('div', { class: 'ligne-droite' }, h('b', { text: faites }), ` / ${c.ids.length}`),
+    h('div', { class: 'mini-jauge' }, h('i', { style: `width:${(100 * faites / c.ids.length).toFixed(1)}%` })));
+}
+
+// ---------- progression ----------
+let tranchesOuvertes = null, essentielSeul = false;
+function progression() {
+  const c = chemin();
+  if (!c) return reglages(true);
+  const ids = essentielSeul ? c.ids.filter((x) => c.essentielles.has(x)) : c.ids;
+  const faites = ids.filter(estFaite).length, p = prochaineDuChemin();
+  haut([h('div', { class: 'haut-ligne' }, h('div', { class: 'haut-mid' }, h('div', { class: 'haut-titre', text: 'Progression' }),
+    h('div', { class: 'haut-compte' }, h('b', { text: faites }), ` / ${ids.length} quêtes`))),
+    h('div', { class: 'jauge' }, h('i', { style: `width:${(100 * faites / Math.max(1, ids.length)).toFixed(1)}%` }))]);
+  const tranches = D.progression.tranches;
+  const trancheDe = (x) => { const n = c.niv.get(x); return tranches.findIndex(([lo, hi]) => n >= lo && n <= hi); };
+  if (!tranchesOuvertes) tranchesOuvertes = new Set([p ? trancheDe(p) : 0]);
+  const jalonFait = (j) => j.quetes.every(estFaite);
+  const carteJalon = (j) => h('div', { class: 'jalon' + (jalonFait(j) && j.nq ? ' fait' : ''), id: 'jalon-' + j.item },
+    SVG(OEUF),
+    h('div', { class: 'ligne-txt' },
+      h('div', { class: 'ligne-nom' }, j.nom, jalonFait(j) && j.nq ? h('span', { class: 'ok', text: ' ✓' }) : null),
+      h('div', { class: 'jalon-sous', text: [j.src, j.debut && j.niv ? (j.debut < j.niv ? `quêtes niv ${j.debut} → ${j.niv}` : `niv ${j.niv}`) : null, `équipable niv ${j.equip}`].filter(Boolean).join(' · ') }),
+      j.autres.length ? h('div', { class: 'jalon-sous', text: 'Aussi : ' + j.autres.join(' ; ') }) : null,
+      j.saison.length ? h('div', { class: 'jalon-saison', text: 'Contenu limité dans le temps : ' + j.saison.join(', ') }) : null));
+  const blocs = tranches.map(([lo, hi], ti) => {
+    const dans = ids.filter((x) => trancheDe(x) === ti);
+    if (!dans.length) return null;
+    const nf = dans.filter(estFaite).length, ouvert = tranchesOuvertes.has(ti);
+    const jalonsIci = c.jalons.filter((j) => j.possible && !j.apres && (j.equip || 0) >= lo && (j.equip || 0) <= hi);
+    const tete = h('div', { class: 'chapitre' + (ouvert ? ' ouvert' : '') + (nf === dans.length ? ' fini' : ''), onclick: () => { ouvert ? tranchesOuvertes.delete(ti) : tranchesOuvertes.add(ti); rendre(); } },
+      h('span', { class: 'chev', text: ouvert ? '▾' : '▸' }),
+      h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom', text: lo === hi ? `Niveau ${lo}` : `Niveaux ${lo} – ${hi}` }),
+        h('div', { class: 'ligne-sous', text: c.jalons.filter((j) => j.possible && j.niv && j.niv >= lo && j.niv <= hi).map((j) => j.nom).join(' · ') })),
+      h('div', { class: 'ligne-droite' }, nf ? h('b', { text: nf }) : '0', ` / ${dans.length}`),
+      h('div', { class: 'mini-jauge' }, h('i', { style: `width:${(100 * nf / dans.length).toFixed(1)}%` })));
+    if (!ouvert) return tete;
+    const lignes = [];
+    for (const x of dans) {
+      lignes.push(ligneQuete(x, true, c.niv.get(x)));
+      for (const j of c.apres.get(x) || []) lignes.push(carteJalon(j));
+    }
+    jalonsIci.forEach((j) => lignes.push(carteJalon(j)));
+    return h('div', {}, tete, h('div', { class: 'liste chapitre-corps' }, lignes));
+  });
+  const nonQuete = c.jalons.filter((j) => !j.possible);
+  page(h('div', {},
+    h('p', { class: 'sur' }, h('span', { text: 'Ton chemin' }), ` · ${nomClasse(profil().classe)} · ${nomCamp(profil().camp)} · `, h('a', { onclick: () => go('#/reglages'), text: 'modifier' })),
+    h('h1', { class: 'titre', text: 'Progression 1 → 200' }),
+    p ? h('div', { class: 'fin', style: 'margin:0 0 14px' }, h('button', { class: 'bouton', onclick: () => go('#/q/' + p) },
+      h('span', { text: '▶ Prochaine quête' }), h('small', { text: `${D.quetes[p].nom} · niv ${c.niv.get(p)}` }))) : h('div', { class: 'vide', text: 'Toutes les quêtes du chemin sont faites. Bravo !' }),
+    h('div', { class: 'filtre' }, h('button', { class: 'interrupteur', onclick: () => { essentielSeul = !essentielSeul; rendre(); } },
+      essentielSeul ? `Tout le chemin (${c.ids.length} quêtes)` : `Seulement les quêtes des Dofus (${c.essentielles.size})`)),
+    h('div', { class: 'liste' }, blocs),
+    nonQuete.length ? h('p', { class: 'credit', style: 'margin-top:16px', text: 'Sans quête pour ton camp ou ta classe : ' + nonQuete.map((j) => j.nom).join(', ') }) : null,
+    h('p', { class: 'credit', style: 'margin-top:14px;text-align:center', text: 'Chemin calculé par Karl : prérequis du jeu, niveaux, puis proximité. Données © Ankama Games.' })));
+}
+function reglages(premiere) {
+  const pf = profil() || { camp: 1, classe: 0 };
+  haut(h('div', { class: 'haut-ligne' }, h('div', { class: 'haut-mid' }, h('div', { class: 'haut-titre', text: 'Ton personnage' }))));
+  const selClasse = h('select', { class: 'choix' }, h('option', { value: '0', text: 'Choisir…' }), D.progression.classes.map((c) => { const o = h('option', { value: c.id, text: c.nom }); if (c.id === pf.classe) o.selected = true; return o; }));
+  const selCamp = h('select', { class: 'choix' }, CAMPS.map(([id, nom]) => { const o = h('option', { value: id, text: nom }); if (id === pf.camp) o.selected = true; return o; }));
+  const valider = () => {
+    if (+selClasse.value === 0) { selClasse.focus(); return; }
+    prog.profil = { classe: +selClasse.value, camp: +selCamp.value }; cheCache = null; tranchesOuvertes = null; sauver(); go('#/prog');
+  };
+  page(h('div', {},
+    h('p', { class: 'sur' }, h('span', { text: 'Progression' })),
+    h('h1', { class: 'titre', text: premiere ? 'Ton personnage' : 'Modifier ton personnage' }),
+    h('p', { class: 'meta', text: 'Certaines quêtes dépendent de ta classe et de ton alignement : Karl calcule ton chemin en conséquence.' }),
+    h('div', { class: 'infos' },
+      h('label', {}, h('p', { class: 'libelle', text: 'Classe' }), selClasse),
+      h('label', {}, h('p', { class: 'libelle', text: 'Alignement' }), selCamp)),
+    h('div', { class: 'fin' }, h('button', { class: 'bouton', onclick: valider }, 'Valider'))));
+}
+
 let index = null;
 function resultats(r) {
   if (!index) index = Object.values(D.quetes).map((q) => ({ q, nom: sans(q.nom), tout: sans([q.nom, ...q.etapes.flatMap((e) => e.obj.map((o) => [o.npc, o.item, o.mob, o.txt].join(' '))), ...q.debut.map((d) => d.npc)].join(' ')) }));
@@ -182,9 +300,10 @@ function resultats(r) {
   return [h('p', { class: 'libelle', text: `${parNom.length + parAutre.length} résultat${parNom.length + parAutre.length > 1 ? 's' : ''}` }),
     h('div', { class: 'liste' }, tous.map((x) => ligneQuete(x.q.id, true)))];
 }
-function ligneQuete(id, avecCat) {
+function ligneQuete(id, avecCat, nivChemin) {
   const q = D.quetes[id], fait = estFaite(id), cours = enCours(id);
-  const manque = q.requis.filter((r) => D.quetes[r] && !estFaite(r));
+  // dans le chemin, l'ordre suffit : pas de « après : … »
+  const manque = nivChemin ? [] : q.requis.filter((r) => D.quetes[r] && !estFaite(r));
   const sous = [];
   if (avecCat) { const c = catDe(q); if (c) sous.push(c.nom); }
   if (manque.length) sous.push('après : ' + D.quetes[manque[0]].nom + (manque.length > 1 ? ` (+${manque.length - 1})` : ''));
@@ -197,9 +316,10 @@ function ligneQuete(id, avecCat) {
   } });
   return h('div', { class: `ligne${fait ? ' faite' : ''}${cours ? ' encours' : ''}${manque.length ? ' bloquee' : ''}`, onclick: () => go('#/q/' + id) },
     rond,
-    h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom' }, q.nom, q.repet ? h('span', { class: 'puce', text: 'répétable' }) : null),
+    h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom' }, q.nom, q.repet ? h('span', { class: 'puce', text: 'répétable' }) : null,
+      saisonniere(q) ? h('span', { class: 'puce saison', text: 'saisonnière' }) : null, chemin() && chemin().essentielles.has(id) && nivChemin ? h('span', { class: 'puce dofus', text: 'Dofus' }) : null),
       sous.length ? h('div', { class: 'ligne-sous', text: sous.join(' · ') }) : null),
-    h('div', { class: 'ligne-droite', text: 'niv ' + q.niv }));
+    h('div', { class: 'ligne-droite', text: 'niv ' + (nivChemin || q.niv) }));
 }
 
 // ---------- catégorie ----------
@@ -265,7 +385,9 @@ function quete(id) {
     h('p', { class: 'credit', text: 'Données du jeu DOFUS © Ankama Games · extraites par dofusdude' }));
 
   page(h('div', {},
-    h('p', { class: 'sur' }, h('span', { text: 'Quête' }), c ? ' · ' + c.nom : '', ' · niv ' + q.niv, q.repet ? ' · répétable' : ''),
+    h('p', { class: 'sur' }, h('span', { text: 'Quête' }), c ? ' · ' + c.nom : '', ' · niv ' + q.niv, q.repet ? ' · répétable' : '', saisonniere(q) ? ' · saisonnière' : ''),
+    chemin() && chemin().rang.has(id) ? h('p', { class: 'meta' }, h('a', { onclick: () => go('#/prog'), text: 'Progression' }), ` · quête ${chemin().rang.get(id) + 1} / ${chemin().ids.length} · niv conseillé ${chemin().niv.get(id)}`,
+      (chemin().apres.get(id) || []).length ? h('span', { class: 'ok', text: ' · débloque ' + chemin().apres.get(id).map((j) => j.nom).join(', ') }) : null) : null,
     h('h1', { class: 'titre', text: q.nom }),
     infos.length ? h('div', { class: 'infos' }, infos) : null,
     corps, fin));
@@ -312,7 +434,9 @@ function rendre() {
   if (courant) defil.set(courant, $('defile').scrollTop);
   const hsh = location.hash || '#/';
   const m = hsh.match(/^#\/(cat|q)\/(\d+)/);
-  if (m && m[1] === 'cat') categorie(m[2]);
+  if (hsh === '#/prog') progression();
+  else if (hsh === '#/reglages') reglages(false);
+  else if (m && m[1] === 'cat') categorie(m[2]);
   else if (m && m[1] === 'q') quete(+m[2]);
   else accueil();
   const memo = defil.get(hsh);

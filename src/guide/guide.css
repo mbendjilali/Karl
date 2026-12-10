@@ -133,3 +133,28 @@ body.jour .obj.courante { background: rgba(140,190,60,.18); box-shadow: 0 0 0 2p
   .coche { right: 9px; }
   .ligne { padding: 8px 9px; gap: 8px; }
 }
+
+/* Progression */
+.carte-prog, .jalon { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; margin-bottom: 4px;
+  background: rgba(180,220,100,.08); border: 1px solid rgba(180,220,100,.28); cursor: pointer; }
+.carte-prog:hover { background: rgba(180,220,100,.13); }
+.carte-prog svg.ico, .jalon svg.ico { flex: 0 0 auto; width: 28px; height: 28px; fill: none; stroke: var(--ico); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.carte-prog .mini-jauge { position: absolute; left: 14px; right: 14px; bottom: 5px; height: 2px; border-radius: 2px; background: rgba(var(--ink),.06); overflow: hidden; }
+.carte-prog .mini-jauge i { display: block; height: 100%; background: var(--accent); }
+.fleche { font-size: 22px; color: rgba(var(--ink),.4); }
+.jalon { cursor: default; margin: 2px 0; border-style: dashed; }
+.jalon.fait { opacity: .55; }
+.jalon-sous { font-size: 12px; color: rgba(var(--ink),.55); }
+.jalon-saison { font-size: 12px; color: #e0a35a; font-weight: 600; }
+body.jour .jalon-saison { color: #a5621b; }
+.chapitre { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 12px 12px; border-radius: 12px; cursor: pointer; background: rgba(var(--ink),.07); }
+.chapitre:hover { background: rgba(var(--ink),.1); }
+.chapitre.fini .ligne-nom::after { content: ' ✓'; color: var(--accent-txt); }
+.chapitre .chev { width: 14px; color: var(--accent-txt); font-weight: 800; }
+.chapitre .mini-jauge { position: absolute; left: 12px; right: 12px; bottom: 4px; height: 2px; border-radius: 2px; background: rgba(var(--ink),.06); overflow: hidden; }
+.chapitre .mini-jauge i { display: block; height: 100%; background: var(--accent); }
+.chapitre-corps { margin: 6px 0 10px 10px; padding-left: 8px; border-left: 2px solid rgba(180,220,100,.25); }
+.puce.saison { background: rgba(224,163,90,.18); color: #e0a35a; }
+.puce.dofus { background: rgba(180,220,100,.16); color: var(--accent-txt); }
+.choix { width: 100%; height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid rgba(var(--ink),.15); background: rgba(var(--ink),.06); color: rgb(var(--ink)); font: inherit; font-size: 14px; }
+.choix option { color: #1b1c19; }

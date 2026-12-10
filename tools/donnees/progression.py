@@ -1,0 +1,257 @@
+"""Chemin de progression de Karl, calculé uniquement à partir des données du jeu.
+
+Règles (les seules) :
+  1. une quête vient après ses prérequis (critères de départ du jeu, alternatives comprises) ;
+  2. elle est placée dans la tranche de niveaux où elle devient faisable (niveau de la quête,
+     niveau minimum exigé) ;
+  3. dans une tranche, on enchaîne la quête la plus proche de la précédente (zone, puis distance) ;
+  4. les quêtes d'un camp (Bonta / Brâkmar) ne sont gardées que pour ce camp ;
+  5. on exclut ce qui n'est pas de la progression : Almanax, événements, Temporis, répétables
+     (sauf si un Dofus en a besoin).
+Les Dofus sont des jalons : obtenables dès que tout ce qu'exige leur succès (ou leur quête) est fait.
+"""
+import json, re, sys, os, math, collections
+from gd import *
+
+Q = table('quests'); S = table('quest_steps'); A = table('achievements'); AO = table('achievement_objectives')
+MAP = table('maps_information'); SUB = table('subareas'); IT = table('items'); TY = table('item_types')
+R = table('quest_step_rewards'); AR = table('achievement_rewards')
+
+EXCLUS = {31, 28, 47, 26, 29}  # Almanax, Événements, Temporis, îles saisonnières (Nowel, Vulkania)
+SORTIE_INCARNAM = 2004          # « Destination Astrub » : on quitte Incarnam
+INCARNAM_ZONES = {45}
+TRANCHES = [(1, 20), (21, 40), (41, 60), (61, 80), (81, 100), (101, 120), (121, 140), (141, 160), (161, 180), (181, 199), (200, 200)]
+
+# ---------- critères du jeu : petit analyseur (&, |, parenthèses) ----------
+def tokens(s):
+    return re.findall(r'\(|\)|&|\||[A-Za-z]+[!=<>~]+[^&|()]*', s or '')
+def parse(s):
+    t = tokens(s); i = 0
+    def expr():
+        nonlocal i
+        node = term(); alts = [node]
+        while i < len(t) and t[i] == '|': i += 1; alts.append(term())
+        return ('or', alts) if len(alts) > 1 else node
+    def term():
+        nonlocal i
+        parts = [atom()]
+        while i < len(t) and t[i] == '&': i += 1; parts.append(atom())
+        return ('and', parts) if len(parts) > 1 else parts[0]
+    def atom():
+        nonlocal i
+        if i >= len(t): return ('vrai',)
+        if t[i] == '(':
+            i += 1; n = expr()
+            if i < len(t) and t[i] == ')': i += 1
+            return n
+        a = t[i]; i += 1
+        return ('atome', a)
+    return expr() if t else ('vrai',)
+
+def besoins(node, camp, classe=0, ok=None):
+    """Ensemble de quêtes à terminer pour satisfaire le critère (alternative la moins chère),
+    ou None si impossible pour ce camp. Renvoie aussi le niveau minimum exigé."""
+    k = node[0]
+    if k == 'vrai': return (set(), 0)
+    if k == 'atome':
+        a = node[1]
+        m = re.match(r'(Q[fac])=(\d+)$', a)
+        if m:                                                       # quête finie / en cours : à faire avant
+            return ({int(m.group(2))}, 0) if ok is None or ok(int(m.group(2))) else None
+        m = re.match(r'Ps=(\d)$', a)
+        if m: return (set(), 0) if camp is None or (camp and int(m.group(1)) == camp) else None
+        m = re.match(r'PG=(\d+)$', a)
+        if m: return (set(), 0) if classe is None or (classe and int(m.group(1)) == classe) else None
+        m = re.match(r'PL>(\d+)$', a)
+        if m: return (set(), int(m.group(1)) + 1)
+        return (set(), 0)                                           # autres conditions : ignorées
+    if k == 'and':
+        tot, lv = set(), 0
+        for p in node[1]:
+            r = besoins(p, camp, classe, ok)
+            if r is None: return None
+            tot |= r[0]; lv = max(lv, r[1])
+        return (tot, lv)
+    if k == 'or':
+        res = [r for r in (besoins(p, camp, classe, ok) for p in node[1]) if r is not None]
+        if not res: return None
+        return min(res, key=lambda r: (len(r[0]), r[1]))
+
+# ---------- positions ----------
+def lieu(mapId):
+    m = MAP.get(mapId)
+    if not m: return None
+    sa = SUB.get(m['subAreaId'], {})
+    return (m['posX'], m['posY'], m.get('worldMap', 1), sa.get('areaId'))
+def depart(q):
+    for s in q.get('startPosition', {}).get('Array', []):
+        l = lieu(s['mapId'])
+        if l: return l
+    for sid in q['stepIds']['Array']:
+        for oid in S.get(sid, {}).get('objectiveIds', {}).get('Array', []):
+            o = table('quest_objectives').get(oid)
+            if o and o.get('mapId'):
+                l = lieu(o['mapId'])
+                if l: return l
+    return None
+def distance(a, b):
+    if not a or not b: return 60
+    d = math.hypot(a[0] - b[0], a[1] - b[1])
+    if a[3] != b[3]: d += 25                                   # autre région
+    if a[2] != b[2] and a[2] > 0 and b[2] > 0: d += 120        # autre monde (Frigost, dimensions…)
+    return d
+INCARNAM = (0, -3, 2, 45)  # on commence à Incarnam
+
+# ---------- Dofus : sources ----------
+DOFUS_TYPE = next(t['id'] for t in TY.values() if T(t['nameId']) == 'Dofus')
+def sources_dofus():
+    src = {}
+    for r in R.values():
+        for e in r['itemsReward']['Array']:
+            it = e['values']['Array'][0]
+            if IT.get(it, {}).get('typeId') == DOFUS_TYPE and r['stepId'] in S:
+                src.setdefault(it, ('quete', S[r['stepId']]['questId']))
+    for r in AR.values():
+        for it in r['itemsReward']['Array']:
+            if IT.get(it, {}).get('typeId') == DOFUS_TYPE and r['achievementId'] in A:
+                src.setdefault(it, ('succes', r['achievementId']))
+    # Dofus Ocre : remis par un PNJ à la fin de « L'éternelle moisson » (absent des tables de récompenses)
+    ocre = next(i for i, o in IT.items() if o.get('typeId') == DOFUS_TYPE and T(o['nameId']) == 'Dofus Ocre')
+    src[ocre] = ('quete', 439)
+    return src
+
+def construire(camp, classe):
+    crit = {qid: parse(q.get('startCriterion', '')) for qid, q in Q.items()}
+    besoin = {qid: besoins(c, camp, classe) for qid, c in crit.items()}
+
+    # faisabilité (une quête est faisable si son critère l'est et ses prérequis aussi).
+    # Les alternatives (« l'une de ces quêtes ») sont résolues vers une branche faisable :
+    # on recalcule jusqu'à ce que les choix ne bougent plus.
+    memo = {}
+    def faisable(qid, pile=()):
+        if qid in memo: return memo[qid]
+        if qid not in Q or besoin.get(qid) is None or qid in pile: memo[qid] = qid in pile and qid in Q; return memo[qid]
+        ok = all(faisable(r, pile + (qid,)) for r in besoin[qid][0])
+        memo[qid] = ok; return ok
+    for _ in range(6):
+        for x in Q: faisable(x)
+        avant = dict(memo)
+        besoin = {qid: besoins(c, camp, classe, lambda y: avant.get(y, False)) for qid, c in crit.items()}
+        memo = {}
+        for x in Q: faisable(x)
+        if memo == avant: break
+    # hors d'Incarnam, tout commence après « Destination Astrub »
+    for qid, q in Q.items():
+        b = besoin.get(qid)
+        if b is None or qid == SORTIE_INCARNAM or q['categoryId'] == 24: continue
+        d = depart(q)
+        if q['categoryId'] != 19 and not (d and d[3] in INCARNAM_ZONES):
+            besoin[qid] = (b[0] | {SORTIE_INCARNAM}, b[1])
+    def fermeture(ids, out):
+        for x in ids:
+            if x in out or not faisable(x): continue
+            out.add(x); fermeture(besoin[x][0], out)
+        return out
+
+    # Dofus : quêtes exigées et objectifs hors quêtes
+    jalons = []
+    for it, (k, i) in sorted(sources_dofus().items(), key=lambda x: T(IT[x[0]]['nameId'])):
+        qs, autres, ok = set(), [], True
+        def ach(aid, vus):
+            nonlocal ok
+            if aid in vus or aid not in A: return
+            vus.add(aid)
+            for oid in A[aid]['objectiveIds']['Array']:
+                o = AO.get(oid)
+                if not o: continue
+                r = besoins(parse(o.get('criterion', '')), camp, classe, faisable)
+                sous = [int(x) for x in re.findall(r'OA=(\d+)', o.get('criterion', ''))]
+                for s_ in sous: ach(s_, vus)
+                if r is None: ok = False; continue
+                if r[0]: fermeture(r[0], qs)
+                if not r[0] and not sous: autres.append(T(o['nameId']))
+                if r[0] and not all(faisable(x) for x in r[0]): ok = False
+        if k == 'quete':
+            if faisable(i): fermeture({i}, qs)
+            else: ok = False
+        else: ach(i, set())
+        jalons.append({'item': it, 'nom': T(IT[it]['nameId']), 'source': k, 'sourceId': i,
+                       'sourceNom': T(Q[i]['nameId']) if k == 'quete' else T(A[i]['nameId']),
+                       'quetes': qs, 'autres': [a for a in autres if a], 'possible': ok})
+
+    # quêtes du chemin
+    essentielles = set().union(*(j['quetes'] for j in jalons if j['possible']))
+    base = {qid for qid, q in Q.items() if T(q['nameId']) and q['categoryId'] not in EXCLUS and q['repeatType'] == 0 and faisable(qid)}
+    chemin = fermeture(base | essentielles, set())
+
+    def niveau(qid):
+        q = Q[qid]; return max(1, q['levelMin'], besoin[qid][1])
+    # niveau effectif : jamais avant celui de ses prérequis
+    neff = {}
+    def eff(qid, pile=()):
+        if qid in neff: return neff[qid]
+        if qid in pile: return niveau(qid)
+        v = max([niveau(qid)] + [eff(r, pile + (qid,)) for r in besoin[qid][0] if r in chemin])
+        neff[qid] = v; return v
+    for x in chemin: eff(x)
+
+    # ordre : par paliers de 5 niveaux ; dans un palier, on suit une chaîne commencée,
+    # sinon la quête la plus proche de la précédente
+    pos = {x: depart(Q[x]) for x in chemin}
+    places, ordre, ici, derniere = set(), [], INCARNAM, None
+    for hi in list(range(5, 200, 5)) + [200]:
+        while True:
+            dispo = [x for x in chemin if x not in places and neff[x] <= hi and all(r in places or r not in chemin for r in besoin[x][0])]
+            if not dispo: break
+            def cout(y):
+                c = distance(ici, pos[y]) + 2 * max(0, neff[y] - (hi - 5))
+                if derniere in besoin[y][0]: c -= 30          # la suite de la quête qu'on vient de finir
+                return (c, neff[y], y)
+            x = min(dispo, key=cout)
+            places.add(x); ordre.append(x); ici = pos[x] or ici; derniere = x
+    chapitres = [{'de': lo, 'a': hi, 'quetes': [x for x in ordre if lo <= neff[x] <= hi]} for (lo, hi) in TRANCHES]
+    reste = [x for x in chemin if x not in places]  # cycles éventuels
+
+    rang = {x: i for i, x in enumerate(ordre)}
+    for j in jalons:
+        if not j['possible'] or not all(x in rang for x in j['quetes']): j['apres'] = None; j['niveau'] = None; continue
+        der = max(j['quetes'], key=lambda x: rang[x]) if j['quetes'] else None
+        j['apres'] = der
+        j['niveau'] = max(neff[x] for x in j['quetes']) if j['quetes'] else None   # obtenable
+        j['equip'] = IT[j['item']].get('level', 1)                                    # équipable
+    return {'chapitres': chapitres, 'ordre': ordre, 'jalons': jalons, 'essentielles': essentielles, 'reste': reste, 'neff': neff, 'besoin': besoin, 'chemin': chemin}
+
+if __name__ == '__main__':
+    camp = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+    classe = int(sys.argv[2]) if len(sys.argv) > 2 else 4
+    r = construire(camp, classe)
+    print('camp', camp, '|', len(r['chemin']), 'quêtes au chemin,', len(r['essentielles']), 'pour les Dofus,', len(r['reste']), 'non placées')
+    for c in r['chapitres']: print(f"  niv {c['de']:>3}-{c['a']:<3} {len(c['quetes']):4} quêtes")
+    for j in sorted(r['jalons'], key=lambda j: (j['niveau'] or 999)):
+        print(f"  {j['nom']:27} {'obtenable niv ' + str(j['niveau']) if j.get('apres') else ('IMPOSSIBLE' if not j['possible'] else 'sans quête'):18} équip {j.get('equip')}  {len(j['quetes']):4} quêtes  ({j['source']} {j['sourceNom']})  autres: {j['autres'][:3]}")
+
+def exporter(sortie):
+    B = table('breeds'); C = table('quest_categories')
+    classes = sorted(B)
+    variantes = {}
+    for camp in (0, 1, 2):
+        for cl in classes:
+            r = construire(camp, cl)
+            jal = []
+            # début d'un Dofus : niveau de la première quête qui lui est propre (pas déjà exigée par un Dofus obtenu avant)
+            deja = set()
+            for j in sorted(r['jalons'], key=lambda j: (j.get('niveau') or 999)):
+                propres = [x for x in j['quetes'] if x not in deja]
+                j['debut'] = min((r['neff'][x] for x in propres), default=j.get('niveau'))
+                deja |= j['quetes']
+            for j in sorted(r['jalons'], key=lambda j: ((j.get('niveau') or j.get('equip') or 999) if j['possible'] else 999, j['nom'])):
+                saison = sorted({T(C[Q[x]['categoryId']]['nameId']) for x in j['quetes'] if Q[x]['categoryId'] in EXCLUS})
+                jal.append({'nom': j['nom'], 'item': j['item'], 'apres': j.get('apres'), 'niv': j.get('niveau'), 'debut': j.get('debut'), 'equip': j.get('equip') or IT[j['item']].get('level'),
+                            'possible': bool(j['possible']), 'src': ('Quête ' if j['source'] == 'quete' else 'Succès ') + j['sourceNom'],
+                            'nq': len(j['quetes']), 'autres': j['autres'], 'saison': saison, 'quetes': sorted(j['quetes'])})
+            variantes[f'{camp}-{cl}'] = {'ordre': [[x, r['neff'][x]] for x in r['ordre']], 'jalons': jal}
+            print(camp, cl, len(r['ordre']), 'quêtes', file=sys.stderr)
+    out = {'source': 'Chemin calculé par Karl à partir des données du jeu DOFUS © Ankama Games (dofusdude)',
+           'tranches': TRANCHES, 'classes': [{'id': c, 'nom': T(B[c]['shortNameId'])} for c in classes],
+           'saison': sorted(EXCLUS), 'variantes': variantes}
+    json.dump(out, open(sortie, 'w'), ensure_ascii=False, separators=(',', ':'))
