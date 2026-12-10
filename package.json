@@ -1,0 +1,82 @@
+{
+  "name": "karl",
+  "productName": "Karl",
+  "version": "2.2.0",
+  "description": "Karl — overlay Dofus : ton guide Duffus, complété par les quêtes de Dofus pour les Noobs.",
+  "main": "src/main.js",
+  "author": {
+    "name": "Moussa Bendjilali"
+  },
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64",
+    "release": "electron-builder --win nsis --x64 --publish always"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.7.0",
+    "electron-builder": "^26.18.0",
+    "resedit": "^2.0.3"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mbendjilali/karl.git"
+  },
+  "build": {
+    "appId": "fr.moussa.karl",
+    "productName": "Karl",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraFiles": [
+      {
+        "from": "veille/KarlVeille.exe",
+        "to": "KarlVeille.exe"
+      }
+    ],
+    "afterPack": "build/after-pack.js",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "src/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Karl",
+      "installerIcon": "src/icon.ico",
+      "uninstallerIcon": "src/icon.ico",
+      "uninstallDisplayName": "Karl",
+      "include": "build/installer.nsh",
+      "artifactName": "Karl-Setup-${version}.${ext}",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "mbendjilali",
+        "repo": "karl",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

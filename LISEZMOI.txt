@@ -1,0 +1,80 @@
+KARL
+====
+
+Ton guide Duffus en overlay par-dessus Dofus. Les quêtes qui renvoient vers
+Dofus pour les Noobs s'ouvrent directement dans l'overlay, au style Duffus.
+
+INSTALLER
+  Lance "Karl-Setup.exe" : Karl s'installe pour ton compte Windows (pas besoin
+  d'être administrateur), crée un raccourci sur le Bureau et dans le menu
+  Démarrer, puis s'ouvre. Au premier lancement de l'installateur, Windows
+  SmartScreen peut afficher un avertissement (app non signée) :
+  "Informations complémentaires" > "Exécuter quand même".
+  Connecte-toi à ton compte Duffus une fois : la connexion est retenue.
+  Désinstaller : Paramètres Windows > Applications > Karl.
+
+MISES À JOUR
+  Karl vérifie tout seul s'il existe une nouvelle version (au démarrage puis
+  toutes les 6 h) et la télécharge en arrière-plan. Quand elle est prête, un
+  point vert apparaît sur ⋯ : "Mettre à jour" redémarre Karl sur la nouvelle
+  version. Sinon, elle s'installe d'elle-même à la prochaine fermeture de Karl.
+  La version installée est indiquée en bas du menu ⋯ (clic = vérifier).
+
+OUVRIR AVEC DOFUS (menu ⋯)
+  Coche "Ouvrir avec Dofus" : un tout petit programme, KarlVeille.exe
+  (environ 1 Mo de mémoire, rien d'autre), démarre avec Windows et attend
+  Dofus. Quand Dofus se lance, il ouvre Karl ; quand Dofus se ferme, Karl
+  se ferme complètement. Le ✕ ferme Karl, qui reviendra au prochain
+  lancement de Dofus. Décocher l'option arrête KarlVeille et le retire du
+  démarrage.
+
+DOFUS
+  Mets Dofus en mode fenêtré ou plein écran fenêtré : en plein écran exclusif,
+  aucune fenêtre ne peut passer devant le jeu.
+
+UTILISATION
+  - Karl affiche ton guide seul (sans menu du site ni pubs). Le bouton
+    "carré" de la barre du haut bascule vers le site Duffus complet,
+    par exemple pour te connecter.
+  - Dans ton guide, clique sur une quête DPLN : elle s'ouvre dans un panneau.
+    La quête ouverte en dernier est rouverte au prochain lancement.
+  - En haut du panneau : "Étape x / y" et la barre de progression.
+  - Clique sur une étape pour la griser (mémorisé) : la prochaine étape
+    remonte tout en haut et est surlignée.
+  - "Quête terminée" coche la quête dans ton guide et ouvre directement la
+    suivante non cochée (son nom est indiqué sous le bouton).
+  - Les pages quête de Duffus ont le même système : clic sur une étape pour
+    la cocher (et toutes celles d'avant), la suivante remonte en haut avec le badge "EN COURS", et
+    "Étape x / y" reste affiché en haut.
+  - Les étapes DPLN sont condensées : seules les consignes, positions,
+    quantités, choix de dialogue et avertissements sont gardés. Le bouton
+    "…" au bout d'une étape affiche le texte complet de DPLN ("Réduire" pour
+    revenir).
+  - Les explications et mises en garde de DPLN sont regroupées dans des
+    blocs "Conseils" repliés : clic pour les déplier.
+  - Les images sont en vignettes sous leur étape : clic pour agrandir,
+    flèches gauche/droite pour passer à la suivante.
+  - Les paragraphes de récit sont repliés : clic pour les déplier.
+  - Clique sur une position [x,y] : la commande /travel est copiée, colle-la dans le chat.
+  - "Quête terminée — cocher dans mon guide" coche la quête dans ton guide Duffus
+    et te ramène à ta liste. Échap ou "← Guide" pour revenir sans cocher.
+  - "DPLN ↗" ouvre la page d'origine dans ton navigateur.
+
+RACCOURCIS (marchent même quand Dofus a le focus)
+  Ctrl+Alt+D        Afficher / masquer l'overlay
+  Ctrl+Alt+T        Clic à travers (les clics passent au jeu) on/off
+  Ctrl+Alt+Haut/Bas Opacité
+
+MENU ⋯
+  - "Nourrir le chat" : Karl a faim, la fenêtre fait un wizz.
+  - Jour / Nuit : thème ivoire ou ébène (barre, guide Duffus et quêtes DPLN).
+
+BARRE DU HAUT (fenêtre étroite, moins de 560 px)
+  Retour, opacité (clic = 100/85/70/55/40 %, molette = réglage fin),
+  menu ⋯ (guide complet, recharger, site complet, clic à travers, zoom,
+  paliers d'opacité), épingler, réduire, fermer. Largeur minimale : 220 px.
+
+BARRE DU HAUT (fenêtre large)
+  Retour, guide complet, recharger, zoom -/+, opacité, clic à travers,
+  épingler au premier plan, réduire, fermer. Taille, position, zoom et
+  opacité sont retenus.

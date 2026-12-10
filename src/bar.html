@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: transparent; color: #e9e9e4; font: 600 12px 'Barlow', 'Segoe UI', sans-serif; overflow: hidden; user-select: none; }
+  .bar { position: relative; z-index: 2; display: flex; align-items: center; height: 34px; padding: 0 4px; gap: 1px; background: #161714;
+    -webkit-app-region: drag; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .brand { display: flex; align-items: center; gap: 6px; padding: 0 6px 0 4px; white-space: nowrap; letter-spacing: .3px; }
+  .brand i { width: 8px; height: 8px; border-radius: 50%; background: #b4dc64; box-shadow: 0 0 8px #b4dc6488; }
+  .grow { flex: 1; min-width: 12px; }
+  button, .op { -webkit-app-region: no-drag; }
+  button { background: transparent; border: 0; color: #cfcfc8; width: 26px; height: 26px; flex: 0 0 auto; border-radius: 7px; cursor: pointer; display: grid; place-items: center; padding: 0; font: inherit; }
+  button:hover { background: rgba(255,255,255,.08); color: #fff; }
+  button:disabled { opacity: .3; cursor: default; background: transparent; }
+  button.on { color: #b4dc64; background: rgba(180,220,100,.12); }
+  button.close:hover { background: #c4403a; color: #fff; }
+  svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .sep { width: 1px; height: 16px; background: rgba(255,255,255,.1); margin: 0 3px; flex: 0 0 auto; }
+
+  /* opacité : curseur en mode large, bouton % (clic = paliers, molette = réglage fin) en mode étroit */
+  .op { display: flex; align-items: center; gap: 4px; margin: 0 4px; color: #9a9a92; }
+  input[type=range] { width: 64px; accent-color: #b4dc64; }
+  #opbtn { width: auto; padding: 0 6px; gap: 3px; display: flex; align-items: center; color: #cfcfc8; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  #opbtn svg { width: 13px; height: 13px; }
+
+  /* mode étroit : on garde l'essentiel, le reste passe dans le menu ⋯ */
+  .large { display: none; }
+  #opbtn { display: flex; }
+  #more { display: grid; }
+  @media (min-width: 560px) {
+    .large { display: flex; }
+    #opbtn { display: none; }
+    .large#home, .large#reload, .large#compact, .large#zout, .large#zin, .large#through { display: grid; }
+  }
+  @media (max-width: 659px) { .brand span { display: none; } }
+
+  .menu { position: absolute; z-index: 1; top: 36px; right: 4px; width: 210px; padding: 5px; border-radius: 10px; background: #1f201c;
+    border: 1px solid rgba(255,255,255,.09); box-shadow: 0 10px 30px rgba(0,0,0,.5); display: none; }
+  body.menu-open .menu { display: block; }
+  .menu button { width: 100%; height: 30px; display: flex; align-items: center; gap: 9px; padding: 0 9px; justify-content: flex-start; text-align: left; font-size: 12.5px; }
+  .menu .row { display: flex; gap: 4px; }
+  .menu .row button { flex: 1; justify-content: center; padding: 0; }
+  .menu .check { margin-left: auto; width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(255,255,255,.3); flex: 0 0 auto; position: relative; }
+  .menu .on .check { background: #b4dc64; border-color: #b4dc64; }
+  .menu .on .check::after { content: ''; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid #1b1c19; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .menu hr { border: 0; border-top: 1px solid rgba(255,255,255,.07); margin: 4px 2px; }
+  .menu .bascule { background: rgba(255,255,255,.05); border-radius: 8px; padding: 2px; }
+  .menu .bascule button { gap: 6px; font-size: 12px; }
+  .menu .bascule button.on { background: rgba(180,220,100,.18); color: #b4dc64; }
+  .toast { position: fixed; z-index: 4; top: 5px; left: 50%; transform: translate(-50%, -6px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+    padding: 5px 12px; border-radius: 99px; background: #b4dc64; color: #1b1c19; font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .toast.vu { opacity: 1; transform: translate(-50%, 0); }
+  /* ---- mode jour (ivoire) ---- */
+  body.jour .bar { background: #f3eedf; color: #2b2924; border-bottom-color: rgba(0,0,0,.08); }
+  body.jour button { color: #4a463d; }
+  body.jour button:hover { background: rgba(0,0,0,.06); color: #1d1b17; }
+  body.jour button.on { color: #4f7a12; background: rgba(120,170,50,.16); }
+  body.jour button.close:hover { background: #c4403a; color: #fff; }
+  body.jour .sep { background: rgba(0,0,0,.12); }
+  body.jour .op, body.jour #opbtn { color: #5d584d; }
+  body.jour input[type=range] { accent-color: #7aa83a; }
+  body.jour .brand i { background: #7aa83a; box-shadow: none; }
+  body.jour .menu { background: #fbf8ef; border-color: rgba(0,0,0,.1); box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+  body.jour .menu hr { border-top-color: rgba(0,0,0,.08); }
+  body.jour .menu .check { border-color: rgba(0,0,0,.3); }
+  body.jour .menu .on .check { background: #7aa83a; border-color: #7aa83a; }
+  body.jour .menu .bascule { background: rgba(0,0,0,.05); }
+  body.jour .menu .bascule button.on { background: #fff; color: #4f7a12; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  #m-maj { display: none; background: rgba(180,220,100,.16); color: #b4dc64; font-weight: 800; margin-bottom: 4px; }
+  body.maj-pret #m-maj { display: flex; }
+  #more { position: relative; }
+  body.maj-pret #more::after { content: ''; position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: #b4dc64; box-shadow: 0 0 6px #b4dc64; }
+  .menu .version { height: 24px; justify-content: center; font-size: 11px; font-weight: 600; opacity: .6; }
+  .menu .version:hover { opacity: 1; }
+  body.jour #m-maj { background: rgba(120,170,50,.16); color: #4f7a12; }
+  body.jour.maj-pret #more::after { background: #7aa83a; box-shadow: none; }
+  .catcher { position: fixed; inset: 34px 0 0 0; display: none; }
+  body.menu-open .catcher { display: block; }
+
+  .through { position: fixed; inset: 0 0 auto 0; height: 34px; z-index: 3; display: none; align-items: center; justify-content: center; background: #2b3a12; color: #d9f0a8; font-size: 11px; letter-spacing: .3px; text-align: center; padding: 0 6px; }
+  body.through .through { display: flex; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="brand large"><i></i><span>Karl</span></div>
+  <button id="back" title="Retour"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <button id="home" class="large" title="Guide complet"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></button>
+  <button id="reload" class="large" title="Recharger"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+  <div class="sep large"></div>
+  <button id="compact" class="large" title="Guide seul / site Duffus complet"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 9v11"/></svg></button>
+  <button id="zout" class="large" title="Dézoomer"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button id="zin" class="large" title="Zoomer"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="opbtn" title="Opacité — clic : paliers, molette : réglage fin (Ctrl+Alt+Haut/Bas)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg><span id="oppct">100%</span>
+  </button>
+  <div class="grow"></div>
+  <label class="op large" title="Opacité (Ctrl+Alt+Haut/Bas)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg>
+    <input id="opacity" type="range" min="0.25" max="1" step="0.05">
+  </label>
+  <button id="through" class="large" title="Clic à travers (Ctrl+Alt+T)"><svg viewBox="0 0 24 24"><path d="M5 3l12 6-5 2 4 7-2 1-4-7-4 4z"/></svg></button>
+  <button id="more" title="Plus d'options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+  <button id="pin" title="Toujours au premier plan"><svg viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 3H6l4-3zM12 12v9"/></svg></button>
+  <div class="sep"></div>
+  <button id="min" title="Réduire (Ctrl+Alt+D pour masquer/afficher)"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+  <button id="close" class="close" title="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+
+<div class="catcher" id="catcher"></div>
+<div class="menu" id="menu">
+  <button data-cmd="maj" id="m-maj" class="maj-pret"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Mettre à jour</span></button>
+  <button data-cmd="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Guide complet</button>
+  <button data-cmd="reload"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Recharger</button>
+  <button data-cmd="compact" id="m-compact"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 9v11"/></svg><span>Site Duffus complet</span></button>
+  <button data-cmd="avecdofus" id="m-dofus" title="L'overlay démarre avec Windows et s'affiche tout seul quand Dofus est lancé"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Ouvrir avec Dofus</span><i class="check"></i></button>
+  <button data-cmd="through" id="m-through"><svg viewBox="0 0 24 24"><path d="M5 3l12 6-5 2 4 7-2 1-4-7-4 4z"/></svg>Clic à travers (Ctrl+Alt+T)</button>
+  <hr>
+  <button data-cmd="wizz" id="m-wizz" title="Karl a faim"><svg viewBox="0 0 24 24"><path d="M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2z"/><circle cx="8" cy="11" r=".8" fill="currentColor"/></svg>Nourrir le chat</button>
+  <hr>
+  <div class="row bascule" id="m-theme">
+    <button data-theme="jour" title="Mode jour (ivoire)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Jour</button>
+    <button data-theme="nuit" title="Mode nuit (ébène)"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Nuit</button>
+  </div>
+  <hr>
+  <div class="row">
+    <button data-cmd="zoom" data-val="-0.05" title="Dézoomer"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button data-cmd="zoom" data-val="0.05" title="Zoomer"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <hr>
+  <div class="row">
+    <button data-op="0.4">40%</button><button data-op="0.55">55%</button><button data-op="0.7">70%</button><button data-op="0.85">85%</button><button data-op="1">100%</button>
+  </div>
+  <hr>
+  <button data-cmd="maj" id="m-version" class="version"><span id="m-version-txt">Karl</span></button>
+</div>
+
+<div class="toast" id="toast">Miam ! Karl ronronne</div>
+<div class="through">CLIC À TRAVERS — Ctrl+Alt+T</div>
+<script src="bar.js"></script>
+</body>
+</html>
