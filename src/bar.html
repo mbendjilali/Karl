@@ -72,6 +72,12 @@
   body.maj-pret #m-maj { display: flex; }
   #more { position: relative; }
   body.maj-pret #more::after { content: ''; position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: #b4dc64; box-shadow: 0 0 6px #b4dc64; }
+  .menu .soutien { display: flex; align-items: center; gap: 4px; padding: 2px 0 2px 10px; }
+  .menu .soutien-lbl { display: flex; align-items: center; gap: 10px; flex: 1; font-size: 12.5px; color: #cfcfc8; white-space: nowrap; }
+  body.jour .menu .soutien-lbl { color: #4a463d; }
+  .menu .soutien-lbl svg { width: 15px; height: 15px; fill: none; stroke: #e58a9a; stroke-width: 2; }
+  .menu .soutien button { flex: 0 0 auto; width: auto; height: 26px; padding: 0 9px; justify-content: center; font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,.06); border-radius: 7px; }
+  body.jour .menu .soutien button { background: rgba(0,0,0,.05); }
   .menu .version { height: 24px; justify-content: center; font-size: 11px; font-weight: 600; opacity: .6; }
   .menu .version:hover { opacity: 1; }
   body.jour #m-maj { background: rgba(120,170,50,.16); color: #4f7a12; }
@@ -119,6 +125,11 @@
   <button data-cmd="through" id="m-through"><svg viewBox="0 0 24 24"><path d="M5 3l12 6-5 2 4 7-2 1-4-7-4 4z"/></svg>Clic à travers (Ctrl+Alt+T)</button>
   <hr>
   <button data-cmd="wizz" id="m-wizz" title="Karl a faim"><svg viewBox="0 0 24 24"><path d="M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2z"/><circle cx="8" cy="11" r=".8" fill="currentColor"/></svg>Nourrir le chat</button>
+  <div class="soutien" title="Karl affiche leur travail : un petit don les aide à continuer">
+    <span class="soutien-lbl"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Soutenir</span>
+    <button data-cmd="soutenir-dpln" title="Faire un don à Dofus pour les Noobs (Ko-fi)">DPLN</button>
+    <button data-cmd="soutenir-duffus" title="Faire un don à Duffus (Tipeee)">Duffus</button>
+  </div>
   <hr>
   <div class="row bascule" id="m-theme">
     <button data-theme="jour" title="Mode jour (ivoire)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Jour</button>

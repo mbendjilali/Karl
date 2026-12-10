@@ -1,6 +1,8 @@
 KARL
 ====
 
+Outil indépendant, sans lien avec Duffus, Dofus pour les Noobs ou Ankama.
+
 Ton guide Duffus en overlay par-dessus Dofus. Les quêtes qui renvoient vers
 Dofus pour les Noobs s'ouvrent directement dans l'overlay, au style Duffus.
 
@@ -67,6 +69,9 @@ RACCOURCIS (marchent même quand Dofus a le focus)
 
 MENU ⋯
   - "Nourrir le chat" : Karl a faim, la fenêtre fait un wizz.
+  - "Soutenir" : DPLN (Ko-fi) ou Duffus (Tipeee). Karl affiche leur travail,
+    un petit don les aide à continuer. Les pubs sont masquées dans le guide
+    compact (illisibles en jeu), mais s'affichent sur le site Duffus complet.
   - Jour / Nuit : thème ivoire ou ébène (barre, guide Duffus et quêtes DPLN).
 
 BARRE DU HAUT (fenêtre étroite, moins de 560 px)

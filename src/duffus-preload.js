@@ -573,6 +573,7 @@ const QD = (() => {
 .qd-terminer { display: grid; gap: 2px; max-width: 100%; }
 .qd-suivante { font-size: 12px; font-weight: 700; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qd-credit { margin: 0; font-size: 11.5px; color: rgba(var(--ink),.4); }
+.qd-credit .qd-soutenir { white-space: nowrap; }
 .qd-chargement, .qd-erreur { padding: 70px 10px; text-align: center; color: rgba(var(--ink),.6); }
 .qd-spin { width: 30px; height: 30px; margin: 0 auto 12px; border-radius: 50%; border: 3px solid rgba(var(--ink),.1); border-top-color: #b4dc64; animation: qd-spin .8s linear infinite; }
 @keyframes qd-spin { to { transform: rotate(360deg); } }
@@ -816,7 +817,8 @@ const QD = (() => {
         suivante ? h('small', { class: 'qd-suivante', text: 'Suivante : ' + suivante.name + ' →' }) : null),
       h('p', { class: 'qd-credit' },
         'Guide rédigé par ', h('a', { href: url, class: 'qd-lien-ext-src' }, 'Dofus pour les Noobs'),
-        q.meta ? ' · ' + q.meta : ''));
+        q.meta ? ' · ' + q.meta : '',
+        ' · ', h('a', { href: 'https://ko-fi.com/dofuspourlesnoobs', class: 'qd-lien-ext-src qd-soutenir' }, 'Soutenir ☕')));
 
     wrap.replaceChildren(
       h('p', { class: 'qd-sur' }, h('span', { text: 'Quête' }), q.surtitre ? ' · ' + q.surtitre : ''),

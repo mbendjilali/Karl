@@ -71,7 +71,7 @@ window.overlay.onState((s) => {
   const v = 'Karl v' + (s.version || '?');
   $('m-version-txt').textContent =
     m.etat === 'recherche' ? v + ' · recherche de mise à jour…' :
-    m.etat === 'telechargement' ? `${v} · téléchargement de v${m.version} (${m.pct || 0} %)` :
+    m.etat === 'telechargement' ? `${v} · v${m.version} : ${m.pct || 0} %` :
     m.etat === 'pret' ? `${v} · v${m.version} prête` :
     m.etat === 'ajour' ? v + ' · à jour' :
     m.etat === 'erreur' ? v + ' · mise à jour indisponible' : v + ' · vérifier les mises à jour';

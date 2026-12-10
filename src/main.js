@@ -13,6 +13,7 @@ const DPLN_HOST = /(^|\.)dofuspourlesnoobs\.com$/i;
 // Hôtes qui restent dans l'app (Duffus + connexion au compte)
 const INTERNAL_HOST = /(^|\.)(duffus\.fr|supabase\.co|discord\.com|discordapp\.com|google\.com|googleusercontent\.com|twitch\.tv|ankama\.com)$/i;
 // Régies publicitaires bloquées (le guide reste lisible sans les encarts)
+const SOUTIEN = { dpln: 'https://ko-fi.com/dofuspourlesnoobs', duffus: 'https://fr.tipeee.com/duff-alexis' };
 const AD_HOSTS = /(^|\.)(doubleclick\.net|googlesyndication\.com|googleadservices\.com|adtrafficquality\.google|adnxs\.com|adnxs-simple\.com|rubiconproject\.com|teads\.tv|media\.net|a-mo\.net|4dex\.io|pbstck\.com|sportslocalmedia\.com|amazon-adsystem\.com|criteo\.com|criteo\.net|pubmatic\.com|smartadserver\.com|taboola\.com|outbrain\.com|seedtag\.com|ad-delivery\.net|adsrvr\.org|casalemedia\.com|openx\.net|3lift\.com|sharethrough\.com|onetag-sys\.com|richaudience\.com|adform\.net|improvedigital\.com|akcelo\.io|yieldlove\.com|360yield\.com)$/i;
 
 const isDpln = (u) => { try { return DPLN_HOST.test(new URL(u).hostname); } catch { return false; } };
@@ -54,7 +55,7 @@ const startHidden = process.argv.includes('--avec-dofus');
 const WIN = process.platform === 'win32';
 const VEILLE = path.join(path.dirname(process.execPath), 'KarlVeille.exe');
 const ICON = path.join(__dirname, process.platform === 'win32' ? 'icon.ico' : 'icon.png');
-const MENU_H = 420; // hauteur du menu "⋯" (la barre s'agrandit par-dessus la page le temps qu'il est ouvert)
+const MENU_H = 470; // hauteur du menu "⋯" (la barre s'agrandit par-dessus la page le temps qu'il est ouvert)
 
 function layout() {
   if (!win) return;
@@ -289,6 +290,8 @@ ipcMain.on('bar', (_e, { cmd, value }) => {
     case 'avecdofus': setAvecDofus(!settings.avecDofus); break;
     case 'theme': setTheme(settings.theme === 'jour' ? 'nuit' : 'jour'); break;
     case 'wizz': wizz(); break;
+    case 'soutenir-dpln': shell.openExternal(SOUTIEN.dpln); break;
+    case 'soutenir-duffus': shell.openExternal(SOUTIEN.duffus); break;
     case 'maj': if (maj.etat === 'pret') installerMaj(); else if (updater) updater.checkForUpdates().catch(() => {}); break;
     case 'min': win.minimize(); break;
     case 'close': win.close(); break;
@@ -305,7 +308,9 @@ app.whenReady().then(() => {
   loadSettings();
   session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (details, cb) => {
     let block = false;
-    try { block = AD_HOSTS.test(new URL(details.url).hostname); } catch {}
+    // Pubs bloquées seulement dans le guide compact (illisibles dans un overlay en jeu) ;
+    // en mode "site Duffus complet", les pubs s'affichent normalement pour soutenir le site.
+    try { block = settings.compact && AD_HOSTS.test(new URL(details.url).hostname); } catch {}
     cb({ cancel: block });
   });
   // ancienne entrée de démarrage : sous Windows on passe la main à KarlVeille et on quitte

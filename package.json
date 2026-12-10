@@ -1,7 +1,7 @@
 {
   "name": "karl",
   "productName": "Karl",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Karl — overlay Dofus : ton guide Duffus, complété par les quêtes de Dofus pour les Noobs.",
   "main": "src/main.js",
   "author": {
