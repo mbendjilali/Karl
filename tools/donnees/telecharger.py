@@ -5,7 +5,7 @@ import os, re, subprocess, sys, urllib.request
 DEPOT = 'https://github.com/dofusdude/dofus3-main'
 FICHIERS = ['quests', 'quest_steps', 'quest_objectives', 'quest_categories', 'npcs',
             'maps_information', 'subareas', 'items', 'item_types', 'monsters', 'fr', 'breeds',
-            'achievements', 'achievement_objectives', 'achievement_rewards', 'quest_step_rewards']
+            'achievements', 'achievement_objectives', 'achievement_rewards', 'quest_step_rewards', 'recipes', 'jobs']
 ici = os.path.dirname(os.path.abspath(__file__))
 cache = os.path.join(ici, 'cache')
 os.makedirs(cache, exist_ok=True)

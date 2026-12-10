@@ -10,12 +10,12 @@ def obj(o):
     p=o['parameters']; t=o['typeId']; a=[p[f'parameter{k}'] for k in range(5)]
     r={'t':t}
     if t in (1,9): r['npc']=name(NPC,a[0])
-    elif t in (2,3): r.update(npc=name(NPC,a[0]), item=name(IT,a[1]), n=a[2] or 1)
+    elif t in (2,3): r.update(npc=name(NPC,a[0]), item=name(IT,a[1]), iid=a[1], n=a[2] or 1)
     elif t==4: r['txt']=T(a[0])
     elif t==5: r['zone']=name(SUB,a[0])
     elif t in (6,14,16): r.update(mob=name(MON,a[0]), n=a[1] or 1)
     elif t==12: r.update(npc=name(NPC,a[0]), mob=name(MON,a[1]))
-    elif t==17: r.update(item=name(IT,a[0]), n=a[1] or 1)
+    elif t==17: r.update(item=name(IT,a[0]), iid=a[0], n=a[1] or 1)
     else: r['txt']=T(a[0])
     c=pos(o['mapId']) if o.get('mapId') else None
     if c: r['pos']=[c[0],c[1]]; r['lieu']=c[2]
@@ -50,10 +50,23 @@ for q in Q.values():
         m=re.search(r'PG=(\d+)',crit); s_=re.search(r'Ps=(\d)',crit)
         if m: quetes[q['id']]['classe']=int(m.group(1))
         if s_: quetes[q['id']]['camp']=int(s_.group(1))
+# recettes des objets à fabriquer ou à apporter (quand l'objet se fabrique)
+REC={r['resultId']:r for r in table('recipes').values()}
+JOBS=table('jobs')
+recettes={}
+for q in quetes.values():
+    for e in q['etapes']:
+        for o in e['obj']:
+            i=o.get('iid')
+            if i and i in REC and i not in recettes:
+                r=REC[i]
+                recettes[i]={'metier':T(JOBS.get(r['jobId'],{}).get('nameId')),'niv':r.get('resultLevel',1),
+                             'ing':[[n,name(IT,x)] for x,n in zip(r['ingredientIds']['Array'],r['quantities']['Array'])]}
 cats=[{'id':c['id'],'nom':T(c['nameId']),'ordre':c['order'],
        'quetes':[i for i in c['questIds']['Array'] if i in quetes]} for c in C.values()]
 cats=[c for c in cats if c['quetes']]; cats.sort(key=lambda c:c['ordre'])
 out={'source':'Données du jeu DOFUS © Ankama Games, extraites par dofusdude (github.com/dofusdude/dofus3-main)',
+     'recettes':recettes,
      'version':open(D+'VERSION').read().strip() if os.path.exists(D+'VERSION') else '?','categories':cats,'quetes':quetes}
 sortie=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','src','data','quetes-fr.json')
 json.dump(out,open(sortie,'w'),ensure_ascii=False,separators=(',',':'))

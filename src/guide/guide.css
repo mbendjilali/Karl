@@ -170,3 +170,14 @@ body.jour .jalon-saison { color: #a5621b; }
 .case input { accent-color: #b4dc64; width: 16px; height: 16px; }
 .plus summary { cursor: pointer; font-size: 13px; font-weight: 700; color: rgba(var(--ink),.6); }
 .bouton[disabled] { opacity: .5; cursor: default; filter: none; }
+
+/* Actions regroupées et recettes */
+.sous-liste { display: grid; gap: 4px; margin-top: 6px; }
+.sous-obj { font-size: 13.5px; line-height: 1.35; padding-left: 10px; border-left: 2px solid rgba(var(--ink),.1); }
+.recette { margin-top: 3px; font-size: 12.5px; }
+.recette summary { cursor: pointer; list-style: none; color: var(--accent-txt); font-weight: 700; font-size: 12px; display: inline-block; }
+.recette summary::-webkit-details-marker { display: none; }
+.recette summary::before { content: '▸ '; }
+.recette[open] summary::before { content: '▾ '; }
+.recette-ing { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 2px; color: rgba(var(--ink),.8); }
+.recette-ing b { color: rgb(var(--ink)); }

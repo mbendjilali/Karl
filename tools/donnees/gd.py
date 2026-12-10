@@ -11,4 +11,5 @@ def table(name):
     for r in d['references']['RefIds']:
         o=r['data']; o['_class']=r['type']['class']
         if 'id' in o: out[o['id']]=o
+        elif 'resultId' in o: out[o['resultId']]=o      # recettes : indexées par l'objet fabriqué
     return out

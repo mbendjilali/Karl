@@ -17,7 +17,9 @@ Q = table('quests'); S = table('quest_steps'); A = table('achievements'); AO = t
 MAP = table('maps_information'); SUB = table('subareas'); IT = table('items'); TY = table('item_types')
 R = table('quest_step_rewards'); AR = table('achievement_rewards')
 
-EXCLUS = {31, 28, 47, 26, 29}  # Almanax, Événements, Temporis, îles saisonnières (Nowel, Vulkania)
+SAISON = {31, 28, 47, 26, 29}  # Almanax, Événements, Temporis, îles saisonnières (Nowel, Vulkania)
+HORS_GUIDE = {6}                # Avis de recherche : pas un guide, sauf si un Dofus en a besoin
+EXCLUS = SAISON | HORS_GUIDE
 SORTIE_INCARNAM = 2004          # « Destination Astrub » : on quitte Incarnam
 INCARNAM_ZONES = {45}
 TRANCHES = [(1, 20), (21, 40), (41, 60), (61, 80), (81, 100), (101, 120), (121, 140), (141, 160), (161, 180), (181, 199), (200, 200)]
@@ -55,6 +57,8 @@ def besoins(node, camp, classe=0, ok=None):
     if k == 'vrai': return (set(), 0)
     if k == 'atome':
         a = node[1]
+        m = re.match(r'QF>(\d+),', a) or re.match(r'(?:Q[fac])=(\d+)$', a)
+        if m and a.startswith('QF'): return ({int(m.group(1))}, 0) if ok is None or ok(int(m.group(1))) else None
         m = re.match(r'(Q[fac])=(\d+)$', a)
         if m:                                                       # quête finie / en cours : à faire avant
             return ({int(m.group(2))}, 0) if ok is None or ok(int(m.group(2))) else None
@@ -75,7 +79,7 @@ def besoins(node, camp, classe=0, ok=None):
     if k == 'or':
         res = [r for r in (besoins(p, camp, classe, ok) for p in node[1]) if r is not None]
         if not res: return None
-        return min(res, key=lambda r: (len(r[0]), r[1]))
+        return min(res, key=lambda r: (len(r[0]), r[1], sum(Q[x]['levelMin'] for x in r[0] if x in Q)))
 
 # ---------- positions ----------
 def lieu(mapId):
@@ -120,9 +124,25 @@ def sources_dofus():
     src[ocre] = ('quete', 439)
     return src
 
-def construire(camp, classe):
+# Ordres d'alignement : quêtes « racines » au même critère (ex. Disciple de Ménalt / Jiva / Silvosse)
+def racines_ordres():
+    g = collections.defaultdict(list)
+    for qid, q in Q.items():
+        c = q.get('startCriterion', '')
+        if 'Pr=' in c and 'Qf' not in c and 'QF' not in c and re.search(r'Ps=(\d)', c) and '|' not in c:
+            g[int(re.search(r'Ps=(\d)', c).group(1))].append(qid)
+    return {k: sorted(v) for k, v in g.items()}
+ORDRES = racines_ordres()
+# Quêtes exclusives : A exige que B ne soit pas terminée (« Qf!B »)
+EXCLUSIONS = collections.defaultdict(set)
+for _qid, _q in Q.items():
+    for _b in re.findall(r'Qf!(\d+)', _q.get('startCriterion', '')):
+        EXCLUSIONS[_qid].add(int(_b)); EXCLUSIONS[int(_b)].add(_qid)
+
+def construire(camp, classe, ordre_choisi=0):
     crit = {qid: parse(q.get('startCriterion', '')) for qid, q in Q.items()}
-    besoin = {qid: besoins(c, camp, classe) for qid, c in crit.items()}
+    interdites = set(x for x in ORDRES.get(camp, []) if x != ordre_choisi)   # les autres ordres
+    besoin = {qid: (None if qid in interdites else besoins(c, camp, classe)) for qid, c in crit.items()}
 
     # faisabilité (une quête est faisable si son critère l'est et ses prérequis aussi).
     # Les alternatives (« l'une de ces quêtes ») sont résolues vers une branche faisable :
@@ -136,7 +156,7 @@ def construire(camp, classe):
     for _ in range(6):
         for x in Q: faisable(x)
         avant = dict(memo)
-        besoin = {qid: besoins(c, camp, classe, lambda y: avant.get(y, False)) for qid, c in crit.items()}
+        besoin = {qid: (None if qid in interdites else besoins(c, camp, classe, lambda y: avant.get(y, False))) for qid, c in crit.items()}
         memo = {}
         for x in Q: faisable(x)
         if memo == avant: break
@@ -183,6 +203,19 @@ def construire(camp, classe):
     essentielles = set().union(*(j['quetes'] for j in jalons if j['possible']))
     base = {qid for qid, q in Q.items() if T(q['nameId']) and q['categoryId'] not in EXCLUS and q['repeatType'] == 0 and faisable(qid)}
     chemin = fermeture(base | essentielles, set())
+    # quêtes exclusives : on en garde une (celle d'un Dofus, puis celle dont d'autres dépendent, puis la plus ancienne)
+    alt = collections.defaultdict(list)
+    dep = collections.Counter(r for x in chemin for r in besoin[x][0])
+    for a in sorted(chemin):
+        for b in EXCLUSIONS.get(a, ()):
+            if a in chemin and b in chemin and a != b:
+                garde, retire = sorted((a, b), key=lambda x: (x not in essentielles, -dep[x], x))
+                chemin.discard(retire); alt[garde].append(retire)
+    # les quêtes qui ne dépendaient que de la retirée passent par l'alternative gardée
+    for x in list(chemin):
+        r = besoin[x][0]
+        for g, rs in alt.items():
+            if r & set(rs): besoin[x] = ((r - set(rs)) | {g}, besoin[x][1])
 
     def niveau(qid):
         q = Q[qid]; return max(1, q['levelMin'], besoin[qid][1])
@@ -219,7 +252,7 @@ def construire(camp, classe):
         j['apres'] = der
         j['niveau'] = max(neff[x] for x in j['quetes']) if j['quetes'] else None   # obtenable
         j['equip'] = IT[j['item']].get('level', 1)                                    # équipable
-    return {'chapitres': chapitres, 'ordre': ordre, 'jalons': jalons, 'essentielles': essentielles, 'reste': reste, 'neff': neff, 'besoin': besoin, 'chemin': chemin}
+    return {'alt': dict(alt), 'chapitres': chapitres, 'ordre': ordre, 'jalons': jalons, 'essentielles': essentielles, 'reste': reste, 'neff': neff, 'besoin': besoin, 'chemin': chemin}
 
 if __name__ == '__main__':
     camp = int(sys.argv[1]) if len(sys.argv) > 1 else 1
@@ -235,23 +268,28 @@ def exporter(sortie):
     classes = sorted(B)
     variantes = {}
     for camp in (0, 1, 2):
-        for cl in classes:
-            r = construire(camp, cl)
-            jal = []
-            # début d'un Dofus : niveau de la première quête qui lui est propre (pas déjà exigée par un Dofus obtenu avant)
-            deja = set()
-            for j in sorted(r['jalons'], key=lambda j: (j.get('niveau') or 999)):
-                propres = [x for x in j['quetes'] if x not in deja]
-                j['debut'] = min((r['neff'][x] for x in propres), default=j.get('niveau'))
-                deja |= j['quetes']
-            for j in sorted(r['jalons'], key=lambda j: ((j.get('niveau') or j.get('equip') or 999) if j['possible'] else 999, j['nom'])):
-                saison = sorted({T(C[Q[x]['categoryId']]['nameId']) for x in j['quetes'] if Q[x]['categoryId'] in EXCLUS})
-                jal.append({'nom': j['nom'], 'item': j['item'], 'apres': j.get('apres'), 'niv': j.get('niveau'), 'debut': j.get('debut'), 'equip': j.get('equip') or IT[j['item']].get('level'),
-                            'possible': bool(j['possible']), 'src': ('Quête ' if j['source'] == 'quete' else 'Succès ') + j['sourceNom'],
-                            'nq': len(j['quetes']), 'autres': j['autres'], 'saison': saison, 'quetes': sorted(j['quetes'])})
-            variantes[f'{camp}-{cl}'] = {'ordre': [[x, r['neff'][x]] for x in r['ordre']], 'jalons': jal}
-            print(camp, cl, len(r['ordre']), 'quêtes', file=sys.stderr)
+        for od in (ORDRES.get(camp) or [0]):
+            for cl in classes:
+                r = construire(camp, cl, od)
+                jal = []
+                # début d'un Dofus : niveau de la première quête qui lui est propre
+                deja = set()
+                for j in sorted(r['jalons'], key=lambda j: (j.get('niveau') or 999)):
+                    propres = [x for x in j['quetes'] if x not in deja]
+                    j['debut'] = min((r['neff'][x] for x in propres), default=j.get('niveau'))
+                    deja |= j['quetes']
+                for j in sorted(r['jalons'], key=lambda j: ((j.get('niveau') or j.get('equip') or 999) if j['possible'] else 999, j['nom'])):
+                    saison = sorted({T(C[Q[x]['categoryId']]['nameId']) for x in j['quetes'] if Q[x]['categoryId'] in SAISON})
+                    hors = sorted({T(C[Q[x]['categoryId']]['nameId']) for x in j['quetes'] if Q[x]['categoryId'] in HORS_GUIDE})
+                    jal.append({'nom': j['nom'], 'item': j['item'], 'apres': j.get('apres'), 'niv': j.get('niveau'), 'debut': j.get('debut'),
+                                'equip': j.get('equip') or IT[j['item']].get('level'), 'possible': bool(j['possible']),
+                                'src': ('Quête ' if j['source'] == 'quete' else 'Succès ') + j['sourceNom'],
+                                'nq': len(j['quetes']), 'autres': j['autres'], 'saison': saison, 'hors': hors, 'quetes': sorted(j['quetes'])})
+                variantes[f'{camp}-{cl}-{od}'] = {'ordre': [[x, r['neff'][x]] for x in r['ordre']], 'jalons': jal,
+                                                  'alt': {str(k): v for k, v in r['alt'].items()}}
+                print(camp, od, cl, len(r['ordre']), 'quêtes', file=sys.stderr)
     out = {'source': 'Chemin calculé par Karl à partir des données du jeu DOFUS © Ankama Games (dofusdude)',
            'tranches': TRANCHES, 'classes': [{'id': c, 'nom': T(B[c]['shortNameId'])} for c in classes],
-           'saison': sorted(EXCLUS), 'variantes': variantes}
+           'ordres': {str(k): [{'id': x, 'nom': T(Q[x]['nameId']).replace('Apprentissage : ', '')} for x in v] for k, v in ORDRES.items()},
+           'saison': sorted(SAISON), 'horsGuide': sorted(HORS_GUIDE), 'variantes': variantes}
     json.dump(out, open(sortie, 'w'), ensure_ascii=False, separators=(',', ':'))

@@ -158,7 +158,9 @@ let cheCache = null;
 function chemin() {
   const pf = profil();
   if (!pf) return null;
-  const cle = `${pf.camp}-${pf.classe}`;
+  const ordres = D.progression.ordres[String(pf.camp)] || [];
+  const ordre = pf.camp && ordres.length ? (ordres.some((o) => o.id === pf.ordre) ? pf.ordre : ordreDetecte(pf.camp) || ordres[0].id) : 0;
+  const cle = `${pf.camp}-${pf.classe}-${ordre}`;
   if (cheCache && cheCache.cle === cle) return cheCache;
   const v = D.progression.variantes[cle];
   if (!v) return null;
@@ -166,8 +168,20 @@ function chemin() {
   const essentielles = new Set(v.jalons.filter((j) => j.possible).flatMap((j) => j.quetes));
   const apres = new Map();
   for (const j of v.jalons) if (j.apres) { if (!apres.has(j.apres)) apres.set(j.apres, []); apres.get(j.apres).push(j); }
-  cheCache = { cle, ids, niv, rang, essentielles, jalons: v.jalons, apres };
+  const alt = new Map(Object.entries(v.alt || {}).map(([k, l]) => [+k, l]));
+  cheCache = { cle, ids, niv, rang, essentielles, jalons: v.jalons, apres, alt, ordre };
   return cheCache;
+}
+// ordre d'alignement déjà commencé (quête « Disciple de … » cochée)
+function ordreDetecte(camp) {
+  const o = (D.progression.ordres[String(camp)] || []).find((x) => estFaite(x.id));
+  return o ? o.id : 0;
+}
+// faite, ou son alternative (quêtes exclusives : l'une ou l'autre)
+function faiteChemin(x) {
+  if (estFaite(x)) return true;
+  const c = chemin(), a = c && c.alt.get(+x);
+  return !!(a && a.some(estFaite));
 }
 const saisonniere = (q) => D.progression.saison.includes(q.cat);
 // Prochaine quête du chemin : la première non faite que ton niveau permet ;
@@ -178,10 +192,11 @@ function prochaineDuChemin(apresId) {
   const niv = (profil() && profil().niveau) || 200;
   const debut = apresId != null && c.rang.has(+apresId) ? c.rang.get(+apresId) + 1 : 0;
   const ordre = c.ids.slice(debut).concat(c.ids.slice(0, debut));
-  return ordre.find((x) => !estFaite(x) && c.niv.get(x) <= niv) || ordre.find((x) => !estFaite(x)) || null;
+  return ordre.find((x) => !faiteChemin(x) && c.niv.get(x) <= niv) || ordre.find((x) => !faiteChemin(x)) || null;
 }
 const nomClasse = (id) => (D.progression.classes.find((c) => c.id === id) || {}).nom || '?';
 const nomCamp = (id) => (CAMPS.find((c) => c[0] === id) || [0, '?'])[1];
+const nomOrdre = (id) => { for (const l of Object.values(D.progression.ordres)) { const o = l.find((x) => x.id === id); if (o) return o.nom; } return ''; };
 const OEUF = '<path d="M12 3c3.6 0 6.5 5.2 6.5 10.2A6.5 6.5 0 0 1 5.5 13.2C5.5 8.2 8.4 3 12 3z"/><path d="M8.5 13.5l2 1.5 2.5-3 2.5 2.5"/>';
 
 // ---------- haut de page ----------
@@ -224,7 +239,7 @@ function carteProgression() {
   if (!c) return h('div', { class: 'carte-prog', onclick: () => go('#/prog') },
     SVG(OEUF), h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom', text: 'Progression 1 → 200' }),
       h('div', { class: 'ligne-sous', text: 'Ton chemin vers les Dofus, quête par quête' })), h('span', { class: 'fleche', text: '›' }));
-  const faites = c.ids.filter(estFaite).length, p = prochaineDuChemin();
+  const faites = c.ids.filter(faiteChemin).length, p = prochaineDuChemin();
   return h('div', { class: 'carte-prog', onclick: () => go('#/prog') },
     SVG(OEUF), h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom' }, 'Progression ', h('span', { class: 'puce', text: `${nomClasse(profil().classe)} · ${nomCamp(profil().camp)}` })),
       h('div', { class: 'ligne-sous', text: p ? `Prochaine : ${D.quetes[p].nom} (niv ${c.niv.get(p)})` : 'Chemin terminé !' })),
@@ -238,7 +253,7 @@ function progression() {
   const c = chemin();
   if (!c) return reglages(true);
   const ids = essentielSeul ? c.ids.filter((x) => c.essentielles.has(x)) : c.ids;
-  const faites = ids.filter(estFaite).length, p = prochaineDuChemin();
+  const faites = ids.filter(faiteChemin).length, p = prochaineDuChemin();
   haut([h('div', { class: 'haut-ligne' }, h('div', { class: 'haut-mid' }, h('div', { class: 'haut-titre', text: 'Progression' }),
     h('div', { class: 'haut-compte' }, h('b', { text: faites }), ` / ${ids.length} quêtes`))),
     h('div', { class: 'jauge' }, h('i', { style: `width:${(100 * faites / Math.max(1, ids.length)).toFixed(1)}%` }))]);
@@ -246,18 +261,19 @@ function progression() {
   const trancheDe = (x) => { const n = c.niv.get(x); return tranches.findIndex(([lo, hi]) => n >= lo && n <= hi); };
   const monNiv = profil().niveau || 200;
   if (!tranchesOuvertes) tranchesOuvertes = new Set([p ? trancheDe(p) : 0]);
-  const jalonFait = (j) => j.quetes.every(estFaite);
+  const jalonFait = (j) => j.quetes.every(faiteChemin);
   const carteJalon = (j) => h('div', { class: 'jalon' + (jalonFait(j) && j.nq ? ' fait' : ''), id: 'jalon-' + j.item },
     SVG(OEUF),
     h('div', { class: 'ligne-txt' },
       h('div', { class: 'ligne-nom' }, j.nom, jalonFait(j) && j.nq ? h('span', { class: 'ok', text: ' ✓' }) : null),
       h('div', { class: 'jalon-sous', text: [j.src, j.debut && j.niv ? (j.debut < j.niv ? `quêtes niv ${j.debut} → ${j.niv}` : `niv ${j.niv}`) : null, `équipable niv ${j.equip}`].filter(Boolean).join(' · ') }),
       j.autres.length ? h('div', { class: 'jalon-sous', text: 'Aussi : ' + j.autres.join(' ; ') }) : null,
-      j.saison.length ? h('div', { class: 'jalon-saison', text: 'Contenu limité dans le temps : ' + j.saison.join(', ') }) : null));
+      j.saison.length ? h('div', { class: 'jalon-saison', text: 'Contenu limité dans le temps : ' + j.saison.join(', ') }) : null,
+      j.hors && j.hors.length ? h('div', { class: 'jalon-sous', text: 'Demande aussi : ' + j.hors.join(', ') }) : null));
   const blocs = tranches.map(([lo, hi], ti) => {
     const dans = ids.filter((x) => trancheDe(x) === ti);
     if (!dans.length) return null;
-    const nf = dans.filter(estFaite).length, ouvert = tranchesOuvertes.has(ti);
+    const nf = dans.filter(faiteChemin).length, ouvert = tranchesOuvertes.has(ti);
     const jalonsIci = c.jalons.filter((j) => j.possible && !j.apres && (j.equip || 0) >= lo && (j.equip || 0) <= hi);
     const tete = h('div', { class: 'chapitre' + (ouvert ? ' ouvert' : '') + (nf === dans.length ? ' fini' : ''), onclick: () => { ouvert ? tranchesOuvertes.delete(ti) : tranchesOuvertes.add(ti); rendre(); } },
       h('span', { class: 'chev', text: ouvert ? '▾' : '▸' }),
@@ -269,7 +285,8 @@ function progression() {
     const lignes = [];
     for (const x of dans) {
       const l = ligneQuete(x, true, c.niv.get(x));
-      if (c.niv.get(x) > monNiv && !estFaite(x)) l.classList.add('trop-haut');
+      if (c.niv.get(x) > monNiv && !faiteChemin(x)) l.classList.add('trop-haut');
+      if (!estFaite(x) && faiteChemin(x)) l.classList.add('faite');
       lignes.push(l);
       for (const j of c.apres.get(x) || []) lignes.push(carteJalon(j));
     }
@@ -278,7 +295,7 @@ function progression() {
   });
   const nonQuete = c.jalons.filter((j) => !j.possible);
   page(h('div', {},
-    h('p', { class: 'sur' }, h('span', { text: 'Ton chemin' }), ` · ${nomClasse(profil().classe)} · ${nomCamp(profil().camp)}${profil().niveau ? ' · niv ' + profil().niveau : ''} · `, h('a', { onclick: () => go('#/reglages'), text: 'modifier' })),
+    h('p', { class: 'sur' }, h('span', { text: 'Ton chemin' }), ` · ${nomClasse(profil().classe)} · ${nomCamp(profil().camp)}${c.ordre ? ' · ' + nomOrdre(c.ordre) : ''}${profil().niveau ? ' · niv ' + profil().niveau : ''} · `, h('a', { onclick: () => go('#/reglages'), text: 'modifier' })),
     h('h1', { class: 'titre', text: 'Progression 1 → 200' }),
     h('p', { class: 'meta' }, h('a', { onclick: () => go('#/importer'), text: 'Importer ma progression (Duffus ou liste de quêtes)' })),
     p ? h('div', { class: 'fin', style: 'margin:0 0 14px' }, h('button', { class: 'bouton', onclick: () => go('#/q/' + p) },
@@ -295,10 +312,20 @@ function reglages(premiere) {
   const selClasse = h('select', { class: 'choix' }, h('option', { value: '0', text: 'Choisir…' }), D.progression.classes.map((c) => { const o = h('option', { value: c.id, text: c.nom }); if (c.id === pf.classe) o.selected = true; return o; }));
   const selCamp = h('select', { class: 'choix' }, CAMPS.map(([id, nom]) => { const o = h('option', { value: id, text: nom }); if (id === pf.camp) o.selected = true; return o; }));
   const champNiv = h('input', { class: 'choix', type: 'number', min: '1', max: '200', value: String(pf.niveau || ''), placeholder: '1 à 200' });
+  const selOrdre = h('select', { class: 'choix' });
+  const blocOrdre = h('label', {}, h('p', { class: 'libelle', text: 'Ordre (quêtes d’apprentissage)' }), selOrdre,
+    h('span', { class: 'obj-lieu', text: 'Les ordres s’excluent : Karl ne garde que la suite de celui que tu choisis.' }));
+  const majOrdres = () => {
+    const camp = +selCamp.value, l = D.progression.ordres[String(camp)] || [];
+    blocOrdre.style.display = l.length ? '' : 'none';
+    const voulu = pf.camp === camp && pf.ordre ? pf.ordre : ordreDetecte(camp) || (l[0] && l[0].id);
+    selOrdre.replaceChildren(...l.map((o) => { const op = h('option', { value: o.id, text: o.nom }); if (o.id === voulu) op.selected = true; return op; }));
+  };
+  selCamp.addEventListener('change', majOrdres); majOrdres();
   const valider = () => {
     if (+selClasse.value === 0) { selClasse.focus(); return; }
     const niv = Math.min(200, Math.max(1, Math.round(+champNiv.value) || 1));
-    prog.profil = { classe: +selClasse.value, camp: +selCamp.value, niveau: niv }; cheCache = null; tranchesOuvertes = null; sauver();
+    prog.profil = { classe: +selClasse.value, camp: +selCamp.value, niveau: niv, ordre: +selOrdre.value || 0 }; cheCache = null; tranchesOuvertes = null; sauver();
     go(premiere ? '#/importer' : '#/prog');
   };
   page(h('div', {},
@@ -308,6 +335,7 @@ function reglages(premiere) {
     h('div', { class: 'infos' },
       h('label', {}, h('p', { class: 'libelle', text: 'Classe' }), selClasse),
       h('label', {}, h('p', { class: 'libelle', text: 'Alignement' }), selCamp),
+      blocOrdre,
       h('label', {}, h('p', { class: 'libelle', text: 'Niveau' }), champNiv)),
     h('div', { class: 'fin' }, h('button', { class: 'bouton', onclick: valider }, 'Valider'))));
 }
@@ -356,6 +384,7 @@ function importer() {
           if (avecPrereq.checked) n += cocherAvecPrerequis(x);
           else if (!estFaite(x)) { prog.quetes[x] = { fait: true, obj: [] }; n++; }
         }
+        if (profil() && !profil().ordre && ordreDetecte(profil().camp)) prog.profil.ordre = ordreDetecte(profil().camp);
         sauver(); texteImport = ''; cheCache = null; tranchesOuvertes = null;
         annonce(`${n} quêtes cochées`);
         go(profil() ? '#/prog' : '#/');
@@ -406,7 +435,8 @@ function ligneQuete(id, avecCat, nivChemin) {
   return h('div', { class: `ligne${fait ? ' faite' : ''}${cours ? ' encours' : ''}${manque.length ? ' bloquee' : ''}`, onclick: () => go('#/q/' + id) },
     rond,
     h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom' }, q.nom, q.repet ? h('span', { class: 'puce', text: 'répétable' }) : null,
-      saisonniere(q) ? h('span', { class: 'puce saison', text: 'saisonnière' }) : null, chemin() && chemin().essentielles.has(id) && nivChemin ? h('span', { class: 'puce dofus', text: 'Dofus' }) : null),
+      saisonniere(q) ? h('span', { class: 'puce saison', text: 'saisonnière' }) : null,
+      (D.progression.horsGuide || []).includes(q.cat) ? h('span', { class: 'puce', text: 'avis de recherche' }) : null, chemin() && chemin().essentielles.has(id) && nivChemin ? h('span', { class: 'puce dofus', text: 'Dofus' }) : null),
       sous.length ? h('div', { class: 'ligne-sous', text: sous.join(' · ') }) : null),
     h('div', { class: 'ligne-droite', text: 'niv ' + (nivChemin || q.niv) }));
 }
@@ -442,22 +472,50 @@ function quete(id) {
     h('div', { class: 'infos-val' }, q.debut.map((d, i) => h('div', {}, h('b', { text: d.npc }), d.pos ? [' ', puce(d.pos)] : '', d.lieu ? h('span', { class: 'obj-lieu', style: 'display:inline;margin-left:6px', text: d.lieu }) : '')))));
   const req = q.requis.filter((r) => D.quetes[r]);
   if (req.length) infos.push(h('div', {}, h('p', { class: 'libelle', text: 'Prérequis' }), h('div', { class: 'infos-val' }, req.map((r) => lienQ(r)))));
-  if (q.nivMin > 1) infos.push(h('div', {}, h('p', { class: 'libelle', text: 'Niveau requis' }), h('div', { class: 'infos-val', text: String(q.nivMin) })));
+  const altDe = chemin() ? (chemin().alt.get(id) || []).filter((x) => D.quetes[x]) : [];
+  if (altDe.length) infos.push(h('div', {}, h('p', { class: 'libelle', text: 'Au choix avec' }), h('div', { class: 'infos-val' }, altDe.map((x) => lienQ(x)),
+    h('span', { class: 'obj-lieu', text: 'Ces quêtes s’excluent : faire l’une suffit.' }))));
 
-  // objectifs à plat, numérotés dans l'ordre du jeu
+  // objectifs à plat, numérotés dans l'ordre du jeu ; les actions répétées qui se suivent
+  // (fabriquer…, apporter au même PNJ…, vaincre…) forment une seule carte
   const s = etat(id), faits = new Set(s.fait ? [...Array(total).keys()] : s.obj);
   let n = 0;
   const lignes = [];
+  const cleGroupe = (o) => o.t === 17 ? 'fab' : (o.t === 2 || o.t === 3) ? 'app:' + o.npc : (o.t === 6 || o.t === 14 || o.t === 16) ? 'vai:' + o.t + ':' + (o.pos || '') : null;
+  const fabriquesIci = new Set(q.etapes.flatMap((e) => e.obj.filter((o) => o.t === 17).map((o) => o.iid)));
+  const recette = (o) => {
+    if (o.t !== 17 && fabriquesIci.has(o.iid)) return null;   // déjà détaillée sur « Fabriquer »
+    const r = o.iid && D.recettes && D.recettes[o.iid];
+    if (!r) return null;
+    const d = h('details', { class: 'recette', onclick: (e) => e.stopPropagation() },
+      h('summary', { text: `Recette · ${r.metier} niv ${r.niv}` }),
+      h('div', { class: 'recette-ing' }, r.ing.map(([q2, nom]) => h('span', {}, h('b', { text: q2 * (o.n || 1) + ' ×' }), ' ' + nom))));
+    return d;
+  };
+  const sousLigne = (o) => {
+    const it = `${o.n} × ${o.item || o.mob}`;
+    return h('div', { class: 'sous-obj' }, h('b', { text: it }), o.pos ? [' ', puce(o.pos)] : null, o.lieu ? h('span', { class: 'obj-lieu', style: 'display:inline;margin-left:6px', text: o.lieu }) : null, recette(o));
+  };
+  const titreGroupe = (o) => o.t === 17 ? ['Fabriquer'] : (o.t === 2 || o.t === 3) ? ['Apporter à ', h('b', { text: o.npc })] : ['Vaincre', o.t === 14 ? ' en un seul combat' : o.t === 16 ? ' sur cette carte' : ''];
   const corps = q.etapes.map((e, ei) => {
     const bloc = [];
     if (q.etapes.length > 1 || (e.nom && e.nom !== q.nom)) bloc.push(h('h2', { class: 'etape-titre' }, q.etapes.length > 1 ? h('small', { text: `Étape ${ei + 1}` }) : null, e.nom));
     if (e.desc) { const r = h('p', { class: 'recit replie', title: 'Cliquer pour tout lire', text: e.desc }); r.onclick = () => r.classList.toggle('replie'); bloc.push(r); }
-    bloc.push(h('div', { class: 'objectifs' }, e.obj.map((o) => {
-      const i = n++;
-      const el = h('div', { class: 'obj' + (faits.has(i) ? ' faite' : ''), 'data-i': i, onclick: () => cocher(i) },
-        SVG(iconeObj(o.t)),
-        h('div', { class: 'obj-txt' }, texteObj(o), o.pos ? [' ', puce(o.pos)] : null, o.lieu ? h('span', { class: 'obj-lieu', text: o.lieu }) : null),
-        h('span', { class: 'coche', title: 'Marquer comme fait' }));
+    // regroupe les objectifs consécutifs de même action
+    const groupes = [];
+    for (const o of e.obj) {
+      const k = cleGroupe(o), der = groupes[groupes.length - 1];
+      if (k && der && der.k === k) der.objs.push([o, n++]); else groupes.push({ k, objs: [[o, n++]] });
+    }
+    bloc.push(h('div', { class: 'objectifs' }, groupes.map((g) => {
+      const idx = g.objs.map(([, i]) => i), o = g.objs[0][0];
+      const fait = idx.every((i) => faits.has(i));
+      const contenu = g.objs.length === 1
+        ? [texteObj(o), o.pos ? [' ', puce(o.pos)] : null, o.lieu ? h('span', { class: 'obj-lieu', text: o.lieu }) : null, recette(o)]
+        : [titreGroupe(o), (o.t === 2 || o.t === 3) && o.pos ? [' ', puce(o.pos)] : null, (o.t === 2 || o.t === 3) && o.lieu ? h('span', { class: 'obj-lieu', text: o.lieu }) : null,
+           h('div', { class: 'sous-liste' }, g.objs.map(([x]) => (x.t === 2 || x.t === 3) ? h('div', { class: 'sous-obj' }, h('b', { text: `${x.n} × ${x.item}` }), recette(x)) : sousLigne(x)))];
+      const el = h('div', { class: 'obj' + (fait ? ' faite' : ''), 'data-i': idx[0], 'data-is': idx.join(','), onclick: () => cocher(lignes.indexOf(el)) },
+        SVG(iconeObj(o.t)), h('div', { class: 'obj-txt' }, contenu), h('span', { class: 'coche', title: 'Marquer comme fait' }));
       lignes.push(el);
       return el;
     })));
@@ -474,8 +532,8 @@ function quete(id) {
     h('p', { class: 'credit', text: 'Données du jeu DOFUS © Ankama Games · extraites par dofusdude' }));
 
   page(h('div', {},
-    h('p', { class: 'sur' }, h('span', { text: 'Quête' }), c ? ' · ' + c.nom : '', ' · niv ' + q.niv, q.repet ? ' · répétable' : '', saisonniere(q) ? ' · saisonnière' : ''),
-    chemin() && chemin().rang.has(id) ? h('p', { class: 'meta' }, h('a', { onclick: () => go('#/prog'), text: 'Progression' }), ` · quête ${chemin().rang.get(id) + 1} / ${chemin().ids.length} · niv conseillé ${chemin().niv.get(id)}`,
+    h('p', { class: 'sur' }, h('span', { text: 'Quête' }), c ? ' · ' + c.nom : '', ' · niv ' + Math.max(q.niv, q.nivMin || 0, chemin() && chemin().niv.get(id) || 0), q.repet ? ' · répétable' : '', saisonniere(q) ? ' · saisonnière' : ''),
+    chemin() && chemin().rang.has(id) ? h('p', { class: 'meta' }, h('a', { onclick: () => go('#/prog'), text: 'Progression' }), ` · quête ${chemin().rang.get(id) + 1} / ${chemin().ids.length}`,
       (chemin().apres.get(id) || []).length ? h('span', { class: 'ok', text: ' · débloque ' + chemin().apres.get(id).map((j) => j.nom).join(', ') }) : null) : null,
     h('h1', { class: 'titre', text: q.nom }),
     infos.length ? h('div', { class: 'infos' }, infos) : null,
@@ -485,16 +543,16 @@ function quete(id) {
     const nf = lignes.filter((l) => l.classList.contains('faite')).length;
     const cour = lignes.find((l) => !l.classList.contains('faite'));
     lignes.forEach((l) => l.classList.toggle('courante', l === cour));
-    const pos = cour ? +cour.dataset.i + 1 : total;
-    compte.replaceChildren(...(total ? ['Objectif ', h('b', { text: pos }), ` / ${total}`] : ['Aucun objectif']));
-    jauge.style.width = `${total ? (100 * nf / total).toFixed(1) : 100}%`;
+    const pos = cour ? lignes.indexOf(cour) + 1 : lignes.length;
+    compte.replaceChildren(...(lignes.length ? ['Objectif ', h('b', { text: pos }), ` / ${lignes.length}`] : ['Aucun objectif']));
+    jauge.style.width = `${lignes.length ? (100 * nf / lignes.length).toFixed(1) : 100}%`;
     if (defiler && cour) {
       const top = cour.getBoundingClientRect().top - $('defile').getBoundingClientRect().top + $('defile').scrollTop - 14;
       $('defile').scrollTo({ top, behavior: 'smooth' });
     }
   }
   function enregistrer() {
-    const obj = lignes.filter((l) => l.classList.contains('faite')).map((l) => +l.dataset.i);
+    const obj = lignes.filter((l) => l.classList.contains('faite')).flatMap((l) => l.dataset.is.split(',').map(Number));
     setQuete(id, { fait: obj.length === total && total > 0, obj: obj.length === total ? [] : obj });
   }
   function cocher(i) {

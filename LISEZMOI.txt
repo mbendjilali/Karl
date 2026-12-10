@@ -26,6 +26,9 @@ LE GUIDE
   - Page d'une quête : PNJ de départ et position, prérequis, puis chaque
     objectif (parler à, apporter, vaincre, se rendre à, fabriquer…) avec sa
     position et sa zone.
+  - Les actions répétées qui se suivent (fabriquer, apporter au même PNJ,
+    vaincre) sont regroupées dans une seule carte. Les objets à fabriquer
+    ont leur recette : métier, niveau et ingrédients.
   - Clique sur un objectif pour le cocher (et ceux d'avant) : le suivant
     remonte en haut, surligné "EN COURS". "Objectif x / y" reste affiché.
   - Clique sur une position [x,y] : la commande /travel est copiée, colle-la
@@ -48,6 +51,12 @@ PROGRESSION 1 → 200
     obtenables : succès ou quête qui les donne, niveaux de ses quêtes,
     niveau pour l'équiper, objectifs hors quêtes, contenu saisonnier.
   - "Seulement les quêtes des Dofus" ne garde que ce qui mène aux Dofus.
+  - Ordre d'alignement : les trois ordres de ton camp s'excluent (Disciple de
+    Ménalt, Jiva ou Silvosse ; Djaul, Hécate ou Brumaire) ; le chemin ne suit
+    que celui que tu choisis. Karl le détecte si tu as importé ta progression.
+  - Quêtes exclusives (« l'une ou l'autre ») : une seule est dans le chemin ;
+    si tu as fait l'autre, elle compte comme faite.
+  - Pas d'avis de recherche dans le chemin, sauf celui qu'une quête exige.
   - Ton niveau (réglages du personnage) : "Prochaine quête" propose la
     première quête non faite à ta portée ; les quêtes au-dessus de ton niveau
     sont grisées.
