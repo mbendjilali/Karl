@@ -365,5 +365,6 @@ def exporter(sortie):
            'ordres': {str(k): [{'id': x, 'nom': T(Q[x]['nameId']).replace('Apprentissage : ', '')} for x in v] for k, v in ORDRES.items()},
            'saison': sorted(SAISON), 'horsGuide': sorted(HORS_GUIDE),
            'guides': liste, 'membres': g['membres'], 'donjons': g['donjons'], 'donjonsGuide': g['donjonsGuide'],
-           'succes': g['succes'], 'variantes': variantes}
+           'succes': g['succes'], 'variantes': variantes,
+           'bossGfx': sorted({table('monsters')[b]['gfxId'] for d in table('dungeons').values() for b in d.get('bosses', {}).get('Array', []) if b in table('monsters')})}
     json.dump(out, open(sortie, 'w'), ensure_ascii=False, separators=(',', ':'))

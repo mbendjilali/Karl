@@ -1,5 +1,5 @@
 // Images de Karl (icônes d'objets et de succès, © Ankama Games, via dofusdude),
-// servies par l'adresse karl-img://item/<icône>.png et karl-img://succes/<icône>.png.
+// servies par l'adresse karl-img://item/<icône>.png, karl-img://succes/<icône>.png et karl-img://monstre/<gfx>.png.
 const { protocol, net } = require('electron');
 const fs = require('fs');
 const path = require('path');
@@ -60,37 +60,42 @@ async function telecharger(url) {
   if (!r.ok) throw new Error(String(r.status));
   return Buffer.from(await r.arrayBuffer());
 }
-// Pack des icônes de succès (une archive .tar.gz publiée avec les données du jeu)
-async function packSucces(forcer = false) {
-  const dir = path.join(cacheDir(), 'succes');
+// Packs d'images (archives .tar.gz publiées avec les données du jeu) : icônes de succès, portraits des boss.
+// Pour les monstres, on ne garde que les boss de donjon (liste « bossGfx » des données de Karl).
+const PACKS = {
+  succes: { archive: 'achievement_images.tar.gz' },
+  monstre: { archive: 'monster_images_64.tar.gz', garder: () => { try { return new Set(JSON.parse(fs.readFileSync(fichierVersion, 'utf8')).bossGfx.map(String)); } catch { return new Set(); } } },
+};
+async function pack(type, forcer = false) {
+  const dir = path.join(cacheDir(), type);
   if (fs.existsSync(path.join(dir, 'ok')) && !forcer) return dir;
-  if (enCours.has('succes')) return enCours.get('succes');
+  if (enCours.has(type)) return enCours.get(type);
   const p = (async () => {
-    const gz = await telecharger(`https://github.com/dofusdude/dofus3-main/releases/download/${lireVersionJeu()}/achievement_images.tar.gz`);
-    const tar = zlib.gunzipSync(gz), ids = [];
+    const gz = await telecharger(`https://github.com/dofusdude/dofus3-main/releases/download/${lireVersionJeu()}/${PACKS[type].archive}`);
+    const tar = zlib.gunzipSync(gz), ids = [], garder = PACKS[type].garder ? PACKS[type].garder() : null;
     fs.mkdirSync(dir, { recursive: true });
     for (let o = 0; o + 512 <= tar.length;) {                 // lecture d'une archive tar
       const nom = tar.toString('utf8', o, o + 100).replace(/\0.*$/s, '');
       if (!nom) break;
       const taille = parseInt(tar.toString('utf8', o + 124, o + 136).replace(/\0.*$/s, '').trim() || '0', 8);
       const m = nom.match(/(\d+)-\d+\.png$/);
-      if (m) { fs.writeFileSync(path.join(dir, m[1] + '.png'), tar.subarray(o + 512, o + 512 + taille)); ids.push(m[1]); }
+      if (m && (!garder || garder.has(m[1]))) { fs.writeFileSync(path.join(dir, m[1] + '.png'), tar.subarray(o + 512, o + 512 + taille)); ids.push(m[1]); }
       o += 512 + Math.ceil(taille / 512) * 512;
     }
-    fs.writeFileSync(path.join(dir, 'ok'), JSON.stringify(ids));   // les icônes que contient le pack
+    fs.writeFileSync(path.join(dir, 'ok'), JSON.stringify(ids));   // les images que contient le pack
     return dir;
-  })().finally(() => enCours.delete('succes'));
-  enCours.set('succes', p);
+  })().finally(() => enCours.delete(type));
+  enCours.set(type, p);
   return p;
 }
 async function image(type, id) {
   if (!/^\d+$/.test(id)) throw new Error('id');
-  if (type === 'succes') {
-    let f = path.join(await packSucces(), id + '.png');
+  if (PACKS[type]) {
+    let f = path.join(await pack(type), id + '.png');
     if (!fs.existsSync(f)) {   // effacée par le nettoyage alors que le pack la contient : on le reprend une fois
       let liste = [];
       try { liste = JSON.parse(fs.readFileSync(path.join(path.dirname(f), 'ok'), 'utf8')); } catch {}
-      if (liste.includes(id)) f = path.join(await packSucces(true), id + '.png');
+      if (liste.includes(id)) f = path.join(await pack(type, true), id + '.png');
     }
     return f;
   }

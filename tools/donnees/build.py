@@ -126,8 +126,12 @@ for q in Q.values():
 import progression
 for q in quetes.values():
     objs=[o for e in q['etapes'] for o in e['obj']]
-    if objs and all(o['t']==3 and o.get('iid') in sources and 'butin' in sources[o['iid']] and o['iid'] not in REC for o in objs):
+    # objets à apporter : aucun ne se fabrique, au moins un tombe sur des monstres
+    if objs and all(o['t']==3 and o.get('iid') and o['iid'] not in REC for o in objs) and any('butin' in sources.get(o['iid'],{}) for o in objs):
         q['butin']=True; progression.BUTIN.add(q['id'])
+    # monstres à vaincre en nombre (pas de boss) : les combats ne comptent qu'une fois la quête lancée
+    elif objs and all(o['t'] in (6,14,16) and o.get('mid') not in BOSS for o in objs) and sum(o.get('n',1) for o in objs)>=10:
+        q['butin']=True; q['chasse']=True; progression.BUTIN.add(q['id'])
 # donjons des boss à vaincre dans les quêtes
 donjons={}
 for q in quetes.values():
@@ -139,7 +143,8 @@ for q in quetes.values():
                     l=pos(d.get('entranceMapId'))
                     donjons[d['id']]={'nom':T(d['nameId']),'niv':d.get('optimalPlayerLevel') or d.get('minLevel'),'min':d.get('minLevel'),
                                       'pos':[l[0],l[1]] if l else None,'lieu':l[2] if l else '',
-                                      'cles':[[x['quantity'],name(IT,x['id'])] for x in d.get('requiredObjects',{}).get('Array',[])]}
+                                      'cles':[[x['quantity'],name(IT,x['id']),IT.get(x['id'],{}).get('iconId')] for x in d.get('requiredObjects',{}).get('Array',[])],
+                                      'boss':[[T(MON[b]['nameId']),MON[b].get('gfxId')] for b in d.get('bosses',{}).get('Array',[]) if b in MON]}
 cats=[{'id':c['id'],'nom':T(c['nameId']),'ordre':c['order'],
        'quetes':[i for i in c['questIds']['Array'] if i in quetes]} for c in C.values()]
 cats=[c for c in cats if c['quetes']]; cats.sort(key=lambda c:c['ordre'])

@@ -394,16 +394,19 @@ function guidePage(cle, focus) {
       h('button', { class: 'interrupteur', onclick: () => { prog.masquerFaites = !prog.masquerFaites; sauver(); rendre(); } }, masquer ? `Afficher les terminées (${faites})` : 'Masquer les terminées')),
     h('div', { class: 'liste' }, blocs),
     h('p', { class: 'credit', style: 'margin-top:14px;text-align:center', text: 'Ordre calculé par Karl : prérequis du jeu, niveaux, puis proximité. Données © Ankama Games.' })));
-  if (focus) requestAnimationFrame(() => { const el = document.querySelector('.repere'); if (el) el.scrollIntoView({ block: 'center' }); });
+  if (focus) {   // le repère sert une fois : l'adresse redevient celle du guide, ses chapitres se replient normalement
+    history.replaceState(null, '', lienGuide(cle));
+    requestAnimationFrame(() => { const el = document.querySelector('.repere'); if (el) el.scrollIntoView({ block: 'center' }); });
+  }
 }
 // ---------- quêtes de butin : « Lancer » puis « Rendre » ----------
-const objetsButin = (q) => q.etapes.flatMap((e) => e.obj).filter((o) => o.item).map((o) => `${o.n} × ${o.item}`);
+const objetsButin = (q) => q.etapes.flatMap((e) => e.obj).filter((o) => o.item || o.mob).map((o) => `${o.n} × ${o.item || o.mob}`);
 function carteLancer(d) {
   const q = D.quetes[d];
   const rond = h('span', { class: 'rond', title: 'Marquer comme lancée', onclick: (e) => { e.stopPropagation(); lancer(d, true); } });
   return h('div', { class: 'ligne lancer', onclick: () => go('#/q/' + d) }, rond,
     h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom' }, h('span', { class: 'puce butin', text: 'Lancer' }), q.nom),
-      h('div', { class: 'ligne-sous', text: `${q.debut[0] ? q.debut[0].npc + ' · ' : ''}Tu ramasseras ${objetsButin(q).join(', ')} en faisant la suite` })),
+      h('div', { class: 'ligne-sous', text: `${q.debut[0] ? q.debut[0].npc + ' · ' : ''}${q.chasse ? 'Tu vaincras' : 'Tu ramasseras'} ${objetsButin(q).join(', ')} en faisant la suite` })),
     h('div', { class: 'ligne-droite', text: 'niv ' + chemin().niv.get(d) }));
 }
 function lancer(d, oui) {
@@ -781,14 +784,18 @@ function quete(id) {
   const carteDonjon = (o) => {
     const d = o.donjon && D.donjons && D.donjons[o.donjon];
     if (!d) return null;
-    return h('div', { class: 'donjon' }, SVG(ICO.donjon),
-      h('div', {}, h('b', { text: d.nom }), ` · niv ${d.niv}`, d.pos ? [' · entrée ', puce(d.pos)] : null,
-        d.lieu ? h('span', { class: 'obj-lieu', text: d.lieu }) : null,
-        d.cles && d.cles.length ? h('div', { class: 'obj-lieu', text: 'Clé : ' + d.cles.map(([n, c]) => `${n} × ${c}`).join(', ') }) : null));
+    const portrait = h('div', { class: 'donjon-boss' }, SVG(ICO.donjon),
+      (d.boss || []).filter(([, g]) => g).slice(0, 1).map(([n, g]) => { const i = img(`karl-img://monstre/${g}.png`, 'portrait', n); i.title = n; return i; }));
+    return h('div', { class: 'donjon' }, portrait,
+      h('div', { class: 'donjon-txt' },
+        h('div', { class: 'donjon-nom', text: d.nom }),
+        h('div', { class: 'donjon-sous' }, `Donjon niv ${d.niv}`, d.pos ? [' · entrée ', puce(d.pos)] : null),
+        d.lieu && d.lieu !== d.nom ? h('span', { class: 'obj-lieu', text: d.lieu }) : null,
+        d.cles && d.cles.length ? h('div', { class: 'donjon-cle' }, d.cles.map(([n, c, ic]) => h('span', {}, iconeItem(ic, 'ico-mini'), `${n} × ${c}`))) : null));
   };
   const sousLigne = (o) => {
     const it = `${o.n} × ${o.item || o.mob}`;
-    return h('div', { class: 'sous-obj' }, iconeItem(o.ic, 'ico-mini'), h('b', { text: it }), o.pos ? [' ', puce(o.pos)] : null, o.lieu ? h('span', { class: 'obj-lieu', text: o.lieu }) : null, recette(o), ouTrouver(o), carteDonjon(o));
+    return h('div', { class: 'sous-obj' }, iconeItem(o.ic, 'ico-mini'), h('b', { text: it }), o.pos && !o.donjon ? [' ', puce(o.pos)] : null, o.lieu && !o.donjon ? h('span', { class: 'obj-lieu', text: o.lieu }) : null, recette(o), ouTrouver(o), carteDonjon(o));
   };
   const titreGroupe = (o) => o.t === 17 ? ['Fabriquer'] : (o.t === 2 || o.t === 3) ? ['Apporter à ', h('b', { text: o.npc })] : ['Vaincre', o.t === 14 ? ' en un seul combat' : o.t === 16 ? ' sur cette carte' : ''];
   const corps = q.etapes.map((e, ei) => {
@@ -805,7 +812,7 @@ function quete(id) {
       const idx = g.objs.map(([, i]) => i), o = g.objs[0][0];
       const fait = idx.every((i) => faits.has(i));
       const contenu = g.objs.length === 1
-        ? [iconeItem(o.ic, 'ico-mini'), texteObj(o), o.pos ? [' ', puce(o.pos)] : null, o.lieu ? h('span', { class: 'obj-lieu', text: o.lieu }) : null, recette(o), ouTrouver(o), carteDonjon(o)]
+        ? [iconeItem(o.ic, 'ico-mini'), texteObj(o), o.pos && !o.donjon ? [' ', puce(o.pos)] : null, o.lieu && !o.donjon ? h('span', { class: 'obj-lieu', text: o.lieu }) : null, recette(o), ouTrouver(o), carteDonjon(o)]
         : [titreGroupe(o), (o.t === 2 || o.t === 3) && o.pos ? [' ', puce(o.pos)] : null, (o.t === 2 || o.t === 3) && o.lieu ? h('span', { class: 'obj-lieu', text: o.lieu }) : null,
            h('div', { class: 'sous-liste' }, g.objs.map(([x]) => (x.t === 2 || x.t === 3) ? h('div', { class: 'sous-obj' }, iconeItem(x.ic, 'ico-mini'), h('b', { text: `${x.n} × ${x.item}` }), recette(x), ouTrouver(x)) : sousLigne(x)))];
       const el = h('div', { class: 'obj' + (fait ? ' faite' : ''), 'data-i': idx[0], 'data-is': idx.join(','), onclick: () => cocher(lignes.indexOf(el)) },
@@ -855,8 +862,9 @@ function quete(id) {
         (chemin().apres.get(id) || []).length ? h('span', { class: 'ok', text: ' · débloque ' + chemin().apres.get(id).map((j) => j.nom).join(', ') }) : null);
     })(),
     q.butin && !estFaite(id) ? h('div', { class: 'butin-info' + (prog.lances[id] ? ' lancee' : '') },
-      h('div', {}, h('b', { text: prog.lances[id] ? 'Quête lancée : à rendre' : 'Quête de butin' }),
-        h('span', { class: 'obj-lieu', text: prog.lances[id] ? 'Rends-la quand tu as ramassé les objets.' : 'Lance-la maintenant : tu ramasseras les objets en avançant, puis tu la rendras.' })),
+      h('div', {}, h('b', { text: prog.lances[id] ? 'Quête lancée : à rendre' : q.chasse ? 'Quête de chasse' : 'Quête de butin' }),
+        h('span', { class: 'obj-lieu', text: prog.lances[id] ? (q.chasse ? 'Rends-la quand tu as vaincu les monstres.' : 'Rends-la quand tu as ramassé les objets.')
+          : q.chasse ? 'Lance-la maintenant : les combats ne comptent qu’une fois la quête lancée.' : 'Lance-la maintenant : tu ramasseras les objets en avançant, puis tu la rendras.' })),
       h('button', { class: 'bouton discret', onclick: () => lancer(id, !prog.lances[id]) }, prog.lances[id] ? 'Pas encore lancée' : 'Marquer comme lancée')) : null,
     infos.length ? h('div', { class: 'infos' }, infos) : null,
     corps, fin));
@@ -945,9 +953,9 @@ function rendre() {
   if (courant !== hsh) $('defile').scrollTop = m && m[1] === 'q' ? $('defile').scrollTop : 0;
   if (courant !== hsh && memo != null && !(m && m[1] === 'q')) $('defile').scrollTop = memo;
   if (courant !== hsh && m && m[1] === 'q' && !(etat(+m[2]).obj || []).length) $('defile').scrollTop = 0;
-  courant = hsh;
+  courant = location.hash || '#/';
   if (entree) { entree = false; const pg = $('page'); pg.classList.remove('entree'); void pg.offsetWidth; pg.classList.add('entree'); }
-  K.vue(hsh);
+  K.vue(location.hash || '#/');
 }
 window.addEventListener('hashchange', rendre);
 

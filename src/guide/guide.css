@@ -214,8 +214,6 @@ img.sans-image { visibility: hidden; width: 0 !important; margin: 0 !important; 
 .groupe-succes > .liste { margin: 6px 0 0 8px; }
 .sources { margin-top: 3px; font-size: 12.5px; color: rgba(var(--ink),.75); line-height: 1.4; }
 .sources-lbl { display: inline-block; padding: 0 6px; border-radius: 99px; background: rgba(var(--ink),.08); font-size: 10.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: rgba(var(--ink),.6); }
-.donjon { display: flex; gap: 8px; align-items: flex-start; margin-top: 6px; padding: 7px 10px; border-radius: 10px; background: rgba(224,163,90,.1); border: 1px solid rgba(224,163,90,.25); font-size: 13px; }
-.donjon svg.ico { flex: 0 0 auto; width: 18px; height: 18px; fill: none; stroke: #e0a35a; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-top: 1px; }
 .filtre { gap: 10px; }
 
 /* ---- Dofus primordiaux : fonds teintés, accent de la couleur du Dofus ---- */
@@ -345,3 +343,18 @@ body.jour { background-image: radial-gradient(90% 45% at 105% -5%, rgba(var(--ha
 .page.entree { animation: entree .35s cubic-bezier(.2,.8,.2,1); }
 @keyframes entree { from { transform: translateX(36px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .cloture.pret, .cloture.pret .cloture-fond, .page.entree { animation: none; } }
+
+/* ---- carte de donjon : portrait du boss, nom, niveau, entrée, clé ---- */
+.donjon { display: flex; gap: 11px; align-items: center; margin-top: 8px; padding: 8px 10px 8px 8px; border-radius: 14px; font-size: 13px;
+  background: linear-gradient(135deg, rgba(224,163,90,.16), rgba(224,163,90,.04)); border: 1px solid rgba(224,163,90,.3); }
+.donjon-boss { position: relative; flex: 0 0 auto; width: 60px; height: 60px; border-radius: 12px; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 60%, rgba(224,163,90,.35), rgba(0,0,0,.25) 75%); box-shadow: inset 0 0 0 1px rgba(224,163,90,.35); overflow: hidden; }
+.donjon-boss svg.ico { width: 26px; height: 26px; fill: none; stroke: #e0a35a; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.donjon-boss .portrait { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: auto; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+.donjon-boss .portrait:not(.sans-image) + * , .donjon-boss:has(.portrait:not(.sans-image)) svg.ico { display: none; }
+.donjon-txt { flex: 1; min-width: 0; line-height: 1.35; }
+.donjon-nom { font-weight: 800; font-size: 14px; }
+.donjon-sous { color: rgba(var(--ink),.75); }
+.donjon-cle { margin-top: 3px; font-size: 12px; color: rgba(var(--ink),.6); }
+.donjon-cle .ico-mini { vertical-align: -4px; margin-right: 3px; }
+body.jour .donjon-boss { background: radial-gradient(circle at 50% 60%, rgba(224,163,90,.35), rgba(255,255,255,.4) 75%); }
