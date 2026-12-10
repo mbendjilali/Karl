@@ -327,8 +327,8 @@ function carteJalon(j, g) {
   return h('div', { class: 'jalon' + (fait ? ' fait' : ''), id: 'jalon-' + j.item, onclick: gd && !g ? () => go(lienGuide(gd.cle)) : null },
     gd ? iconeItem(gd.icone, 'ico-jalon') : SVG(OEUF),
     h('div', { class: 'ligne-txt' },
-      h('div', { class: 'ligne-nom' }, j.nom, fait ? h('span', { class: 'ok', text: ' ✓' }) : null),
-      h('div', { class: 'jalon-sous', text: [j.src, j.debut && j.niv ? (j.debut < j.niv ? `quêtes niv ${j.debut} → ${j.niv}` : `niv ${j.niv}`) : null, `équipable niv ${j.equip}`].filter(Boolean).join(' · ') }),
+      h('div', { class: 'ligne-nom' }, g ? j.src : j.nom, fait ? h('span', { class: 'ok', text: ' ✓' }) : null),
+      h('div', { class: 'jalon-sous', text: [g ? null : j.src, j.debut && j.niv ? (j.debut < j.niv ? `quêtes niv ${j.debut} → ${j.niv}` : `niv ${j.niv}`) : null, `équipable niv ${j.equip}`].filter(Boolean).join(' · ') }),
       j.saison && j.saison.length ? h('div', { class: 'jalon-saison', text: 'Contenu limité dans le temps : ' + j.saison.join(', ') }) : null));
 }
 let tranchesOuvertes = new Map(), essentielSeul = false;
@@ -373,6 +373,7 @@ function guidePage(cle, focus) {
       if (masquer && faiteChemin(x) && x !== focus) continue;
       const l = ligneQuete(x, true, c.niv.get(x));
       if (x === focus) l.classList.add('repere');
+      if (g.type === 'dofus') l.querySelectorAll('.puce.dofus').forEach((e) => e.remove());   // tout le guide mène au Dofus
       if (c.niv.get(x) > monNiv && !faiteChemin(x)) l.classList.add('trop-haut');
       if (!estFaite(x) && faiteChemin(x)) l.classList.add('faite');
       lignes.push(l);
@@ -383,8 +384,6 @@ function guidePage(cle, focus) {
   });
   const j = jalonDe(g);
   page(h('div', {},
-    g.type !== 'progression' ? h('p', { class: 'sur' }, h('span', { text: g.type === 'dofus' ? 'Guide Dofus' : 'Guide thématique' })) : null,
-    h('div', { class: 'titre-guide' }, g.type === 'dofus' ? iconeItem(g.icone, 'ico-titre') : null, h('h1', { class: 'titre', text: titre })),
     j ? carteJalon(j, g) : null,
     p ? h('div', { class: 'fin', style: 'margin:0 0 14px' }, h('button', { class: 'bouton', onclick: () => go('#/q/' + p) },
       h('span', { text: '▶ Prochaine quête' }), h('small', { text: `${D.quetes[p].nom} · niv ${c.niv.get(p)}` }))) : h('div', { class: 'vide', text: 'Toutes les quêtes de ce guide sont faites. Bravo !' }),
@@ -444,7 +443,6 @@ function listeSucces() {
   for (const s of D.progression.succes) { const k = s.guide || 'autres'; if (!parGuide.has(k)) parGuide.set(k, []); parGuide.get(k).push(s); }
   const ordreGuides = D.progression.guides.map((g) => g.cle).filter((k) => parGuide.has(k));
   page(h('div', {},
-    h('p', { class: 'sur' }, h('span', { text: 'Succès' })), h('h1', { class: 'titre', text: 'Succès de quêtes' }),
     h('p', { class: 'meta', text: 'Un succès est fait quand toutes ses quêtes le sont.' }),
     ordreGuides.map((k) => {
       const g = guideDe(k), l = parGuide.get(k);
@@ -472,8 +470,7 @@ function pageSucces(id) {
   const c = chemin();
   const ids = c ? [...s.quetes].sort((a, b) => (c.rang.has(a) ? c.rang.get(a) : 1e6) - (c.rang.has(b) ? c.rang.get(b) : 1e6)) : s.quetes;
   page(h('div', {},
-    h('p', { class: 'sur' }, h('span', { text: 'Succès' }), ' · ' + s.cat, g ? [' · ', h('a', { onclick: () => go(lienGuide(g.cle)), text: g.nom })] : ''),
-    h('div', { class: 'titre-guide' }, iconeSucces(s.icone, 'ico-titre'), h('h1', { class: 'titre', text: s.nom })),
+    h('p', { class: 'sur sur-icone' }, iconeSucces(s.icone, 'ico-sur'), h('span', { text: 'Succès' }), ' · ' + s.cat, g ? [' · ', h('a', { onclick: () => go(lienGuide(g.cle)), text: g.nom })] : ''),
     h('div', { class: 'liste' }, ids.filter((x) => D.quetes[x]).map((x) => ligneQuete(x, true, c && c.niv.get(x))))));
 }
 
@@ -516,7 +513,6 @@ function reglages() {
   const f = champsPerso(prog.profil || { camp: 1, classe: 0 }, prog.nom);
   page(h('div', {},
     h('p', { class: 'sur' }, h('span', { text: 'Étape 1 sur 2' })),
-    h('h1', { class: 'titre', text: 'Ton personnage' }),
     h('p', { class: 'meta', text: 'Certaines quêtes dépendent de ta classe et de ton alignement : Karl calcule ton chemin en conséquence.' }),
     f.el,
     h('div', { class: 'fin' }, h('button', { class: 'bouton', onclick: () => { const v = f.lire(); if (!v) return; appliquerPerso(v); go('#/importer/nouveau'); } }, 'Continuer'),
@@ -663,7 +659,6 @@ function importer(creation) {
   const copierCode = h('button', { class: 'bouton discret', onclick: async () => { await K.copier(await K.codeImport()); annonce('Code copié'); } }, 'Copier le code pour Duffus');
   page(h('div', {},
     h('p', { class: 'sur' }, h('span', { text: creation ? 'Étape 2 sur 2 · facultatif' : prog.nom || 'Mon personnage' })),
-    h('h1', { class: 'titre', text: 'Importer ma progression' }),
     creation ? h('p', { class: 'meta' }, 'Tu as déjà avancé sur Duffus ? Récupère tes quêtes cochées. Sinon, ',
       h('a', { onclick: () => { delete store.precedente; sauver(); go('#/prog'); }, text: 'passe cette étape' }), '.') : null,
     h('div', { class: 'infos' },
@@ -723,8 +718,6 @@ function categorie(id) {
     h('div', { class: 'jauge' }, h('i', { style: `width:${(100 * faites / Math.max(1, ids.length)).toFixed(1)}%` }))]);
   const visibles = prog.masquerFaites ? ids.filter((x) => !estFaite(x)) : ids;
   page(h('div', {},
-    h('p', { class: 'sur' }, h('span', { text: 'Livre de quêtes' })),
-    h('h1', { class: 'titre', text: c.nom }),
     h('div', { class: 'filtre' }, h('button', { class: 'interrupteur', onclick: () => { prog.masquerFaites = !prog.masquerFaites; sauver(); rendre(); } },
       prog.masquerFaites ? `Afficher les terminées (${faites})` : 'Masquer les terminées')),
     visibles.length ? h('div', { class: 'liste' }, visibles.map((x) => ligneQuete(x, false))) : h('div', { class: 'vide', text: 'Toutes les quêtes de cette catégorie sont terminées.' })));
@@ -837,7 +830,6 @@ function quete(id) {
       h('div', {}, h('b', { text: prog.lances[id] ? 'Quête lancée : à rendre' : 'Quête de butin' }),
         h('span', { class: 'obj-lieu', text: prog.lances[id] ? 'Rends-la quand tu as ramassé les objets.' : 'Lance-la maintenant : tu ramasseras les objets en avançant, puis tu la rendras.' })),
       h('button', { class: 'bouton discret', onclick: () => lancer(id, !prog.lances[id]) }, prog.lances[id] ? 'Pas encore lancée' : 'Marquer comme lancée')) : null,
-    h('h1', { class: 'titre', text: q.nom }),
     infos.length ? h('div', { class: 'infos' }, infos) : null,
     corps, fin));
 

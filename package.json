@@ -1,7 +1,7 @@
 {
   "name": "karl",
   "productName": "Karl",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Guide de quêtes Dofus en overlay (données du jeu © Ankama via dofusdude)",
   "main": "src/main.js",
   "author": {

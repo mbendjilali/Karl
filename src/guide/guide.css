@@ -269,3 +269,5 @@ body.t-ocre { --fond: radial-gradient(120% 60% at 50% 0%, #2e2416 0%, #211a10 55
 .cimetiere-ico { width: 30px; text-align: center; font-size: 18px; color: rgba(var(--ink),.5); }
 .cimetiere .bouton { padding: 6px 14px; font-size: 12.5px; }
 body.jour .danger-zone summary { color: #b8443b; }
+.sur-icone { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.sur-icone .ico-sur, .sur-icone svg.ico { width: 22px; height: 22px; flex: 0 0 auto; }
