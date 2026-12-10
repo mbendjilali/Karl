@@ -217,6 +217,7 @@ function prochaineDuChemin(apresId) {
 const nomClasse = (id) => (D.progression.classes.find((c) => c.id === id) || {}).nom || '?';
 const nomCamp = (id) => (CAMPS.find((c) => c[0] === id) || [0, '?'])[1];
 const nomOrdre = (id) => { for (const l of Object.values(D.progression.ordres)) { const o = l.find((x) => x.id === id); if (o) return o.nom; } return ''; };
+const AVENTURE = '<path d="M4 21c3.5 0 4.5-3 7.5-3s4.5-2.5 2-4.5-1-4.5 3-4.5" stroke-dasharray="2.2 2.6"/><circle cx="4" cy="21" r="1.3" fill="currentColor" stroke="none"/><path d="M17 10V2.5"/><path d="M17 3l4.5 1.8L17 6.6"/>';
 const OEUF = '<path d="M12 3c3.6 0 6.5 5.2 6.5 10.2A6.5 6.5 0 0 1 5.5 13.2C5.5 8.2 8.4 3 12 3z"/><path d="M8.5 13.5l2 1.5 2.5-3 2.5 2.5"/>';
 
 // ---------- haut de page ----------
@@ -298,7 +299,7 @@ const iconeItem = (ic, cls = 'ico-item') => ic ? img(`karl-img://item/${ic}.png`
 const iconeSucces = (ic, cls = 'ico-succes') => ic ? img(`karl-img://succes/${ic}.png`, cls) : SVG(ICO.trophee);
 function iconeGuide(g) {
   if (g.type === 'dofus') return iconeItem(g.icone, 'ico-guide');
-  return SVG(g.type === 'progression' ? OEUF : ICO.carte);
+  return SVG(g.type === 'progression' ? AVENTURE : ICO.carte);
 }
 function carteGuide(g) {
   const c = chemin();
@@ -478,11 +479,19 @@ function pageSucces(id) {
 }
 
 // ---------- personnage : création (étape 1), puis import (étape 2) ----------
+// portrait de la classe (tête officielle, homme ou femme) ; l'initiale si l'image manque
+function avatar(a, cls) {
+  const pf = a.profil, lettre = (a.nom || '?').slice(0, 1).toUpperCase();
+  const el = h('div', { class: 'perso-avatar' + (cls ? ' ' + cls : '') }, h('span', { text: lettre }));
+  if (pf && pf.classe) { const i = img(`karl-img://classe/${pf.classe}${pf.sexe ? 1 : 0}.png`, 'tete'); i.onload = () => el.classList.add('avec-tete'); el.append(i); }
+  return el;
+}
 function champsPerso(pf, nom) {
   const champNom = h('input', { class: 'choix', type: 'text', maxlength: '40', value: nom || '', placeholder: 'Nom du personnage', spellcheck: 'false' });
   const selClasse = h('select', { class: 'choix' }, h('option', { value: '0', text: 'Choisir…' }), D.progression.classes.map((c) => { const o = h('option', { value: c.id, text: c.nom }); if (c.id === pf.classe) o.selected = true; return o; }));
   const selCamp = h('select', { class: 'choix' }, CAMPS.map(([id, nom]) => { const o = h('option', { value: id, text: nom }); if (id === pf.camp) o.selected = true; return o; }));
   const champNiv = h('input', { class: 'choix', type: 'number', min: '1', max: '200', value: String(pf.niveau || ''), placeholder: '1 à 200' });
+  const selSexe = h('select', { class: 'choix' }, [[0, 'Homme'], [1, 'Femme']].map(([v, t]) => { const o = h('option', { value: v, text: t }); if (v === (pf.sexe || 0)) o.selected = true; return o; }));
   const selOrdre = h('select', { class: 'choix' });
   const blocOrdre = h('label', {}, h('p', { class: 'libelle', text: 'Ordre (quêtes d’apprentissage)' }), selOrdre,
     h('span', { class: 'obj-lieu', text: 'Les ordres s’excluent : Karl ne garde que la suite de celui que tu choisis.' }));
@@ -495,14 +504,14 @@ function champsPerso(pf, nom) {
   selCamp.addEventListener('change', majOrdres); majOrdres();
   const el = h('div', { class: 'infos' },
     h('label', {}, h('p', { class: 'libelle', text: 'Nom' }), champNom),
-    h('label', {}, h('p', { class: 'libelle', text: 'Classe' }), selClasse),
+    h('div', { class: 'deux' }, h('label', {}, h('p', { class: 'libelle', text: 'Classe' }), selClasse), h('label', {}, h('p', { class: 'libelle', text: 'Apparence' }), selSexe)),
     h('label', {}, h('p', { class: 'libelle', text: 'Alignement' }), selCamp),
     blocOrdre,
     h('label', {}, h('p', { class: 'libelle', text: 'Niveau' }), champNiv));
   const lire = () => {
     if (+selClasse.value === 0) { selClasse.focus(); return null; }
     return { nom: champNom.value.trim() || 'Mon personnage',
-      profil: { classe: +selClasse.value, camp: +selCamp.value, niveau: Math.min(200, Math.max(1, Math.round(+champNiv.value) || 1)), ordre: +selOrdre.value || 0 } };
+      profil: { classe: +selClasse.value, sexe: +selSexe.value, camp: +selCamp.value, niveau: Math.min(200, Math.max(1, Math.round(+champNiv.value) || 1)), ordre: +selOrdre.value || 0 } };
   };
   return { el, lire };
 }
@@ -550,7 +559,7 @@ function ouvrirPerso(vue) {
         h('button', { class: 'bouton', onclick: () => { const v = f.lire(); if (!v) return; appliquerPerso(v); vue = null; dessiner(); rendre(); annonce('Personnage enregistré'); } }, 'Enregistrer'),
         pf ? h('button', { class: 'bouton discret', onclick: () => { vue = null; dessiner(); } }, 'Annuler') : null));
     } else {
-      blocs.push(h('div', { class: 'perso' }, h('div', { class: 'perso-avatar', text: (prog.nom || '?').slice(0, 1).toUpperCase() }),
+      blocs.push(h('div', { class: 'perso' }, avatar(prog),
         h('div', { class: 'ligne-txt' }, h('div', { class: 'perso-nom', text: nomAv(prog) }),
           h('div', { class: 'ligne-sous', text: `${nomClasse(pf.classe)} · niveau ${pf.niveau || '?'}` }),
           h('div', { class: 'ligne-sous', text: nomCamp(pf.camp) + (chemin() && chemin().ordre ? ' · ' + nomOrdre(chemin().ordre) : '') })),
@@ -560,7 +569,7 @@ function ouvrirPerso(vue) {
     const autres = store.aventures.filter((a) => a !== prog);
     blocs.push(h('p', { class: 'libelle', text: 'Mes aventures' }),
       h('div', { class: 'liste' }, autres.map((a) => h('div', { class: 'ligne', onclick: () => { activer(a.id); sauver(); fermerPerso(); go('#/'); } },
-        h('div', { class: 'perso-avatar petit', text: (a.nom || '?').slice(0, 1).toUpperCase() }),
+        avatar(a, 'petit'),
         h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom', text: nomAv(a) }), h('div', { class: 'ligne-sous', text: `${resume(a)} · ${nb(a)} quêtes faites` })),
         h('span', { class: 'fleche', text: 'Jouer ›' }))),
         h('div', { class: 'ligne', onclick: nouvelle }, h('div', { class: 'perso-avatar petit plus', text: '+' }),

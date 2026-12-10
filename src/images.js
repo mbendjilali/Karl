@@ -64,6 +64,7 @@ async function telecharger(url) {
 // Pour les monstres (128 px), on ne garde que les boss de donjon (liste « bossGfx » des données de Karl).
 const PACKS = {
   succes: { archive: 'achievement_images.tar.gz' },
+  classe: { archive: 'class_head_images_64.tar.gz' },               // Head_<classe><sexe>-64.png
   monstre: { archive: 'monster_images_128.tar.gz', dossier: 'boss128', garder: () => { try { return new Set(JSON.parse(fs.readFileSync(fichierVersion, 'utf8')).bossGfx.map(String)); } catch { return new Set(); } } },
 };
 async function pack(type, forcer = false) {

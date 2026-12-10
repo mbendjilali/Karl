@@ -10,14 +10,14 @@
   --accent-rgb: 169,167,161;
 }
 body.jour {
-  --accent-rgb: 180,154,94;
+  --accent-rgb: 160,140,102;
   --ink: 40,37,30;
-  --fond: radial-gradient(120% 60% at 50% 0%, #fdfaf2 0%, #f6f1e2 60%, #eee6d1 100%);
-  --fond-uni: #f6f1e2;
-  --barre: rgba(247,242,228,.97);
-  --accent: #b49a5e; --accent-txt: #7f6833; --sur-accent: #2f2510;
+  --fond: radial-gradient(120% 60% at 50% 0%, #f1ece0 0%, #e8e1d1 60%, #ddd4c0 100%);
+  --fond-uni: #e8e1d1;
+  --barre: rgba(234,227,212,.97);
+  --accent: #a08c66; --accent-txt: #6c5a39; --sur-accent: #2b2416;
   --coche-bg: rgba(255,255,255,.85);
-  --ico: #9a8048;
+  --ico: #8a7752;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -219,10 +219,10 @@ img.sans-image { visibility: hidden; width: 0 !important; margin: 0 !important; 
 /* ---- Dofus primordiaux : fonds teintés, accent de la couleur du Dofus ---- */
 body.t-emeraude { --fond: radial-gradient(120% 60% at 50% 0%, #20280f 0%, #161c0b 55%, #101408 100%); --fond-uni: #161c0b; --barre: rgba(16,20,8,.95);
   --accent: #a9cc22; --accent-txt: #bedc3a; --sur-accent: #101408; --ico: rgba(169,204,34,.9); --accent-rgb: 169,204,34; }
-body.t-pourpre { --fond: radial-gradient(120% 60% at 50% 0%, #2e1712 0%, #21100c 55%, #180b08 100%); --fond-uni: #21100c; --barre: rgba(24,11,8,.95);
-  --accent: #e2522a; --accent-txt: #f06c45; --sur-accent: #180b08; --ico: rgba(226,82,42,.9); --accent-rgb: 226,82,42; }
-body.t-turquoise { --fond: radial-gradient(120% 60% at 50% 0%, #132b29 0%, #0e201e 55%, #0a1716 100%); --fond-uni: #0e201e; --barre: rgba(10,23,22,.95);
-  --accent: #3fcdb2; --accent-txt: #5ddcc3; --sur-accent: #0a1716; --ico: rgba(63,205,178,.9); --accent-rgb: 63,205,178; }
+body.t-pourpre { --fond: radial-gradient(120% 60% at 50% 0%, #241614 0%, #1a100e 55%, #130b0a 100%); --fond-uni: #1a100e; --barre: rgba(20,12,10,.95);
+  --accent: #c25a3c; --accent-txt: #d97b5c; --sur-accent: #130b0a; --ico: rgba(194,90,60,.9); --accent-rgb: 194,90,60; }
+body.t-turquoise { --fond: radial-gradient(120% 60% at 50% 0%, #142321 0%, #0e1a19 55%, #0a1312 100%); --fond-uni: #0e1a19; --barre: rgba(10,19,18,.95);
+  --accent: #3e9f8e; --accent-txt: #5fbaa9; --sur-accent: #0a1312; --ico: rgba(62,159,142,.9); --accent-rgb: 62,159,142; }
 body.t-ocre { --fond: radial-gradient(120% 60% at 50% 0%, #2c2612 0%, #201b0c 55%, #171308 100%); --fond-uni: #201b0c; --barre: rgba(23,19,8,.95);
   --accent: #e3be2e; --accent-txt: #efcd4c; --sur-accent: #171308; --ico: rgba(227,190,46,.9); --accent-rgb: 227,190,46; }
 
@@ -274,10 +274,10 @@ body.jour .danger-zone summary { color: #b8443b; }
 
 /* ---- éclat des thèmes : tons clair/sombre de l'accent et lueur prise sur l'icône du Dofus ---- */
 :root { --hi: #ecebe6; --lo: #5f5d58; --halo: #b0573a; --halo-rgb: 176,87,58; }
-body.jour { --hi: #efdfb4; --lo: #8c733e; --halo: #e8c766; --halo-rgb: 232,199,102; }
+body.jour { --hi: #d8ccb0; --lo: #7a6a4a; --halo: #cdb98c; --halo-rgb: 205,185,140; }
 body.t-emeraude { --hi: #effb4a; --lo: #4f8a12; --halo: #e3f51a; --halo-rgb: 227,245,26; }
-body.t-pourpre { --hi: #fdb00d; --lo: #9c2706; --halo: #f6710b; --halo-rgb: 246,113,11; }
-body.t-turquoise { --hi: #9af2d9; --lo: #24676a; --halo: #3d8fe0; --halo-rgb: 61,143,224; }
+body.t-pourpre { --hi: #e0936a; --lo: #7a2a18; --halo: #c8693a; --halo-rgb: 200,105,58; }
+body.t-turquoise { --hi: #8fcfc2; --lo: #1d5452; --halo: #4a7fa8; --halo-rgb: 74,127,168; }
 body.t-ocre { --hi: #fff07a; --lo: #b07b14; --halo: #ffd43c; --halo-rgb: 255,212,60; }
 body { background-image: radial-gradient(90% 45% at 105% -5%, rgba(var(--halo-rgb),.16), transparent 70%),
   radial-gradient(80% 40% at -10% 105%, rgba(var(--accent-rgb),.10), transparent 70%), var(--fond); }
@@ -381,3 +381,15 @@ body.jour .donjon-boss { background: radial-gradient(circle at 50% 60%, rgba(224
 .boss-cle { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(224,163,90,.22); font-size: 12.5px; color: rgba(var(--ink),.7); }
 .boss-cle .ico-mini { vertical-align: -5px; margin-right: 4px; }
 body.jour .boss-lbl, body.jour .boss-note { color: #a8661f; }
+
+/* portrait de classe dans la fenêtre personnage */
+.perso-avatar { position: relative; overflow: hidden; }
+.perso-avatar .tete { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+.perso-avatar.avec-tete > span { visibility: hidden; }
+.perso-avatar.avec-tete { background: radial-gradient(circle at 50% 35%, rgba(var(--accent-rgb),.35), rgba(var(--accent-rgb),.08) 70%); }
+.perso .perso-avatar { width: 56px; height: 56px; }
+.deux { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.perso { flex-wrap: wrap; }
+.perso .ligne-txt { flex: 1 1 120px; }
+.perso .ligne-sous { white-space: normal; }
+.modale .fleche { font-size: 12.5px; font-weight: 800; color: var(--accent-txt); white-space: nowrap; }

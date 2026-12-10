@@ -84,7 +84,7 @@ function setOpacity(v) { settings.opacity = Math.min(1, Math.max(0.25, v)); win 
 function setZoom(v) { settings.zoom = Math.min(1.5, Math.max(0.5, Math.round(v * 100) / 100)); view && view.webContents.setZoomFactor(settings.zoom); saveSettings(); sendState(); }
 function setPinned(p) { settings.pinned = p; win && win.setAlwaysOnTop(p, 'screen-saver'); saveSettings(); sendState(); }
 function setClickThrough(on) { clickThrough = on; win && win.setIgnoreMouseEvents(on, { forward: true }); sendState(); }
-const FOND = { nuit: '#1b1b1b', jour: '#f6f1e2', emeraude: '#161c0b', pourpre: '#21100c', turquoise: '#0e201e', ocre: '#201b0c' };
+const FOND = { nuit: '#1b1b1b', jour: '#e8e1d1', emeraude: '#161c0b', pourpre: '#1a100e', turquoise: '#0e1a19', ocre: '#201b0c' };
 function setTheme(t) {
   settings.theme = FOND[t] ? t : 'nuit';
   if (win) win.setBackgroundColor(FOND[settings.theme]);
