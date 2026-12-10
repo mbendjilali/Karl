@@ -12,4 +12,5 @@ contextBridge.exposeInMainWorld('karl', {
   codeImport: () => ipcRenderer.invoke('guide-code-import'),
   onTheme: (cb) => ipcRenderer.on('theme', (_e, t) => cb(t)),
   onAccueil: (cb) => ipcRenderer.on('guide-accueil', () => cb()),
+  onPerso: (cb) => ipcRenderer.on('guide-perso', () => cb()),
 });

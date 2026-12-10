@@ -1,4 +1,4 @@
-/* Guide Karl — thème ébène (nuit) et ivoire (jour) */
+/* Guide Karl — thèmes ébène (nuit), ivoire (jour) et les quatre Dofus primordiaux */
 :root {
   --ink: 255,255,255;
   --fond: radial-gradient(120% 60% at 50% 0%, #262823 0%, #1b1c19 55%, #151613 100%);
@@ -6,9 +6,11 @@
   --barre: rgba(20,21,18,.94);
   --accent: #b4dc64; --accent-txt: #b4dc64; --sur-accent: #1b1c19;
   --coche-bg: rgba(0,0,0,.25);
-  --ico: rgba(180,220,100,.9);
+  --ico: rgba(var(--accent-rgb),.9);
+  --accent-rgb: 180,220,100;
 }
 body.jour {
+  --accent-rgb: 122,168,58;
   --ink: 40,37,30;
   --fond: radial-gradient(120% 60% at 50% 0%, #fdfaf2 0%, #f6f1e2 60%, #eee6d1 100%);
   --fond-uni: #f6f1e2;
@@ -22,7 +24,7 @@ html, body { margin: 0; height: 100%; }
 body { display: flex; flex-direction: column; background: var(--fond-uni); background-image: var(--fond); color: rgb(var(--ink));
   font: 15px/1.5 Barlow, 'Segoe UI', system-ui, sans-serif; overflow: hidden; }
 button { font: inherit; color: inherit; }
-a { color: var(--accent-txt); text-decoration: none; border-bottom: 1px solid rgba(180,220,100,.35); cursor: pointer; }
+a { color: var(--accent-txt); text-decoration: none; border-bottom: 1px solid rgba(var(--accent-rgb),.35); cursor: pointer; }
 a:hover { border-bottom-color: var(--accent); }
 b { font-weight: 700; }
 
@@ -35,10 +37,10 @@ b { font-weight: 700; }
 .haut-compte { font-size: 11.5px; font-weight: 700; color: rgba(var(--ink),.5); letter-spacing: .5px; }
 .haut-compte b { color: var(--accent-txt); }
 .jauge { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(var(--ink),.06); }
-.jauge i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; box-shadow: 0 0 8px rgba(180,220,100,.5); }
+.jauge i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; box-shadow: 0 0 8px rgba(var(--accent-rgb),.5); }
 .recherche { flex: 1; min-width: 0; height: 32px; padding: 0 12px 0 32px; border-radius: 999px; border: 1px solid rgba(var(--ink),.1);
   background: rgba(var(--ink),.06) no-repeat 11px 50%/14px; color: rgb(var(--ink)); font: inherit; font-size: 13.5px; outline: none; }
-.recherche:focus { border-color: rgba(180,220,100,.55); background-color: rgba(var(--ink),.09); }
+.recherche:focus { border-color: rgba(var(--accent-rgb),.55); background-color: rgba(var(--ink),.09); }
 .recherche::placeholder { color: rgba(var(--ink),.4); }
 .loupe { position: absolute; left: 21px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%); pointer-events: none; opacity: .45; }
 
@@ -70,7 +72,7 @@ b { font-weight: 700; }
 .rond:hover { border-color: var(--accent); }
 .faite .rond { background: var(--accent); border-color: var(--accent); }
 .faite .rond::after, .faite > .coche::after { content: ''; position: absolute; left: 50%; top: 45%; width: 5px; height: 10px; border: solid var(--sur-accent); border-width: 0 2.5px 2.5px 0; transform: translate(-50%, -50%) rotate(45deg); }
-.ligne.encours .rond { border-color: var(--accent); background: linear-gradient(90deg, rgba(180,220,100,.5) 50%, transparent 50%); }
+.ligne.encours .rond { border-color: var(--accent); background: linear-gradient(90deg, rgba(var(--accent-rgb),.5) 50%, transparent 50%); }
 .puce { display: inline-block; padding: 0 6px; margin-left: 4px; border-radius: 99px; background: rgba(var(--ink),.08); font-size: 10.5px; font-weight: 700; color: rgba(var(--ink),.6); vertical-align: 1px; }
 .filtre { display: flex; justify-content: flex-end; margin: -4px 0 8px; }
 .interrupteur { border: 0; background: transparent; cursor: pointer; font-size: 12px; font-weight: 700; color: rgba(var(--ink),.55); padding: 2px 4px; }
@@ -100,7 +102,7 @@ b { font-weight: 700; }
 .obj.faite { opacity: .4; }
 .obj.faite .coche { background: var(--accent); border-color: var(--accent); }
 
-.obj.courante { background: rgba(180,220,100,.16); box-shadow: 0 0 0 2px var(--accent), 0 0 22px rgba(180,220,100,.28); margin-top: 8px; }
+.obj.courante { background: rgba(var(--accent-rgb),.16); box-shadow: 0 0 0 2px var(--accent), 0 0 22px rgba(var(--accent-rgb),.28); margin-top: 8px; }
 .obj.courante::before { content: 'EN COURS'; position: absolute; top: -9px; left: 12px; padding: 1px 7px; border-radius: 99px;
   background: var(--accent); color: var(--sur-accent); font: 800 9.5px Barlow, 'Segoe UI', sans-serif; letter-spacing: 1px; }
 body.jour .obj.courante { background: rgba(140,190,60,.18); box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(120,170,50,.25); }
@@ -108,7 +110,7 @@ body.jour .obj.courante { background: rgba(140,190,60,.18); box-shadow: 0 0 0 2p
 /* Positions copiables */
 .pos { display: inline-flex; align-items: center; margin: 0 1px; padding: 0 7px; vertical-align: 1px; border-radius: 7px; cursor: copy;
   font: 600 13px Barlow, 'Segoe UI', sans-serif; color: rgba(var(--ink),.88); background: rgba(var(--ink),.08); border: 1px solid rgba(var(--ink),.1); }
-.pos:hover { background: rgba(180,220,100,.16); border-color: rgba(180,220,100,.4); color: rgb(var(--ink)); }
+.pos:hover { background: rgba(var(--accent-rgb),.16); border-color: rgba(var(--accent-rgb),.4); color: rgb(var(--ink)); }
 .copie-ok { position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 20px); padding: 4px 12px; border-radius: 99px; background: var(--accent); color: var(--sur-accent);
   font-size: 12.5px; font-weight: 800; white-space: nowrap; opacity: 0; transition: opacity .15s, transform .15s; pointer-events: none; }
 .copie-ok.vu { opacity: 1; transform: translate(-50%, 0); }
@@ -136,8 +138,8 @@ body.jour .obj.courante { background: rgba(140,190,60,.18); box-shadow: 0 0 0 2p
 
 /* Progression */
 .carte-prog, .jalon { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; margin-bottom: 4px;
-  background: rgba(180,220,100,.08); border: 1px solid rgba(180,220,100,.28); cursor: pointer; }
-.carte-prog:hover { background: rgba(180,220,100,.13); }
+  background: rgba(var(--accent-rgb),.08); border: 1px solid rgba(var(--accent-rgb),.28); cursor: pointer; }
+.carte-prog:hover { background: rgba(var(--accent-rgb),.13); }
 .carte-prog svg.ico, .jalon svg.ico { flex: 0 0 auto; width: 28px; height: 28px; fill: none; stroke: var(--ico); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .carte-prog .mini-jauge { position: absolute; left: 14px; right: 14px; bottom: 5px; height: 2px; border-radius: 2px; background: rgba(var(--ink),.06); overflow: hidden; }
 .carte-prog .mini-jauge i { display: block; height: 100%; background: var(--accent); }
@@ -153,9 +155,9 @@ body.jour .jalon-saison { color: #a5621b; }
 .chapitre .chev { width: 14px; color: var(--accent-txt); font-weight: 800; }
 .chapitre .mini-jauge { position: absolute; left: 12px; right: 12px; bottom: 4px; height: 2px; border-radius: 2px; background: rgba(var(--ink),.06); overflow: hidden; }
 .chapitre .mini-jauge i { display: block; height: 100%; background: var(--accent); }
-.chapitre-corps { margin: 6px 0 10px 10px; padding-left: 8px; border-left: 2px solid rgba(180,220,100,.25); }
+.chapitre-corps { margin: 6px 0 10px 10px; padding-left: 8px; border-left: 2px solid rgba(var(--accent-rgb),.25); }
 .puce.saison { background: rgba(224,163,90,.18); color: #e0a35a; }
-.puce.dofus { background: rgba(180,220,100,.16); color: var(--accent-txt); }
+.puce.dofus { background: rgba(var(--accent-rgb),.16); color: var(--accent-txt); }
 .choix { width: 100%; height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid rgba(var(--ink),.15); background: rgba(var(--ink),.06); color: rgb(var(--ink)); font: inherit; font-size: 14px; }
 .choix option { color: #1b1c19; }
 
@@ -163,11 +165,11 @@ body.jour .jalon-saison { color: #a5621b; }
 .ligne.trop-haut .ligne-droite { color: #e0a35a; }
 .import-zone { width: 100%; min-height: 150px; margin: 4px 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(var(--ink),.15);
   background: rgba(var(--ink),.05); color: rgb(var(--ink)); font: 13px/1.45 Barlow, 'Segoe UI', sans-serif; resize: vertical; outline: none; }
-.import-zone:focus { border-color: rgba(180,220,100,.55); }
+.import-zone:focus { border-color: rgba(var(--accent-rgb),.55); }
 .etapes-import { margin: 0; padding-left: 20px; font-size: 13.5px; color: rgba(var(--ink),.85); display: grid; gap: 6px; }
 .etapes-import .bouton { display: inline-flex; padding: 4px 12px; font-size: 12.5px; vertical-align: 1px; }
 .case { display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; }
-.case input { accent-color: #b4dc64; width: 16px; height: 16px; }
+.case input { accent-color: var(--accent); width: 16px; height: 16px; }
 .plus summary { cursor: pointer; font-size: 13px; font-weight: 700; color: rgba(var(--ink),.6); }
 .bouton[disabled] { opacity: .5; cursor: default; filter: none; }
 
@@ -186,7 +188,7 @@ body.jour .jalon-saison { color: #a5621b; }
 .grille-dofus { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
 .tuile { position: relative; display: grid; justify-items: center; gap: 2px; padding: 8px 4px 9px; border-radius: 12px; background: rgba(var(--ink),.045); cursor: pointer; text-align: center; }
 .tuile:hover { background: rgba(var(--ink),.08); }
-.tuile.fini { background: rgba(180,220,100,.12); }
+.tuile.fini { background: rgba(var(--accent-rgb),.12); }
 .tuile .mini-jauge { position: absolute; left: 8px; right: 8px; bottom: 4px; height: 2px; border-radius: 2px; background: rgba(var(--ink),.06); overflow: hidden; }
 .tuile .mini-jauge i { display: block; height: 100%; background: var(--accent); }
 .ico-tuile { width: 40px; height: 40px; object-fit: contain; }
@@ -215,3 +217,55 @@ img.sans-image { visibility: hidden; width: 0 !important; margin: 0 !important; 
 .donjon { display: flex; gap: 8px; align-items: flex-start; margin-top: 6px; padding: 7px 10px; border-radius: 10px; background: rgba(224,163,90,.1); border: 1px solid rgba(224,163,90,.25); font-size: 13px; }
 .donjon svg.ico { flex: 0 0 auto; width: 18px; height: 18px; fill: none; stroke: #e0a35a; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-top: 1px; }
 .filtre { gap: 10px; }
+
+/* ---- Dofus primordiaux : fonds teintés, accent de la couleur du Dofus ---- */
+body.t-emeraude { --fond: radial-gradient(120% 60% at 50% 0%, #1c2c24 0%, #13201a 55%, #0e1813 100%); --fond-uni: #13201a; --barre: rgba(14,24,19,.95);
+  --accent: #4fd89a; --accent-txt: #62e2a9; --sur-accent: #0e1813; --ico: rgba(79,216,154,.9); --accent-rgb: 79,216,154; }
+body.t-pourpre { --fond: radial-gradient(120% 60% at 50% 0%, #2c1a27 0%, #20131c 55%, #170d14 100%); --fond-uni: #20131c; --barre: rgba(26,14,22,.95);
+  --accent: #e0679f; --accent-txt: #ea7fb0; --sur-accent: #170d14; --ico: rgba(224,103,159,.9); --accent-rgb: 224,103,159; }
+body.t-turquoise { --fond: radial-gradient(120% 60% at 50% 0%, #172a31 0%, #112027 55%, #0c181d 100%); --fond-uni: #112027; --barre: rgba(12,22,27,.95);
+  --accent: #4fd1d4; --accent-txt: #66dcdf; --sur-accent: #0c181d; --ico: rgba(79,209,212,.9); --accent-rgb: 79,209,212; }
+body.t-ocre { --fond: radial-gradient(120% 60% at 50% 0%, #2e2416 0%, #211a10 55%, #18130b 100%); --fond-uni: #211a10; --barre: rgba(25,19,11,.95);
+  --accent: #e9a640; --accent-txt: #f0b85e; --sur-accent: #18130b; --ico: rgba(233,166,64,.9); --accent-rgb: 233,166,64; }
+
+/* ---- 1.1 : reprendre, quêtes de butin, repère, fenêtre personnage ---- */
+.bouton.reprendre { width: 100%; display: grid; gap: 1px; justify-items: center; margin: 0 0 12px; padding: 11px 18px; }
+.bouton.reprendre small { max-width: 100%; }
+.puce.butin { margin: 0 6px 0 0; background: rgba(var(--accent-rgb),.18); color: var(--accent-txt); text-transform: uppercase; letter-spacing: .4px; }
+.ligne.lancer { background: transparent; border: 1px dashed rgba(var(--accent-rgb),.45); }
+.ligne.lancer:hover { background: rgba(var(--accent-rgb),.08); }
+.ligne.repere { box-shadow: 0 0 0 2px var(--accent); animation: repere 1.6s ease-out 2; }
+@keyframes repere { 0% { background: rgba(var(--accent-rgb),.28); } 100% { background: rgba(var(--ink),.045); } }
+.en-cours { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; padding: 8px 10px; border-radius: 12px; background: rgba(var(--accent-rgb),.08); }
+.en-cours .libelle { margin: 0 4px 0 0; }
+.en-cours-q { font-size: 12.5px; font-weight: 700; padding: 2px 9px; border-radius: 99px; border: 0; background: rgba(var(--accent-rgb),.16); }
+.butin-info { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; justify-content: space-between; padding: 10px 14px; border-radius: 14px; margin: 0 0 14px;
+  border: 1px dashed rgba(var(--accent-rgb),.5); background: rgba(var(--accent-rgb),.06); }
+.butin-info.lancee { border-style: solid; }
+.butin-info > div { flex: 1 1 200px; }
+.butin-info .obj-lieu { display: block; }
+.butin-info .bouton { flex: 0 0 auto; padding: 7px 14px; font-size: 12.5px; }
+
+.modale-fond { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.45); display: flex; align-items: flex-start; justify-content: center; padding: 10px; overflow: auto; }
+.modale { width: 100%; max-width: 460px; border-radius: 18px; background: var(--fond-uni); background-image: var(--fond); box-shadow: 0 16px 50px rgba(0,0,0,.45); border: 1px solid rgba(var(--ink),.1); }
+.modale-tete { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 4px; font-size: 15px; }
+.modale-x { border: 0; background: transparent; cursor: pointer; font-size: 22px; line-height: 1; padding: 0 4px; color: rgba(var(--ink),.6); }
+.modale-x:hover { color: rgb(var(--ink)); }
+.modale-corps { padding: 6px 14px 16px; }
+.modale-actions { display: flex; gap: 8px; justify-content: center; margin: -4px 0 6px; }
+.modale-liens { margin: 6px 0 4px; font-size: 13px; text-align: center; }
+.perso { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: rgba(var(--ink),.05); }
+.perso-nom { font-weight: 800; font-size: 16px; }
+.perso .bouton { padding: 7px 14px; font-size: 12.5px; }
+.perso-avatar { flex: 0 0 auto; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 18px;
+  background: rgba(var(--accent-rgb),.18); color: var(--accent-txt); border: 2px solid rgba(var(--accent-rgb),.5); }
+.perso-avatar.petit { width: 30px; height: 30px; font-size: 13px; }
+.perso-avatar.plus { background: transparent; border-style: dashed; }
+.danger-zone { margin-top: 16px; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(214,84,74,.4); }
+.danger-zone summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #e0786e; }
+.danger-zone[open] { display: grid; gap: 8px; padding-bottom: 12px; }
+.bouton.danger { background: #c4403a; color: #fff; }
+.cimetiere { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(var(--ink),.04); opacity: .85; }
+.cimetiere-ico { width: 30px; text-align: center; font-size: 18px; color: rgba(var(--ink),.5); }
+.cimetiere .bouton { padding: 6px 14px; font-size: 12.5px; }
+body.jour .danger-zone summary { color: #b8443b; }

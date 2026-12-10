@@ -79,6 +79,26 @@ def lire_foyers():
     return foyers
 
 
+# quêtes répétables : comptées une fois et rangées dans le guide de leur catégorie, sauf celles
+# qui se refont sans fin (Almanax, événements, chasses aux Dopeuls, chasses au trésor)
+REPET_EXCLUES = SAISON | {2}
+def repetable_gardee(q):
+    return q['categoryId'] not in REPET_EXCLUES and not T(q['nameId']).startswith('Chasse au trésor')
+
+
+def derives(foyers, succes_info, foyer):
+    """Succès rangés ailleurs que le guide de la région de leurs quêtes : à vérifier dans la table."""
+    out = []
+    for s in succes_info:
+        if not s['guide']: continue
+        cats = collections.Counter(Q[x]['categoryId'] for x in s['quetes'])
+        cat = cats.most_common(1)[0][0]
+        region = foyers.get(f'categorie:{cat}')
+        if s['guide'] == 'progression' and region and region != 'progression':
+            out.append((s['id'], s['nom'], s['guide'], region))
+    return out
+
+
 def requis_global(qid):
     r = besoins(parse(Q[qid].get('startCriterion', '')), None, None)
     return r[0] if r else set()
@@ -104,10 +124,16 @@ def calculer():
     for qid, q in Q.items():
         if not T(q['nameId']): continue
         gs = par_quete.get(qid)
-        if gs: foyer[qid] = 'progression' if 'progression' in gs else sorted(gs)[0]
-        elif q['repeatType'] == 0:
+        if f'quete:{qid}' in foyers: foyer[qid] = foyers[f'quete:{qid}']
+        elif gs: foyer[qid] = 'progression' if 'progression' in gs else sorted(gs)[0]
+        elif q['repeatType'] == 0 or repetable_gardee(q):
             g = foyers.get(f"categorie:{q['categoryId']}")
             if g: foyer[qid] = g
+    for c in sorted({q['categoryId'] for qid, q in Q.items() if T(q['nameId']) and qid not in foyer and (q['repeatType'] == 0 or repetable_gardee(q))}):
+        if f'categorie:{c}' not in foyers and any(Q[x]['categoryId'] == c and x not in par_quete for x in Q if T(Q[x]['nameId'])):
+            print('À VÉRIFIER : catégorie', c, 'sans guide dans guides.csv', file=__import__('sys').stderr)
+    for d in derives(foyers, succes_info, foyer):
+        print('À VÉRIFIER : succès', d[0], d[1], 'rangé dans', d[2], 'mais sa région est', d[3], file=__import__('sys').stderr)
     # contenu des guides : leurs quêtes + tous leurs prérequis
     membres = collections.defaultdict(set)
     for qid, g in foyer.items(): membres[g].add(qid)

@@ -18,6 +18,7 @@ MAP = table('maps_information'); SUB = table('subareas'); IT = table('items'); T
 R = table('quest_step_rewards'); AR = table('achievement_rewards')
 
 SAISON = {31, 28, 47, 26, 29}  # Almanax, Événements, Temporis, îles saisonnières (Nowel, Vulkania)
+BUTIN = set()                   # quêtes de butin, fournies par build.py
 HORS_GUIDE = {6}                # Avis de recherche : pas un guide, sauf si un Dofus en a besoin
 EXCLUS = SAISON | HORS_GUIDE
 SORTIE_INCARNAM = 2004          # « Destination Astrub » : on quitte Incarnam
@@ -251,6 +252,28 @@ def construire(camp, classe, ordre_choisi=0, base_ids=None):
                 return (c, neff[y], y)
             x = min(dispo, key=cout)
             places.add(x); ordre.append(x); ici = pos[x] or ici; derniere = x
+    # quêtes de butin (« apporte N × objet ») : on la lance en arrivant dans sa région,
+    # on la rend après les autres quêtes de la région dans la même tranche
+    lancer = {}
+    def tranche(n): return next((lo, hi) for lo, hi in TRANCHES if lo <= n <= hi)
+    for d in [x for x in ordre if x in BUTIN]:
+        a = pos[d][3] if pos[d] else None
+        if a is None: continue
+        i = ordre.index(d); lo, hi = tranche(neff[d])
+        avant = set(ordre[:i])
+        deps = [k for k in range(i + 1, len(ordre)) if d in besoin[ordre[k]][0]]
+        borne = min(deps) if deps else len(ordre)
+        fin = [k for k in range(i + 1, borne) if pos[ordre[k]] and pos[ordre[k]][3] == a and lo <= neff[ordre[k]] <= hi]
+        if fin:
+            ordre.insert(fin[-1], ordre.pop(i))
+    for d in [x for x in ordre if x in BUTIN]:
+        a = pos[d][3] if pos[d] else None
+        if a is None: continue
+        i = ordre.index(d); req = besoin[d][0]
+        for j in range(i):
+            y = ordre[j]
+            if y not in BUTIN and pos[y] and pos[y][3] == a and neff[y] >= niveau(d) and all(r in set(ordre[:j]) or r not in chemin for r in req):
+                lancer[d] = y; break
     chapitres = [{'de': lo, 'a': hi, 'quetes': [x for x in ordre if lo <= neff[x] <= hi]} for (lo, hi) in TRANCHES]
     reste = [x for x in chemin if x not in places]  # cycles éventuels
 
@@ -261,7 +284,7 @@ def construire(camp, classe, ordre_choisi=0, base_ids=None):
         j['apres'] = der
         j['niveau'] = max(neff[x] for x in j['quetes']) if j['quetes'] else None   # obtenable
         j['equip'] = IT[j['item']].get('level', 1)                                    # équipable
-    return {'alt': dict(alt), 'chapitres': chapitres, 'ordre': ordre, 'jalons': jalons, 'essentielles': essentielles, 'reste': reste, 'neff': neff, 'besoin': besoin, 'chemin': chemin}
+    return {'lancer': lancer, 'alt': dict(alt), 'chapitres': chapitres, 'ordre': ordre, 'jalons': jalons, 'essentielles': essentielles, 'reste': reste, 'neff': neff, 'besoin': besoin, 'chemin': chemin}
 
 if __name__ == '__main__':
     camp = int(sys.argv[1]) if len(sys.argv) > 1 else 1
@@ -296,7 +319,8 @@ def exporter(sortie):
                                 'src': ('Quête ' if j['source'] == 'quete' else 'Succès ') + j['sourceNom'],
                                 'nq': len(j['quetes']), 'saison': saison, 'quetes': sorted(j['quetes'])})
                 variantes[f'{camp}-{cl}-{od}'] = {'ordre': [[x, r['neff'][x]] for x in r['ordre']], 'jalons': jal,
-                                                  'alt': {str(k): v for k, v in r['alt'].items()}}
+                                                  'alt': {str(k): v for k, v in r['alt'].items()},
+                                                  'lancer': {str(k): v for k, v in r['lancer'].items()}}
                 print(camp, od, cl, len(r['ordre']), 'quêtes', file=sys.stderr)
     # guides : Progression, un par Dofus obtenable par quêtes, un par thème
     dofus = {}
@@ -304,7 +328,7 @@ def exporter(sortie):
         for j in v['jalons']:
             if j['possible']: dofus[j['nom']] = j['item']
     themes = sorted({k for k in g['membres'] if k.startswith('theme:')})
-    liste = [{'cle': 'progression', 'nom': 'Progression', 'type': 'progression'}]
+    liste = [{'cle': 'progression', 'nom': 'Mon aventure', 'type': 'progression'}]
     liste += [{'cle': 'dofus:' + n, 'nom': n, 'type': 'dofus', 'item': it, 'icone': IT[it].get('iconId'), 'equip': IT[it].get('level')}
               for n, it in sorted(dofus.items(), key=lambda x: (IT[x[1]].get('level', 0), x[0]))]
     liste += [{'cle': k, 'nom': k[6:], 'type': 'theme'} for k in themes]

@@ -21,8 +21,14 @@ python3 build.py            # écrit src/data/quetes-fr.json et progression-fr.j
 ```
 
 Les guides viennent de `tools/donnees/guides.csv` : un guide (Progression, un Dofus ou un
-thème) pour chaque succès de quêtes, ou chaque catégorie de quêtes hors succès. Une quête
-qu'un guide exige est toujours dans ce guide (`tools/donnees/guides.py`).
+thème) pour chaque succès de quêtes, chaque catégorie de quêtes hors succès, ou une quête
+précise (`quete:<id>`). Une quête qu'un guide exige est toujours dans ce guide
+(`tools/donnees/guides.py`). Les quêtes répétables comptent une fois, sauf l'Almanax, les
+événements, les chasses aux Dopeuls et les chasses au trésor. La construction signale
+(« À VÉRIFIER ») un succès rangé dans Mon aventure alors que sa région a son propre guide.
+
+Quêtes de butin (n'apporter que des objets qui tombent sur des monstres) : une carte
+« Lancer » en arrivant dans la région, la quête se rend après les autres quêtes de la région.
 
 Icônes : téléchargées à la demande (API dofusdude pour les objets, archive des données pour
 les succès) et gardées dans un cache limité à 50 Mo et 30 jours (`src/images.js`).

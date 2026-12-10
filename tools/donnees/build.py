@@ -98,6 +98,12 @@ for q in quetes.values():
             if choisis: s['butin']=[[b[3], round(b[4],2), b[5]] + ([T(DONJ[b[6]]['nameId'])] if b[6] else []) for b in choisis]
             if recolte: s['recolte']=[T(SUB[v['values']['Array'][0]]['nameId']) for v in recolte[:3] if v['values']['Array'][0] in SUB]
             if s: sources[i]=s
+# quêtes de butin : n'apporter que des objets qui se ramassent sur des monstres (et ne se fabriquent pas)
+import progression
+for q in quetes.values():
+    objs=[o for e in q['etapes'] for o in e['obj']]
+    if objs and all(o['t']==3 and o.get('iid') in sources and 'butin' in sources[o['iid']] and o['iid'] not in REC for o in objs):
+        q['butin']=True; progression.BUTIN.add(q['id'])
 # donjons des boss à vaincre dans les quêtes
 donjons={}
 for q in quetes.values():

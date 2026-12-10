@@ -41,7 +41,14 @@ app.disableHardwareAcceleration();
 // Progression du guide (quêtes et objectifs cochés), dans le dossier de données de Karl
 const progFile = () => path.join(app.getPath('userData'), 'progression.json');
 let prog = null;
-function loadProg() { if (prog) return prog; try { prog = JSON.parse(fs.readFileSync(progFile(), 'utf8')); } catch { prog = { quetes: {} }; } return prog; }
+function loadProg() {
+  if (prog) return prog;
+  try { prog = JSON.parse(fs.readFileSync(progFile(), 'utf8')); } catch { prog = { quetes: {} }; }
+  // 1.1 : la progression devient une liste d'aventures ; on garde une copie de l'ancien fichier
+  const copie = path.join(app.getPath('userData'), 'progression-avant-1.1.json');
+  if (!prog.aventures && fs.existsSync(progFile()) && !fs.existsSync(copie)) try { fs.copyFileSync(progFile(), copie); } catch {}
+  return prog;
+}
 let progTimer = null;
 function saveProgNow() { clearTimeout(progTimer); if (prog) try { fs.writeFileSync(progFile(), JSON.stringify(prog)); } catch {} }
 
@@ -54,7 +61,7 @@ const startHidden = process.argv.includes('--avec-dofus');
 const WIN = process.platform === 'win32';
 const VEILLE = path.join(path.dirname(process.execPath), 'KarlVeille.exe');
 const ICON = path.join(__dirname, process.platform === 'win32' ? 'icon.ico' : 'icon.png');
-const MENU_H = 400; // hauteur du menu "⋯" (la barre s'agrandit par-dessus la page le temps qu'il est ouvert)
+const MENU_H = 460; // hauteur du menu "⋯" (la barre s'agrandit par-dessus la page le temps qu'il est ouvert)
 
 function layout() {
   if (!win) return;
@@ -77,9 +84,9 @@ function setOpacity(v) { settings.opacity = Math.min(1, Math.max(0.25, v)); win 
 function setZoom(v) { settings.zoom = Math.min(1.5, Math.max(0.5, Math.round(v * 100) / 100)); view && view.webContents.setZoomFactor(settings.zoom); saveSettings(); sendState(); }
 function setPinned(p) { settings.pinned = p; win && win.setAlwaysOnTop(p, 'screen-saver'); saveSettings(); sendState(); }
 function setClickThrough(on) { clickThrough = on; win && win.setIgnoreMouseEvents(on, { forward: true }); sendState(); }
-const FOND = { nuit: '#1c1d1a', jour: '#f6f1e2' };
+const FOND = { nuit: '#1c1d1a', jour: '#f6f1e2', emeraude: '#13201a', pourpre: '#20131c', turquoise: '#112027', ocre: '#211a10' };
 function setTheme(t) {
-  settings.theme = t === 'jour' ? 'jour' : 'nuit';
+  settings.theme = FOND[t] ? t : 'nuit';
   if (win) win.setBackgroundColor(FOND[settings.theme]);
   view && view.webContents.send('theme', settings.theme);
   saveSettings(); sendState();
@@ -251,7 +258,7 @@ ipcMain.on('guide-prog', (_e, p) => {
   if (!p || typeof p !== 'object') return;
   prog = p; clearTimeout(progTimer); progTimer = setTimeout(saveProgNow, 400);
 });
-ipcMain.on('guide-vue', (_e, hash) => { if (typeof hash === 'string' && /^#\/[\w/]*$/.test(hash)) { settings.vue = hash; saveSettings(); } sendState(); });
+ipcMain.on('guide-vue', (_e, hash) => { if (typeof hash === 'string' && /^#\/[\w/%.-]*$/.test(hash)) { settings.vue = hash; saveSettings(); } sendState(); });
 ipcMain.handle('copy', (_e, text) => { clipboard.writeText(String(text).slice(0, 20000)); return true; });
 ipcMain.on('open-external', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 
@@ -267,7 +274,8 @@ ipcMain.on('bar', (_e, { cmd, value }) => {
     case 'pin': setPinned(!settings.pinned); break;
     case 'through': setClickThrough(!clickThrough); break;
     case 'avecdofus': setAvecDofus(!settings.avecDofus); break;
-    case 'theme': setTheme(settings.theme === 'jour' ? 'nuit' : 'jour'); break;
+    case 'theme': setTheme(value || (settings.theme === 'jour' ? 'nuit' : 'jour')); break;
+    case 'perso': wc.send('guide-perso'); break;
     case 'wizz': wizz(); break;
     case 'maj': if (maj.etat === 'pret') installerMaj(); else if (updater) updater.checkForUpdates().catch(() => {}); break;
     case 'min': win.minimize(); break;

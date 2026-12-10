@@ -61,9 +61,9 @@ succes:1188,Succès,Je rêvais d'un autre monde,Quêtes > Dimensions Divines,Dof
 succes:1423,Succès,Errances félines,Quêtes > Dimensions Divines,Progression
 succes:1426,Succès,On va tout défausser,Quêtes > Dimensions Divines,Progression
 succes:8855,Succès,Question d'équilibre,Quêtes > Dimensions Divines,Dofus : Dofoozbz
-succes:8856,Succès,À la petite semaine,Quêtes > Dimensions Divines,Progression
-succes:8858,Succès,Le goût de la vie sauvage,Quêtes > Dimensions Divines,Progression
-succes:8859,Succès,La part du Rhoarim,Quêtes > Dimensions Divines,Progression
+succes:8856,Succès,À la petite semaine,Quêtes > Dimensions Divines,Dofus : Dofoozbz
+succes:8858,Succès,Le goût de la vie sauvage,Quêtes > Dimensions Divines,Dofus : Dofoozbz
+succes:8859,Succès,La part du Rhoarim,Quêtes > Dimensions Divines,Dofus : Dofoozbz
 succes:2299,Succès,"Je suis malade, complètement malade",Quêtes > Eliocalypse,Progression
 succes:2300,Succès,La guerre éternelle,Quêtes > Eliocalypse,Progression
 succes:2301,Succès,Prisonniers de la mer,Quêtes > Eliocalypse,Progression
@@ -87,7 +87,7 @@ succes:1035,Succès,Mort ou vif,Quêtes > Justiciers,Thème : Justiciers
 succes:9104,Succès,Le héraut des siècles,Quêtes > La Source,Dofus : Dofus de la Source
 succes:651,Succès,Convoyeur de fond en comble,Quêtes > Montagne des Koalaks,Progression
 succes:1590,Succès,La chasse aux chasseurs,Quêtes > Nimotopia,Progression
-succes:586,Succès,Faire le keke,Quêtes > Quêtes mondiales,Progression
+succes:586,Succès,Faire le keke,Quêtes > Quêtes mondiales,Thème : Krosmoz
 succes:1036,Succès,Mais où sont les Dofus ?,Quêtes > Quêtes mondiales,Progression
 succes:560,Succès,Première édition de donjons,Quêtes > Quêtes mondiales,Progression
 succes:561,Succès,Donjons avancés,Quêtes > Quêtes mondiales,Progression
@@ -99,7 +99,7 @@ succes:559,Succès,Le tour du monde en 27 donjons,Quêtes > Quêtes mondiales,Pr
 succes:1385,Succès,Bleu turquoise,Quêtes > Quêtes mondiales,Dofus : Dofus Turquoise
 succes:5220,Succès,Ocre d'ambre,Quêtes > Quêtes mondiales,Dofus : Dofus Sylvestre
 succes:564,Succès,La tornade des donjons,Quêtes > Quêtes mondiales,Progression
-succes:585,Succès,L'osmose,Quêtes > Quêtes mondiales,Progression
+succes:585,Succès,L'osmose,Quêtes > Quêtes mondiales,Thème : Krosmoz
 succes:1543,Succès,Quatre sur six,Quêtes > Quêtes mondiales,Progression
 succes:1622,Succès,Blanc ivoire,Quêtes > Quêtes mondiales,Dofus : Dofus Ivoire
 succes:1650,Succès,La Fratrie des Oubliés,Quêtes > Quêtes mondiales,Dofus : Dofus Forgelave
@@ -108,7 +108,7 @@ succes:1705,Succès,Six sur six,Quêtes > Quêtes mondiales,Dofus : Dofus Argent
 succes:2198,Succès,Rêves de dragons,Quêtes > Quêtes mondiales,Dofus : Dofus Vulbis
 succes:5222,Succès,Le secret des Dofus : Prologue,Quêtes > Quêtes mondiales,Dofus : Dofus Sylvestre
 succes:7761,Succès,En attendant le printemps,Quêtes > Quêtes mondiales,Dofus : Dofus Sylvestre
-succes:9065,Succès,La reine noire de la cité blanche,Quêtes > Quêtes mondiales,Progression
+succes:9065,Succès,La reine noire de la cité blanche,Quêtes > Quêtes mondiales,Thème : Krosmoz
 succes:597,Succès,Le vallon du château,Quêtes > Royaume d'Amakna,Progression
 succes:656,Succès,Destinations Aventure,Quêtes > Royaume d'Amakna,Progression
 succes:558,Succès,Être plus royaliste que le roi,Quêtes > Royaume d'Amakna,Progression
@@ -215,3 +215,12 @@ categorie:24,Quêtes sans succès,Tutoriel guidé,Livre de quêtes > Tutoriel gu
 categorie:28,Quêtes sans succès,Événements,Livre de quêtes > Événements,Thème : Événements
 categorie:27,Quêtes sans succès,Île de Frigost,Livre de quêtes > Île de Frigost,Progression
 categorie:26,Quêtes sans succès,Île de Nowel,Livre de quêtes > Île de Nowel,Thème : Île de Nowel
+categorie:57,Quêtes sans succès,Osavora,Livre de quêtes > Osavora,Dofus : Dofoozbz
+quete:943,Quête,"Faucher, c'est votre métier",Livre de quêtes > Sufokia,Thème : Métiers
+quete:944,Quête,"Bûcher, c'est votre métier",Livre de quêtes > Sufokia,Thème : Métiers
+quete:945,Quête,"Piocher, c'est votre métier",Livre de quêtes > Sufokia,Thème : Métiers
+quete:946,Quête,"Cueillir, c'est votre métier",Livre de quêtes > Sufokia,Thème : Métiers
+quete:947,Quête,"Pêcher, c'est votre métier",Livre de quêtes > Sufokia,Thème : Métiers
+quete:948,Quête,"Chasser, c'est votre métier",Livre de quêtes > Sufokia,Thème : Métiers
+categorie:7,Quêtes sans succès,Île des Wabbits,Livre de quêtes > Île des Wabbits,Progression
+categorie:32,Quêtes sans succès,Justiciers,Livre de quêtes > Justiciers,Thème : Justiciers

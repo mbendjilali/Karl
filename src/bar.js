@@ -1,3 +1,4 @@
+const THEMES = ['emeraude', 'pourpre', 'turquoise', 'ocre'];
 const $ = (id) => document.getElementById(id);
 const send = window.overlay.send;
 let state = { opacity: 1 };
@@ -30,6 +31,7 @@ function setMenu(open) {
   $('more').classList.toggle('on', open);
   send('menu', open);
 }
+$('perso').onclick = () => send('perso');
 $('more').onclick = () => setMenu(!document.body.classList.contains('menu-open'));
 $('catcher').onclick = () => setMenu(false);
 window.overlay.onMenuClose(() => { document.body.classList.remove('menu-open'); $('more').classList.remove('on'); });
@@ -37,7 +39,7 @@ document.querySelectorAll('#menu [data-cmd]').forEach((b) => {
   b.onclick = () => { send(b.dataset.cmd, b.dataset.val ? parseFloat(b.dataset.val) : undefined); if (b.dataset.cmd !== 'zoom') setMenu(false); };
 });
 document.querySelectorAll('#menu [data-op]').forEach((b) => { b.onclick = () => send('opacity', parseFloat(b.dataset.op)); });
-document.querySelectorAll('#m-theme [data-theme]').forEach((b) => { b.onclick = () => { if (b.dataset.theme !== state.theme) send('theme'); }; });
+document.querySelectorAll('#m-theme [data-theme]').forEach((b) => { b.onclick = () => { if (b.dataset.theme !== state.theme) send('theme', b.dataset.theme); }; });
 // "Nourrir le chat" : petit message en plus du wizz
 let toastT = null;
 $('m-wizz').addEventListener('click', () => {
@@ -58,6 +60,7 @@ window.overlay.onState((s) => {
   document.querySelectorAll('#menu [data-op]').forEach((b) => b.classList.toggle('on', Math.abs(parseFloat(b.dataset.op) - s.opacity) < 0.01));
   $('back').disabled = !s.canGoBack;
   document.body.classList.toggle('through', s.clickThrough);
+  for (const t of THEMES) document.body.classList.toggle('t-' + t, s.theme === t);
   document.body.classList.toggle('jour', s.theme === 'jour');
   // mises à jour
   const m = s.maj || { etat: 'aucune' };
