@@ -34,7 +34,25 @@
   if (etat.range) localStorage.setItem('duffus.guideComplet.selectedRange.v1', etat.range);
   if (etat.chap) localStorage.setItem('duffus.guideComplet.selectedChapter.v1', etat.chap);
   const texte = 'KARL-IMPORT v1 (Duffus)\n' + [...faites].join('\n');
-  try { await navigator.clipboard.writeText(texte); } catch { prompt('Copie ce texte (Ctrl+C) :', texte); }
-  console.log(`Karl : ${faites.size} quêtes cochées sur ${lues} lues (${chapitres} chapitres). Liste copiée : colle-la dans Karl › Progression › Importer.`);
+  // 1) copy() de la console (marche même quand la console a le focus), 2) presse-papiers, 3) zone de texte à copier
+  let copie = false;
+  try { if (typeof copy === 'function') { copy(texte); copie = true; } } catch {}
+  if (!copie) try { await navigator.clipboard.writeText(texte); copie = true; } catch {}
+  if (!copie) {
+    const fond = document.createElement('div');
+    fond.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center';
+    const boite = document.createElement('div');
+    boite.style.cssText = 'background:#1c1d1a;color:#eee;padding:16px;border-radius:12px;width:min(520px,90vw);font:14px sans-serif';
+    boite.innerHTML = '<b>Karl</b> : la liste est sélectionnée, fais <b>Ctrl+C</b> puis colle-la dans Karl.<br><br>';
+    const zone = document.createElement('textarea');
+    zone.value = texte; zone.readOnly = true;
+    zone.style.cssText = 'width:100%;height:260px;background:#111;color:#eee;border:1px solid #444;border-radius:8px;padding:8px';
+    const ok = document.createElement('button');
+    ok.textContent = 'Fermer'; ok.style.cssText = 'margin-top:10px;padding:6px 14px;border-radius:99px;border:0;background:#b4dc64;font-weight:700;cursor:pointer';
+    ok.onclick = () => fond.remove();
+    boite.append(zone, ok); fond.append(boite); document.body.append(fond);
+    zone.focus(); zone.select();
+  }
+  console.log(`Karl : ${faites.size} quêtes cochées sur ${lues} lues (${chapitres} chapitres). ` + (copie ? 'Liste copiée : colle-la dans Karl › Progression › Importer.' : 'Copie la liste affichée (Ctrl+C) puis colle-la dans Karl.'));
   return { cochees: faites.size, lues, chapitres };
 })();

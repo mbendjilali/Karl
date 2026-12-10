@@ -347,7 +347,7 @@ const CONSIGNE = /^(étape|etape|lancez|avancez|continuez|refaites|faites|donjon
 let indexNoms = null;
 function analyser(texte) {
   if (!indexNoms) { indexNoms = new Map(); for (const q of Object.values(D.quetes)) { const k = normNom(q.nom); if (!indexNoms.has(k)) indexNoms.set(k, []); indexNoms.get(k).push(q.id); } }
-  const lignes = texte.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const lignes = texte.split(/\r?\n|\s*\|\|\s*/).map((l) => l.trim()).filter(Boolean);
   const trouvees = new Set(), inconnues = [];
   let consignes = 0;
   for (const l of lignes) {
