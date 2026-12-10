@@ -98,6 +98,30 @@ for q in quetes.values():
             if choisis: s['butin']=[[b[3], round(b[4],2), b[5]] + ([T(DONJ[b[6]]['nameId'])] if b[6] else []) for b in choisis]
             if recolte: s['recolte']=[T(SUB[v['values']['Array'][0]]['nameId']) for v in recolte[:3] if v['values']['Array'][0] in SUB]
             if s: sources[i]=s
+# conditions de départ autres que les quêtes : objets à posséder, niveau de métier, succès
+# (seulement les conditions obligatoires, hors alternatives)
+import progression as PR
+JOBS_=table('jobs'); ACH=table('achievements')
+def obligatoires(node):
+    if node[0]=='atome': return [node[1]]
+    if node[0]=='and': return [a for p in node[1] for a in obligatoires(p)]
+    return []
+for q in Q.values():
+    if q['id'] not in quetes: continue
+    conds=[]
+    for a in obligatoires(PR.parse(q.get('startCriterion','') or '')):
+        m=re.match(r'PO([>=])(\d+)(?:,(\d+))?$',a)
+        if m and int(m.group(2)) in IT:
+            i=int(m.group(2)); n=int(m.group(3))+1 if m.group(1)=='>' else 1
+            c={'t':'objet','iid':i,'item':name(IT,i),'n':n,'ic':IT[i].get('iconId')}
+            g=[x for x in PR.DONNEUR().get(i,[]) if x in quetes and x!=q['id']]
+            if g: c['via']=g[0]; c['par']=PR.gain(i,g[0]) or 1
+            conds.append(c); continue
+        m=re.match(r'PJ>(\d+),(\d+)$',a)
+        if m and int(m.group(1)) in JOBS_: conds.append({'t':'metier','nom':T(JOBS_[int(m.group(1))]['nameId']),'niv':int(m.group(2))+1}); continue
+        m=re.match(r'OA=(\d+)$',a)
+        if m and int(m.group(1)) in ACH: conds.append({'t':'succes','id':int(m.group(1)),'nom':T(ACH[int(m.group(1))]['nameId'])})
+    if conds: quetes[q['id']]['conds']=conds
 # quêtes de butin : n'apporter que des objets qui se ramassent sur des monstres (et ne se fabriquent pas)
 import progression
 for q in quetes.values():

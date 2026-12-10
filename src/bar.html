@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <style>
-  :root { --acc: #b4dc64; --acc-rgb: 180,220,100; --bar-bg: #161714; --menu-bg: #1f201c; }
-  body.t-emeraude { --acc: #4fd89a; --acc-rgb: 79,216,154; --bar-bg: #0f1a14; --menu-bg: #16241d; }
-  body.t-pourpre { --acc: #e0679f; --acc-rgb: 224,103,159; --bar-bg: #1a0f16; --menu-bg: #24151f; }
-  body.t-turquoise { --acc: #4fd1d4; --acc-rgb: 79,209,212; --bar-bg: #0d171c; --menu-bg: #142229; }
-  body.t-ocre { --acc: #e9a640; --acc-rgb: 233,166,64; --bar-bg: #1a140b; --menu-bg: #251d12; }
+  :root { --acc: #bdbab2; --acc-rgb: 189,186,178; --bar-bg: #151515; --menu-bg: #1f1f1f; }
+  body.t-emeraude { --acc: #a9cc22; --acc-rgb: 169,204,34; --bar-bg: #12160a; --menu-bg: #1a2010; }
+  body.t-pourpre { --acc: #e2522a; --acc-rgb: 226,82,42; --bar-bg: #1a0d0a; --menu-bg: #25130f; }
+  body.t-turquoise { --acc: #3fcdb2; --acc-rgb: 63,205,178; --bar-bg: #0b1816; --menu-bg: #11221f; }
+  body.t-ocre { --acc: #e3be2e; --acc-rgb: 227,190,46; --bar-bg: #18140a; --menu-bg: #231d0e; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: transparent; color: #e9e9e4; font: 600 12px 'Barlow', 'Segoe UI', sans-serif; overflow: hidden; user-select: none; }
   .bar { position: relative; z-index: 2; display: flex; align-items: center; height: 34px; padding: 0 4px; gap: 1px; background: var(--bar-bg);
@@ -55,7 +55,7 @@
   .menu .themes button { height: 28px; gap: 7px; font-size: 12px; }
   .themes i { width: 13px; height: 13px; border-radius: 50%; border: 3px solid; flex: 0 0 auto; }
   .menu .themes button.on { background: rgba(var(--acc-rgb),.16); color: var(--acc); }
-  body.jour .menu .themes button.on { background: #fff; color: #4f7a12; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  body.jour .menu .themes button.on { background: #fff; color: #7f6833; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   .menu .bascule { background: rgba(255,255,255,.05); border-radius: 8px; padding: 2px; }
   .menu .bascule button { gap: 6px; font-size: 12px; }
   .menu .bascule button.on { background: rgba(var(--acc-rgb),.18); color: var(--acc); }
@@ -66,26 +66,26 @@
   body.jour .bar { background: #f3eedf; color: #2b2924; border-bottom-color: rgba(0,0,0,.08); }
   body.jour button { color: #4a463d; }
   body.jour button:hover { background: rgba(0,0,0,.06); color: #1d1b17; }
-  body.jour button.on { color: #4f7a12; background: rgba(120,170,50,.16); }
+  body.jour button.on { color: #7f6833; background: rgba(180,154,94,.16); }
   body.jour button.close:hover { background: #c4403a; color: #fff; }
   body.jour .sep { background: rgba(0,0,0,.12); }
   body.jour .op, body.jour #opbtn { color: #5d584d; }
-  body.jour input[type=range] { accent-color: #7aa83a; }
-  body.jour .brand i { background: #7aa83a; box-shadow: none; }
+  body.jour input[type=range] { accent-color: #b49a5e; }
+  body.jour .brand i { background: #b49a5e; box-shadow: none; }
   body.jour .menu { background: #fbf8ef; border-color: rgba(0,0,0,.1); box-shadow: 0 10px 30px rgba(0,0,0,.18); }
   body.jour .menu hr { border-top-color: rgba(0,0,0,.08); }
   body.jour .menu .check { border-color: rgba(0,0,0,.3); }
-  body.jour .menu .on .check { background: #7aa83a; border-color: #7aa83a; }
+  body.jour .menu .on .check { background: #b49a5e; border-color: #b49a5e; }
   body.jour .menu .bascule { background: rgba(0,0,0,.05); }
-  body.jour .menu .bascule button.on { background: #fff; color: #4f7a12; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  body.jour .menu .bascule button.on { background: #fff; color: #7f6833; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   #m-maj { display: none; background: rgba(var(--acc-rgb),.16); color: var(--acc); font-weight: 800; margin-bottom: 4px; }
   body.maj-pret #m-maj { display: flex; }
   #more { position: relative; }
   body.maj-pret #more::after { content: ''; position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 6px var(--acc); }
   .menu .version { height: 24px; justify-content: center; font-size: 11px; font-weight: 600; opacity: .6; }
   .menu .version:hover { opacity: 1; }
-  body.jour #m-maj { background: rgba(120,170,50,.16); color: #4f7a12; }
-  body.jour.maj-pret #more::after { background: #7aa83a; box-shadow: none; }
+  body.jour #m-maj { background: rgba(180,154,94,.16); color: #7f6833; }
+  body.jour.maj-pret #more::after { background: #b49a5e; box-shadow: none; }
   .catcher { position: fixed; inset: 34px 0 0 0; display: none; }
   body.menu-open .catcher { display: block; }
 
@@ -130,12 +130,12 @@
   <button data-cmd="wizz" id="m-wizz" title="Karl a faim"><svg viewBox="0 0 24 24"><path d="M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2z"/><circle cx="8" cy="11" r=".8" fill="currentColor"/></svg>Nourrir le chat</button>
   <hr>
   <div class="themes" id="m-theme">
-    <button data-theme="nuit" title="Ébène (nuit)"><i style="background:#1b1c19;border-color:#b4dc64"></i>Ébène</button>
-    <button data-theme="jour" title="Ivoire (jour)"><i style="background:#f6f1e2;border-color:#7aa83a"></i>Ivoire</button>
-    <button data-theme="emeraude" title="Émeraude"><i style="background:#13201a;border-color:#4fd89a"></i>Émeraude</button>
-    <button data-theme="pourpre" title="Pourpre"><i style="background:#20131c;border-color:#e0679f"></i>Pourpre</button>
-    <button data-theme="turquoise" title="Turquoise"><i style="background:#112027;border-color:#4fd1d4"></i>Turquoise</button>
-    <button data-theme="ocre" title="Ocre"><i style="background:#211a10;border-color:#e9a640"></i>Ocre</button>
+    <button data-theme="nuit" title="Ébène (nuit)"><i style="background:#1b1b1b;border-color:#8d8a84"></i>Ébène</button>
+    <button data-theme="jour" title="Ivoire (jour)"><i style="background:#f6f1e2;border-color:#d9c79c"></i>Ivoire</button>
+    <button data-theme="emeraude" title="Émeraude"><i style="background:#161c0b;border-color:#a9cc22"></i>Émeraude</button>
+    <button data-theme="pourpre" title="Pourpre"><i style="background:#21100c;border-color:#e2522a"></i>Pourpre</button>
+    <button data-theme="turquoise" title="Turquoise"><i style="background:#0e201e;border-color:#3fcdb2"></i>Turquoise</button>
+    <button data-theme="ocre" title="Ocre"><i style="background:#201b0c;border-color:#e3be2e"></i>Ocre</button>
   </div>
   <hr>
   <div class="row">

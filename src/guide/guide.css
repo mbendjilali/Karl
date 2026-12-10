@@ -1,23 +1,23 @@
 /* Guide Karl — thèmes ébène (nuit), ivoire (jour) et les quatre Dofus primordiaux */
 :root {
   --ink: 255,255,255;
-  --fond: radial-gradient(120% 60% at 50% 0%, #262823 0%, #1b1c19 55%, #151613 100%);
-  --fond-uni: #1b1c19;
-  --barre: rgba(20,21,18,.94);
-  --accent: #b4dc64; --accent-txt: #b4dc64; --sur-accent: #1b1c19;
+  --fond: radial-gradient(120% 60% at 50% 0%, #272727 0%, #1b1b1b 55%, #141414 100%);
+  --fond-uni: #1b1b1b;
+  --barre: rgba(20,20,20,.95);
+  --accent: #a9a7a1; --accent-txt: #cfccc4; --sur-accent: #161616;
   --coche-bg: rgba(0,0,0,.25);
   --ico: rgba(var(--accent-rgb),.9);
-  --accent-rgb: 180,220,100;
+  --accent-rgb: 169,167,161;
 }
 body.jour {
-  --accent-rgb: 122,168,58;
+  --accent-rgb: 180,154,94;
   --ink: 40,37,30;
   --fond: radial-gradient(120% 60% at 50% 0%, #fdfaf2 0%, #f6f1e2 60%, #eee6d1 100%);
   --fond-uni: #f6f1e2;
   --barre: rgba(247,242,228,.97);
-  --accent: #7aa83a; --accent-txt: #4f7a12; --sur-accent: #fff;
+  --accent: #b49a5e; --accent-txt: #7f6833; --sur-accent: #fff;
   --coche-bg: rgba(255,255,255,.85);
-  --ico: #5f8a22;
+  --ico: #9a8048;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -105,7 +105,7 @@ b { font-weight: 700; }
 .obj.courante { background: rgba(var(--accent-rgb),.16); box-shadow: 0 0 0 2px var(--accent), 0 0 22px rgba(var(--accent-rgb),.28); margin-top: 8px; }
 .obj.courante::before { content: 'EN COURS'; position: absolute; top: -9px; left: 12px; padding: 1px 7px; border-radius: 99px;
   background: var(--accent); color: var(--sur-accent); font: 800 9.5px Barlow, 'Segoe UI', sans-serif; letter-spacing: 1px; }
-body.jour .obj.courante { background: rgba(140,190,60,.18); box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(120,170,50,.25); }
+body.jour .obj.courante { background: rgba(var(--accent-rgb),.16); box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(var(--accent-rgb),.25); }
 
 /* Positions copiables */
 .pos { display: inline-flex; align-items: center; margin: 0 1px; padding: 0 7px; vertical-align: 1px; border-radius: 7px; cursor: copy;
@@ -219,14 +219,14 @@ img.sans-image { visibility: hidden; width: 0 !important; margin: 0 !important; 
 .filtre { gap: 10px; }
 
 /* ---- Dofus primordiaux : fonds teintés, accent de la couleur du Dofus ---- */
-body.t-emeraude { --fond: radial-gradient(120% 60% at 50% 0%, #1c2c24 0%, #13201a 55%, #0e1813 100%); --fond-uni: #13201a; --barre: rgba(14,24,19,.95);
-  --accent: #4fd89a; --accent-txt: #62e2a9; --sur-accent: #0e1813; --ico: rgba(79,216,154,.9); --accent-rgb: 79,216,154; }
-body.t-pourpre { --fond: radial-gradient(120% 60% at 50% 0%, #2c1a27 0%, #20131c 55%, #170d14 100%); --fond-uni: #20131c; --barre: rgba(26,14,22,.95);
-  --accent: #e0679f; --accent-txt: #ea7fb0; --sur-accent: #170d14; --ico: rgba(224,103,159,.9); --accent-rgb: 224,103,159; }
-body.t-turquoise { --fond: radial-gradient(120% 60% at 50% 0%, #172a31 0%, #112027 55%, #0c181d 100%); --fond-uni: #112027; --barre: rgba(12,22,27,.95);
-  --accent: #4fd1d4; --accent-txt: #66dcdf; --sur-accent: #0c181d; --ico: rgba(79,209,212,.9); --accent-rgb: 79,209,212; }
-body.t-ocre { --fond: radial-gradient(120% 60% at 50% 0%, #2e2416 0%, #211a10 55%, #18130b 100%); --fond-uni: #211a10; --barre: rgba(25,19,11,.95);
-  --accent: #e9a640; --accent-txt: #f0b85e; --sur-accent: #18130b; --ico: rgba(233,166,64,.9); --accent-rgb: 233,166,64; }
+body.t-emeraude { --fond: radial-gradient(120% 60% at 50% 0%, #20280f 0%, #161c0b 55%, #101408 100%); --fond-uni: #161c0b; --barre: rgba(16,20,8,.95);
+  --accent: #a9cc22; --accent-txt: #bedc3a; --sur-accent: #101408; --ico: rgba(169,204,34,.9); --accent-rgb: 169,204,34; }
+body.t-pourpre { --fond: radial-gradient(120% 60% at 50% 0%, #2e1712 0%, #21100c 55%, #180b08 100%); --fond-uni: #21100c; --barre: rgba(24,11,8,.95);
+  --accent: #e2522a; --accent-txt: #f06c45; --sur-accent: #180b08; --ico: rgba(226,82,42,.9); --accent-rgb: 226,82,42; }
+body.t-turquoise { --fond: radial-gradient(120% 60% at 50% 0%, #132b29 0%, #0e201e 55%, #0a1716 100%); --fond-uni: #0e201e; --barre: rgba(10,23,22,.95);
+  --accent: #3fcdb2; --accent-txt: #5ddcc3; --sur-accent: #0a1716; --ico: rgba(63,205,178,.9); --accent-rgb: 63,205,178; }
+body.t-ocre { --fond: radial-gradient(120% 60% at 50% 0%, #2c2612 0%, #201b0c 55%, #171308 100%); --fond-uni: #201b0c; --barre: rgba(23,19,8,.95);
+  --accent: #e3be2e; --accent-txt: #efcd4c; --sur-accent: #171308; --ico: rgba(227,190,46,.9); --accent-rgb: 227,190,46; }
 
 /* ---- 1.1 : reprendre, quêtes de butin, repère, fenêtre personnage ---- */
 .bouton.reprendre { width: 100%; display: grid; gap: 1px; justify-items: center; margin: 0 0 12px; padding: 11px 18px; }
@@ -271,3 +271,5 @@ body.t-ocre { --fond: radial-gradient(120% 60% at 50% 0%, #2e2416 0%, #211a10 55
 body.jour .danger-zone summary { color: #b8443b; }
 .sur-icone { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
 .sur-icone .ico-sur, .sur-icone svg.ico { width: 22px; height: 22px; flex: 0 0 auto; }
+.cond + .cond { margin-top: 6px; }
+.cond .ico-mini { vertical-align: -4px; margin-right: 4px; }

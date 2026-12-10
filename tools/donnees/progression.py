@@ -69,6 +69,11 @@ def besoins(node, camp, classe=0, ok=None):
             q = S.get(o['stepId'], {}).get('questId') if o else None
             if q: return ({q}, 0) if ok is None or ok(q) else None
             return (set(), 0)
+        m = re.match(r'PO[>=](\d+)', a)                              # posséder un objet : la quête qui le donne passe avant
+        if m and int(m.group(1)) in DONNEUR():
+            for g in DONNEUR()[int(m.group(1))]:
+                if ok is None or ok(g): return ({g}, 0)
+            return (set(), 0)
         m = re.match(r'Ps=(\d)$', a)
         if m: return (set(), 0) if camp is None or (camp and int(m.group(1)) == camp) else None
         m = re.match(r'PG=(\d+)$', a)
@@ -87,6 +92,28 @@ def besoins(node, camp, classe=0, ok=None):
         res = [r for r in (besoins(p, camp, classe, ok) for p in node[1]) if r is not None]
         if not res: return None
         return min(res, key=lambda r: (len(r[0]), r[1], sum(Q[x]['levelMin'] for x in r[0] if x in Q)))
+
+_donneur = None
+def DONNEUR():
+    """objet -> quêtes qui le donnent en récompense (la plus basse d'abord)."""
+    global _donneur
+    if _donneur is None:
+        _donneur = {}
+        for r in R.values():
+            q = S.get(r.get('stepId'), {}).get('questId')
+            if q not in Q: continue
+            for v in r.get('itemsReward', {}).get('Array', []):
+                _donneur.setdefault(v['values']['Array'][0], set()).add(q)
+        _donneur = {i: sorted(qs, key=lambda x: (Q[x]['levelMin'], x)) for i, qs in _donneur.items()}
+    return _donneur
+def gain(item, quete):
+    """nombre d'objets donnés par une quête"""
+    n = 0
+    for sid in Q[quete]['stepIds']['Array']:
+        for r in R.values():
+            if r.get('stepId') == sid:
+                n += sum(v['values']['Array'][1] for v in r.get('itemsReward', {}).get('Array', []) if v['values']['Array'][0] == item)
+    return n
 
 # ---------- positions ----------
 def lieu(mapId):

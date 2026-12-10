@@ -734,9 +734,21 @@ function quete(id) {
 
   const infos = [];
   if (q.debut.length) infos.push(h('div', {}, h('p', { class: 'libelle', text: 'Début' }),
-    h('div', { class: 'infos-val' }, q.debut.map((d, i) => h('div', {}, h('b', { text: d.npc }), d.pos ? [' ', puce(d.pos)] : '', d.lieu ? h('span', { class: 'obj-lieu', style: 'display:inline;margin-left:6px', text: d.lieu }) : '')))));
+    h('div', { class: 'infos-val' }, q.debut.map((d, i) => h('div', {}, h('b', { text: d.npc }), d.pos ? [' ', puce(d.pos)] : '', d.lieu ? h('span', { class: 'obj-lieu', text: d.lieu }) : '')))));
   const req = q.requis.filter((r) => D.quetes[r]);
   if (req.length) infos.push(h('div', {}, h('p', { class: 'libelle', text: 'Prérequis' }), h('div', { class: 'infos-val' }, req.map((r) => lienQ(r)))));
+  if (q.conds && q.conds.length) infos.push(h('div', {}, h('p', { class: 'libelle', text: 'Conditions' }), h('div', { class: 'infos-val' }, q.conds.map((c) => {
+    if (c.t === 'objet') {
+      const gd = D.progression.guides.find((g) => g.item === c.iid);
+      const fois = c.via && c.par ? Math.ceil(c.n / c.par) : 0;
+      return h('div', { class: 'cond' }, iconeItem(c.ic, 'ico-mini'), 'Avoir ', h('b', { text: `${c.n} × ${c.item}` }),
+        c.via ? h('span', { class: 'obj-lieu' }, 'Avec la quête ', lienQ(c.via), fois > 1 ? ` (${c.par} par quête : à faire ${fois} fois)` : '') : null,
+        gd ? h('span', { class: 'obj-lieu' }, h('a', { onclick: () => go(lienGuide(gd.cle)), text: 'Guide ' + gd.nom })) : null);
+    }
+    if (c.t === 'metier') return h('div', { class: 'cond' }, 'Métier ', h('b', { text: c.nom }), ` niveau ${c.niv}`);
+    const su = D.progression.succes.find((x) => x.id === c.id);
+    return h('div', { class: 'cond' }, 'Succès ', su ? h('a', { onclick: () => go('#/succes/' + c.id), text: c.nom }) : h('b', { text: c.nom }));
+  }))));
   const altDe = chemin() ? (chemin().alt.get(id) || []).filter((x) => D.quetes[x]) : [];
   if (altDe.length) infos.push(h('div', {}, h('p', { class: 'libelle', text: 'Au choix avec' }), h('div', { class: 'infos-val' }, altDe.map((x) => lienQ(x)),
     h('span', { class: 'obj-lieu', text: 'Ces quêtes s’excluent : faire l’une suffit.' }))));
@@ -771,12 +783,12 @@ function quete(id) {
     if (!d) return null;
     return h('div', { class: 'donjon' }, SVG(ICO.donjon),
       h('div', {}, h('b', { text: d.nom }), ` · niv ${d.niv}`, d.pos ? [' · entrée ', puce(d.pos)] : null,
-        d.lieu ? h('span', { class: 'obj-lieu', style: 'display:inline;margin-left:6px', text: d.lieu }) : null,
+        d.lieu ? h('span', { class: 'obj-lieu', text: d.lieu }) : null,
         d.cles && d.cles.length ? h('div', { class: 'obj-lieu', text: 'Clé : ' + d.cles.map(([n, c]) => `${n} × ${c}`).join(', ') }) : null));
   };
   const sousLigne = (o) => {
     const it = `${o.n} × ${o.item || o.mob}`;
-    return h('div', { class: 'sous-obj' }, iconeItem(o.ic, 'ico-mini'), h('b', { text: it }), o.pos ? [' ', puce(o.pos)] : null, o.lieu ? h('span', { class: 'obj-lieu', style: 'display:inline;margin-left:6px', text: o.lieu }) : null, recette(o), ouTrouver(o), carteDonjon(o));
+    return h('div', { class: 'sous-obj' }, iconeItem(o.ic, 'ico-mini'), h('b', { text: it }), o.pos ? [' ', puce(o.pos)] : null, o.lieu ? h('span', { class: 'obj-lieu', text: o.lieu }) : null, recette(o), ouTrouver(o), carteDonjon(o));
   };
   const titreGroupe = (o) => o.t === 17 ? ['Fabriquer'] : (o.t === 2 || o.t === 3) ? ['Apporter à ', h('b', { text: o.npc })] : ['Vaincre', o.t === 14 ? ' en un seul combat' : o.t === 16 ? ' sur cette carte' : ''];
   const corps = q.etapes.map((e, ei) => {
@@ -822,8 +834,7 @@ function quete(id) {
       if (!cle) return h('p', { class: 'meta', text: 'Cette quête n’est dans aucun de tes guides.' });
       if (cle === prog.guideActif && prog.derniereQuete !== id) { prog.derniereQuete = id; sauver(); }
       const g = guideDe(cle), l = idsGuide(cle);
-      return h('p', { class: 'meta' }, h('a', { onclick: () => go(lienGuide(cle)), text: g.nom }), ` · quête ${l.indexOf(id) + 1} / ${l.length} · `,
-        h('a', { onclick: () => { prog.guideActif = cle; go(lienGuide(cle) + '/' + id); }, text: 'Voir dans le guide' }),
+      return h('p', { class: 'meta' }, h('a', { title: 'Voir dans le guide', onclick: () => { prog.guideActif = cle; go(lienGuide(cle) + '/' + id); }, text: `${g.nom} · quête ${l.indexOf(id) + 1} / ${l.length}` }),
         (chemin().apres.get(id) || []).length ? h('span', { class: 'ok', text: ' · débloque ' + chemin().apres.get(id).map((j) => j.nom).join(', ') }) : null);
     })(),
     q.butin && !estFaite(id) ? h('div', { class: 'butin-info' + (prog.lances[id] ? ' lancee' : '') },
