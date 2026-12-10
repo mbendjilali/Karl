@@ -26,7 +26,8 @@ jobs:
         run: |
           VERSION=$(node -p "require('./package.json').version")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          # publiée = la release existe ET contient latest.yml (sinon on reprend une publication interrompue)
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx latest.yml; then
             echo "Release v$VERSION déjà publiée : rien à faire."
             echo "publier=non" >> "$GITHUB_OUTPUT"
           else
