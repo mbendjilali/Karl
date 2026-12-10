@@ -10,6 +10,6 @@ Mode d'emploi : [LISEZMOI.txt](LISEZMOI.txt).
 
 ## Publier une version
 
-1. Monter `version` dans `package.json`.
-2. `git tag vX.Y.Z && git push --tags` : GitHub Actions construit l'installateur
-   et le publie dans Releases ; les Karl installés le récupèrent.
+Monter `version` dans `package.json` et pousser sur `main` : GitHub Actions construit
+l'installateur et le publie dans Releases (tag `vX.Y.Z` créé automatiquement) ;
+les Karl installés le récupèrent. Un push sans changement de version ne publie rien.

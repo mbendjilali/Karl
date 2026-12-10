@@ -1,22 +1,45 @@
-# Construit l'installateur Windows de Karl et le publie dans les Releases GitHub
-# à chaque tag vX.Y.Z. electron-updater lit ensuite latest.yml dans la dernière release.
+# Construit l'installateur Windows de Karl et le publie dans les Releases GitHub.
+# Déclenché à chaque push sur main : si la version de package.json n'a pas encore
+# de release, elle est construite et publiée (tag vX.Y.Z créé automatiquement).
+# electron-updater lit ensuite latest.yml dans la dernière release.
 name: Publier Karl
 on:
   push:
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: publier-karl
+  cancel-in-progress: false
 jobs:
   windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Version déjà publiée ?
+        id: v
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release v$VERSION déjà publiée : rien à faire."
+            echo "publier=non" >> "$GITHUB_OUTPUT"
+          else
+            echo "publier=oui" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
+        if: steps.v.outputs.publier == 'oui'
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npx electron-builder --win nsis --x64 --publish always
+      - if: steps.v.outputs.publier == 'oui'
+        run: npm ci
+      - if: steps.v.outputs.publier == 'oui'
+        run: npx electron-builder --win nsis --x64 --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
