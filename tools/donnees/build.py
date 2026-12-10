@@ -69,6 +69,7 @@ ARCHI=78
 def zones(m, n=2):
     ids=([m['favoriteSubareaId']] if m.get('favoriteSubareaId') else [])+[s for s in m.get('subareas',{}).get('Array',[]) if s!=m.get('favoriteSubareaId')]
     return [T(SUB[s]['nameId']) for s in ids if s in SUB][:n]
+GARDIENS={T(m['nameId']) for m in MON.values() if m.get('race')==191}   # race « Gardiens des anomalies »
 sources={}
 for q in quetes.values():
     for e in q['etapes']:
@@ -87,6 +88,11 @@ for q in quetes.values():
                 special = special or bool(re.search(r"Halouine|Nowel|Vulkania|Pwâk|Temporis|vénementiel", T(m['nameId']) + ' ' + T(table('monster_races').get(m.get('race'),{}).get('nameId'))))
                 zs=zones(m, 4); zn=[z for z in zs if not z.startswith('Expédition')]
                 butin.append((special, not zn, -pct, T(m['nameId']), pct, (zn or zs)[:2], BOSS.get(mid)))
+            # gardiens des anomalies : n'importe quelle anomalie fait l'affaire, pas un monstre précis
+            anom=[b for b in butin if b[3] in GARDIENS]
+            butin=[b for b in butin if b[3] not in GARDIENS]
+            if anom and not [b for b in butin if not b[0]]:
+                butin=[(False, False, -max(b[4] for b in anom), "Gardien d'une anomalie (n'importe laquelle)", max(b[4] for b in anom), [], None)]
             normaux=[b for b in butin if not b[0]]
             vus=set(); choisis=[]
             for b in sorted(normaux or butin):          # un même monstre (variantes) une seule fois
