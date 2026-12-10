@@ -136,6 +136,9 @@ for q in Q.values():
         m=re.match(r'OA=(\d+)$',a)
         if m and int(m.group(1)) in ACH: conds.append({'t':'succes','id':int(m.group(1)),'nom':T(ACH[int(m.group(1))]['nameId'])})
     if conds: quetes[q['id']]['conds']=conds
+# quêtes longues : niveau de départ et niveau de la dernière étape
+for qid, fin in PR.LONGUES.items():
+    if qid in quetes: quetes[qid]['longue'] = [max(1, quetes[qid]['niv'], quetes[qid]['nivMin']), fin]
 # quêtes de butin : n'apporter que des objets qui se ramassent sur des monstres (et ne se fabriquent pas)
 import progression
 for q in quetes.values():

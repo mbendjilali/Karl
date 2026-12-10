@@ -25,6 +25,14 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'requis-manue
         if _q: _q['startCriterion'] = ('(' + _q['startCriterion'] + ')&' if _q.get('startCriterion') else '') + 'Qf=' + _r['requis']
 SAISON = {31, 28, 47, 26, 29}  # Almanax, Événements, Temporis, îles saisonnières (Nowel, Vulkania)
 BUTIN = set()                   # quêtes de butin, fournies par build.py
+# quêtes longues : leurs étapes montent en niveau (ex. L'éternelle moisson, 40 → 200).
+# On les lance à leur niveau de départ et on les termine au niveau de leur dernière étape.
+def _niveaux_etapes(q):
+    return [S[x].get('optimalLevel', 0) for x in q['stepIds']['Array'] if x in S]
+LONGUES = {}
+for _qid, _q in Q.items():
+    _lv = _niveaux_etapes(_q)
+    if _lv and len(set(_lv)) > 1 and max(_lv) - max(1, _q['levelMin']) >= 20: LONGUES[_qid] = max(_lv)
 HORS_GUIDE = {6}                # Avis de recherche : pas un guide, sauf si un Dofus en a besoin
 EXCLUS = SAISON | HORS_GUIDE
 SORTIE_INCARNAM = 2004          # « Destination Astrub » : on quitte Incarnam
@@ -260,8 +268,10 @@ def construire(camp, classe, ordre_choisi=0, base_ids=None):
         for g, rs in alt.items():
             if r & set(rs): besoin[x] = ((r - set(rs)) | {g}, besoin[x][1])
 
-    def niveau(qid):
+    def niv_depart(qid):
         q = Q[qid]; return max(1, q['levelMin'], besoin[qid][1])
+    def niveau(qid):
+        return max(niv_depart(qid), LONGUES.get(qid, 0))
     # niveau effectif : jamais avant celui de ses prérequis
     neff = {}
     def eff(qid, pile=()):
@@ -306,6 +316,13 @@ def construire(camp, classe, ordre_choisi=0, base_ids=None):
         for j in range(i):
             y = ordre[j]
             if y not in BUTIN and pos[y] and pos[y][3] == a and neff[y] >= niveau(d) and all(r in set(ordre[:j]) or r not in chemin for r in req):
+                lancer[d] = y; break
+    # quêtes longues : « Lancer » à la première quête du chemin de leur niveau de départ
+    for d in [x for x in ordre if x in LONGUES and x not in lancer]:
+        i = ordre.index(d); req = besoin[d][0]
+        for j in range(i):
+            y = ordre[j]
+            if y not in BUTIN and y not in LONGUES and neff[y] >= niv_depart(d) and all(r in set(ordre[:j]) or r not in chemin for r in req):
                 lancer[d] = y; break
     chapitres = [{'de': lo, 'a': hi, 'quetes': [x for x in ordre if lo <= neff[x] <= hi]} for (lo, hi) in TRANCHES]
     reste = [x for x in chemin if x not in places]  # cycles éventuels

@@ -422,7 +422,17 @@ function guidePage(cle, focus) {
   const ouverts = tranchesOuvertes.get(cle);
   if (focus && ids.includes(focus)) ouverts.add(trancheDe(focus));     // « Voir dans le guide »
   const dansGuide = new Set(ids);
-  const aLancerIci = (x) => (c.aLancer.get(x) || []).filter((d) => dansGuide.has(d) && !faiteChemin(d) && !prog.lances[d]);
+  // carte « Lancer » : devant sa quête d'ancrage, ou devant la première quête du guide qui vient après elle
+  const ancres = new Map(), apresAncres = new Map();
+  for (const [d, y] of c.lancerDe) {
+    if (!dansGuide.has(d) || faiteChemin(d) || prog.lances[d]) continue;
+    const a = dansGuide.has(y) ? y : ids.find((x) => c.rang.get(x) >= c.rang.get(y));
+    if (a != null && a !== d) { if (!ancres.has(a)) ancres.set(a, []); ancres.get(a).push(d); continue; }
+    // rien entre les deux dans ce guide : juste après la dernière quête du guide qui la précède
+    const avant = ids.filter((x) => c.rang.get(x) < c.rang.get(y)).pop();
+    if (avant != null) { if (!apresAncres.has(avant)) apresAncres.set(avant, []); apresAncres.get(avant).push(d); }
+  }
+  const aLancerIci = (x) => ancres.get(x) || [];
   const masquer = !!prog.masquerFaites;
   const blocs = tranches.map(([lo, hi], ti) => {
     const dans = ids.filter((x) => trancheDe(x) === ti);
@@ -440,7 +450,7 @@ function guidePage(cle, focus) {
     const lignes = [];
     for (const x of dans) {
       for (const d of aLancerIci(x)) lignes.push(carteLancer(d));
-      if (masquer && faiteChemin(x) && x !== focus) continue;
+      if (masquer && faiteChemin(x) && x !== focus) { for (const d of apresAncres.get(x) || []) lignes.push(carteLancer(d)); continue; }
       const l = ligneQuete(x, true, c.niv.get(x));
       if (x === focus) l.classList.add('repere');
       if (g.type === 'dofus') l.querySelectorAll('.puce.dofus').forEach((e) => e.remove());   // tout le guide mène au Dofus
@@ -448,6 +458,7 @@ function guidePage(cle, focus) {
       if (!estFaite(x) && faiteChemin(x)) l.classList.add('faite');
       lignes.push(l);
       if (g.type === 'progression') for (const j of c.apres.get(x) || []) lignes.push(carteJalon(j));
+      for (const d of apresAncres.get(x) || []) lignes.push(carteLancer(d));
     }
     if (g.type === 'progression') c.jalons.filter((j) => j.possible && !j.apres && (j.equip || 0) >= lo && (j.equip || 0) <= hi).forEach((j) => lignes.push(carteJalon(j)));
     return h('div', {}, tete, h('div', { class: 'liste chapitre-corps' }, lignes.length ? lignes : h('div', { class: 'vide', text: 'Tout est fait ici.' })));
@@ -555,8 +566,9 @@ function carteLancer(d) {
   const rond = h('span', { class: 'rond', title: 'Marquer comme lancée', onclick: (e) => { e.stopPropagation(); lancer(d, true); } });
   return h('div', { class: 'ligne lancer', onclick: () => go('#/q/' + d) }, rond,
     h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom' }, h('span', { class: 'puce butin', text: 'Lancer' }), q.nom),
-      h('div', { class: 'ligne-sous', text: `${q.debut[0] ? q.debut[0].npc + ' · ' : ''}${q.chasse ? 'Tu vaincras' : 'Tu ramasseras'} ${objetsButin(q).join(', ')} en faisant la suite` })),
-    h('div', { class: 'ligne-droite', text: 'niv ' + chemin().niv.get(d) }));
+      h('div', { class: 'ligne-sous', text: q.longue ? `${q.debut[0] ? q.debut[0].npc + ' · ' : ''}Quête longue : commence-la maintenant, tu la termineras vers le niveau ${q.longue[1]}`
+        : `${q.debut[0] ? q.debut[0].npc + ' · ' : ''}${q.chasse ? 'Tu vaincras' : 'Tu ramasseras'} ${objetsButin(q).join(', ')} en faisant la suite` })),
+    h('div', { class: 'ligne-droite', text: 'niv ' + (q.longue ? q.longue[0] : chemin().niv.get(d)) }));
 }
 function lancer(d, oui) {
   if (oui) prog.lances[d] = true; else delete prog.lances[d];
@@ -1021,6 +1033,10 @@ function quete(id) {
       return h('p', { class: 'meta' }, h('a', { title: 'Voir dans le guide', onclick: () => { prog.guideActif = cle; go(lienGuide(cle) + '/' + id); }, text: `${g.nom} · quête ${l.indexOf(id) + 1} / ${l.length}` }),
         (chemin().apres.get(id) || []).length ? h('span', { class: 'ok', text: ' · débloque ' + chemin().apres.get(id).map((j) => j.nom).join(', ') }) : null);
     })(),
+    q.longue && !estFaite(id) ? h('div', { class: 'butin-info' + (prog.lances[id] ? ' lancee' : '') },
+      h('div', {}, h('b', { text: prog.lances[id] ? 'Quête longue lancée' : 'Quête longue' }),
+        h('span', { class: 'obj-lieu', text: `Elle se commence au niveau ${q.longue[0]} et ses dernières étapes demandent le niveau ${q.longue[1]} : avance-la au fil de ta progression.` })),
+      h('button', { class: 'bouton discret', onclick: () => lancer(id, !prog.lances[id]) }, prog.lances[id] ? 'Pas encore lancée' : 'Marquer comme lancée')) :
     q.butin && !estFaite(id) ? h('div', { class: 'butin-info' + (prog.lances[id] ? ' lancee' : '') },
       h('div', {}, h('b', { text: prog.lances[id] ? 'Quête lancée : à rendre' : q.chasse ? 'Quête de chasse' : 'Quête de butin' }),
         h('span', { class: 'obj-lieu', text: prog.lances[id] ? (q.chasse ? 'Rends-la quand tu as vaincu les monstres.' : 'Rends-la quand tu as ramassé les objets.')
