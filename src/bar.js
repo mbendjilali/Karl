@@ -57,6 +57,10 @@ window.overlay.onState((s) => {
   $('through').classList.toggle('on', s.clickThrough);
   $('m-through').classList.toggle('on', s.clickThrough);
   $('m-dofus').classList.toggle('on', !!s.avecDofus);
+  $('m-replier').classList.toggle('on', !!s.replier);
+  // la barre se redéploie : on rejoue la glissade
+  if (document.body.classList.contains('repliee') && !s.repliee) { const b = document.querySelector('.bar'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }
+  document.body.classList.toggle('repliee', !!s.repliee);
   document.querySelectorAll('#menu [data-op]').forEach((b) => b.classList.toggle('on', Math.abs(parseFloat(b.dataset.op) - s.opacity) < 0.01));
   $('back').disabled = !s.canGoBack;
   document.body.classList.toggle('through', s.clickThrough);

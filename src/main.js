@@ -23,7 +23,7 @@ if (process.platform === 'win32') app.setAppUserModelId(APP);
 
 // ---------- réglages persistants ----------
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
-let settings = { bounds: null, opacity: 1, zoom: 0.9, pinned: true, vue: '', avecDofus: false, theme: 'nuit' };
+let settings = { bounds: null, opacity: 1, zoom: 0.9, pinned: true, vue: '', avecDofus: false, theme: 'nuit', replier: true };
 function loadSettings() {
   try { settings = { ...settings, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) }; } catch {}
 }
@@ -61,20 +61,41 @@ const startHidden = process.argv.includes('--avec-dofus');
 const WIN = process.platform === 'win32';
 const VEILLE = path.join(path.dirname(process.execPath), 'KarlVeille.exe');
 const ICON = path.join(__dirname, process.platform === 'win32' ? 'icon.ico' : 'icon.png');
-const MENU_H = 460; // hauteur du menu "⋯" (la barre s'agrandit par-dessus la page le temps qu'il est ouvert)
+const MENU_H = 490; // hauteur du menu "⋯" (la barre s'agrandit par-dessus la page le temps qu'il est ouvert)
 
+// Barre repliée : une fine poignée de POIGNEE px ; elle se déplie par-dessus la page quand la souris
+// arrive en haut de la fenêtre, et se replie quand la souris s'en va (réglage « Replier la barre »).
+const POIGNEE = 6;
+let barreOuverte = true, tReplier = null;
+const repliable = () => settings.replier && !menuOpen && !clickThrough;
 function layout() {
   if (!win) return;
   const [w, h] = win.getContentSize();
-  bar.setBounds({ x: 0, y: 0, width: w, height: menuOpen ? Math.min(h, BAR_H + MENU_H) : BAR_H });
-  view.setBounds({ x: 0, y: BAR_H, width: w, height: Math.max(0, h - BAR_H) });
+  const haut = settings.replier ? POIGNEE : BAR_H;              // la page commence sous la poignée
+  const hBarre = menuOpen ? Math.min(h, BAR_H + MENU_H) : (barreOuverte || !repliable()) ? BAR_H : POIGNEE;
+  bar.setBounds({ x: 0, y: 0, width: w, height: hBarre });
+  view.setBounds({ x: 0, y: haut, width: w, height: Math.max(0, h - haut) });
 }
+function ouvrirBarre(oui) {
+  if (barreOuverte === oui) return;
+  barreOuverte = oui; layout(); sendState();
+}
+// la souris est-elle sur le haut de la fenêtre ? (marche aussi quand Dofus a le focus)
+setInterval(() => {
+  if (!win || !bar || !win.isVisible() || win.isMinimized()) return;
+  if (!repliable()) { clearTimeout(tReplier); tReplier = null; ouvrirBarre(true); return; }
+  const p = screen.getCursorScreenPoint(), b = win.getContentBounds();
+  const zone = barreOuverte ? BAR_H + 4 : POIGNEE + 6;
+  const dessus = p.x >= b.x && p.x < b.x + b.width && p.y >= b.y - 2 && p.y < b.y + zone;
+  if (dessus) { clearTimeout(tReplier); tReplier = null; ouvrirBarre(true); }
+  else if (barreOuverte && !tReplier) tReplier = setTimeout(() => { tReplier = null; ouvrirBarre(false); }, 700);
+}, 120);
 
 function sendState() {
   if (!bar || bar.webContents.isDestroyed()) return;
   bar.webContents.send('state', {
     opacity: settings.opacity, zoom: settings.zoom, pinned: settings.pinned, clickThrough,
-    avecDofus: settings.avecDofus, theme: settings.theme,
+    avecDofus: settings.avecDofus, theme: settings.theme, replier: settings.replier, repliee: !barreOuverte && repliable(),
     version: app.getVersion(), maj,
     canGoBack: view.webContents.navigationHistory.canGoBack(),
   });
@@ -274,6 +295,7 @@ ipcMain.on('bar', (_e, { cmd, value }) => {
     case 'pin': setPinned(!settings.pinned); break;
     case 'through': setClickThrough(!clickThrough); break;
     case 'avecdofus': setAvecDofus(!settings.avecDofus); break;
+    case 'replier': settings.replier = !settings.replier; saveSettings(); barreOuverte = true; layout(); sendState(); break;
     case 'theme': setTheme(value || (settings.theme === 'jour' ? 'nuit' : 'jour')); break;
     case 'perso': wc.send('guide-perso'); break;
     case 'wizz': wizz(); break;
