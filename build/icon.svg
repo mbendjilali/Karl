@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="fond" cx="50%" cy="45%" r="70%">
+      <stop offset="0" stop-color="#2fb9b3"/><stop offset=".45" stop-color="#147a7c"/><stop offset="1" stop-color="#08343a"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="52%" r="45%">
+      <stop offset="0" stop-color="#9ffff2" stop-opacity=".55"/><stop offset="1" stop-color="#9ffff2" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="lignes" width="8" height="7" patternUnits="userSpaceOnUse"><rect width="8" height="1.6" fill="#ffffff" opacity=".10"/></pattern>
+    <clipPath id="cadre"><rect x="16" y="16" width="480" height="480" rx="104"/></clipPath>
+    <path id="tete" d="M256 150 L266 126 L276 152 L294 132 L294 156 C328 162 350 174 364 192 C386 218 398 250 400 272 L428 280 L404 294 L430 306 L404 318 L420 334 L390 336 C370 376 320 404 256 406 C192 404 142 376 122 336 L92 334 L108 318 L82 306 L108 294 L84 280 L112 272 C114 250 126 218 148 192 C170 166 204 154 238 151 L246 130 Z"/>
+    <path id="oreilleG" d="M146 206 L118 72 C132 70 192 124 210 164 Z"/>
+    <path id="oreilleD" d="M366 206 L394 72 C380 70 320 124 302 164 Z"/>
+    <clipPath id="chat"><use href="#tete"/><use href="#oreilleG"/><use href="#oreilleD"/></clipPath>
+    <linearGradient id="fourrure" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#eefffc"/><stop offset="1" stop-color="#c9f1ec"/>
+    </linearGradient>
+    <linearGradient id="tache" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8a7a71"/><stop offset="1" stop-color="#5d514c"/>
+    </linearGradient>
+    <radialGradient id="iris" cx="50%" cy="60%" r="60%">
+      <stop offset="0" stop-color="#f4ff7a"/><stop offset=".55" stop-color="#b8e23a"/><stop offset="1" stop-color="#4f9a2a"/>
+    </radialGradient>
+    <filter id="lueur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="lueurFine" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="etoileFlou" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+    <path id="etoile" d="M0 -30 L8.5 -9.5 L30 -8 L13 6 L18.5 28 L0 16 L-18.5 28 L-13 6 L-30 -8 L-8.5 -9.5 Z"/>
+    <path id="eclat" d="M0 -12 C1.5 -2 2 -1.5 12 0 C2 1.5 1.5 2 0 12 C-1.5 2 -2 1.5 -12 0 C-2 -1.5 -1.5 -2 0 -12 Z"/>
+  </defs>
+
+  <!-- fond : hologramme turquoise, lignes, étoiles -->
+  <g clip-path="url(#cadre)">
+    <rect width="512" height="512" fill="url(#fond)"/>
+    <path d="M-40 120 C120 60 300 40 560 80" stroke="#bffff6" stroke-opacity=".12" stroke-width="40" fill="none"/>
+    <path d="M-40 470 C160 420 360 430 560 380" stroke="#bffff6" stroke-opacity=".10" stroke-width="30" fill="none"/>
+    <rect width="512" height="512" fill="url(#lignes)"/>
+    <g fill="#ffe680">
+      <use href="#etoile" transform="translate(70 92) rotate(-12)" filter="url(#etoileFlou)" opacity=".9"/>
+      <use href="#etoile" transform="translate(70 92) rotate(-12)"/>
+      <use href="#etoile" transform="translate(44 176) rotate(10) scale(.7)" filter="url(#etoileFlou)" opacity=".9"/>
+      <use href="#etoile" transform="translate(44 176) rotate(10) scale(.7)"/>
+    </g>
+    <g fill="#ffffff">
+      <use href="#eclat" transform="translate(430 96)"/>
+      <use href="#eclat" transform="translate(462 210) scale(.55)"/>
+      <use href="#eclat" transform="translate(408 440) scale(.75)"/>
+      <use href="#eclat" transform="translate(96 430) scale(.5)"/>
+    </g>
+    <ellipse cx="256" cy="290" rx="230" ry="210" fill="url(#halo)"/>
+  </g>
+
+  <!-- lueur autour de Karl -->
+  <g filter="url(#lueur)" fill="#aefcf2" opacity=".85"><use href="#tete"/><use href="#oreilleG"/><use href="#oreilleD"/></g>
+
+  <!-- tête -->
+  <g>
+    <g stroke="#e6fffb" stroke-width="6" opacity=".9" fill="none"><use href="#oreilleG"/><use href="#oreilleD"/></g>
+    <use href="#oreilleG" fill="url(#fourrure)"/>
+    <use href="#oreilleD" fill="url(#fourrure)"/>
+    <path d="M354 196 L382 100 C370 104 336 140 322 168 Z" fill="#f6a8bd"/>
+    <use href="#tete" fill="url(#fourrure)"/>
+    <g clip-path="url(#chat)">
+      <!-- tache tigrée : oreille et œil gauches -->
+      <path d="M100 60 L222 150 C244 176 252 212 246 246 C238 290 204 306 168 300 C132 294 106 268 100 232 C96 200 104 120 100 60 Z" fill="url(#tache)"/>
+      <path d="M130 120 C150 128 170 140 186 156 M118 168 C140 170 160 178 176 192 M112 212 C126 210 140 214 150 222" stroke="#463c38" stroke-width="7" stroke-linecap="round" fill="none" opacity=".8"/>
+      <!-- ombre portée (cel-shading) -->
+      <path d="M400 270 C396 340 340 400 256 406 C320 380 366 330 372 262 Z" fill="#9fd9d2" opacity=".55"/>
+      <path d="M150 360 C190 396 230 404 256 406 C214 400 176 384 150 360 Z" fill="#9fd9d2" opacity=".5"/>
+      <g filter="url(#lueurFine)" fill="none" stroke="#5ff2e4" stroke-width="16" opacity=".55"><use href="#tete"/><use href="#oreilleG"/><use href="#oreilleD"/></g>
+      <path d="M100 60 L222 150 C244 176 252 212 246 246 C238 290 204 306 168 300" fill="none" stroke="#9ffbf0" stroke-width="10" opacity=".35" filter="url(#lueurFine)"/>
+      <!-- reflet de lumière -->
+      <path d="M262 168 C300 170 334 184 352 206 C326 194 296 186 262 184 Z" fill="#ffffff" opacity=".9"/>
+    </g>
+    <!-- contour lumineux -->
+    <g fill="none" stroke="#e6fffb" stroke-width="3" opacity=".9"><use href="#tete"/></g>
+
+    <!-- œil gauche : clin d'œil -->
+    <path d="M160 262 Q186 236 214 260" stroke="#1d2427" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <path d="M162 262 L150 270 M172 252 L164 240" stroke="#1d2427" stroke-width="5" stroke-linecap="round"/>
+    <!-- œil droit : grand, vert-jaune, pupille fendue -->
+    <g transform="translate(320 254) rotate(-8)">
+      <ellipse rx="36" ry="38" fill="#11181a"/>
+      <ellipse rx="31" ry="33" fill="url(#iris)"/>
+      <ellipse rx="10" ry="25" fill="#0c1112"/>
+      <circle cx="-11" cy="-13" r="8" fill="#ffffff"/>
+      <circle cx="10" cy="14" r="3.5" fill="#ffffff" opacity=".85"/>
+      <path d="M-40 -18 Q-6 -46 38 -22" stroke="#11181a" stroke-width="7" stroke-linecap="round" fill="none"/>
+    </g>
+    <!-- sourcil (trait de couleur sur le front, comme une marque) -->
+    <path d="M300 200 Q322 192 344 200" stroke="#7fcfc6" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/>
+    <!-- joues -->
+    <ellipse cx="174" cy="318" rx="24" ry="13" fill="#ff9fb6" opacity=".45"/>
+    <ellipse cx="350" cy="314" rx="24" ry="13" fill="#ff9fb6" opacity=".45"/>
+    <!-- nez -->
+    <path d="M241 296 Q256 290 271 296 Q264 312 256 314 Q248 312 241 296 Z" fill="#f2879f" stroke="#1d2427" stroke-width="3" stroke-linejoin="round"/>
+    <!-- bouche ouverte, petit croc -->
+    <path d="M256 314 L256 324" stroke="#1d2427" stroke-width="4" stroke-linecap="round"/>
+    <path d="M222 322 Q238 336 256 324 Q274 336 290 322 Q284 378 256 380 Q228 378 222 322 Z" fill="#6b1f34" stroke="#1d2427" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M234 360 Q256 342 278 360 Q270 378 256 379 Q242 378 234 360 Z" fill="#ff8aa6"/>
+    <path d="M270 330 L276 346 L282 328 Z" fill="#ffffff" stroke="#1d2427" stroke-width="2" stroke-linejoin="round"/>
+    <!-- moustaches lumineuses -->
+    <g stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none">
+      <g filter="url(#lueurFine)" opacity=".9"><path d="M190 330 Q120 316 70 322 M192 342 Q130 344 80 362 M330 326 Q396 312 444 318 M330 338 Q392 340 440 358"/></g>
+      <path d="M190 330 Q120 316 70 322 M192 342 Q130 344 80 362 M330 326 Q396 312 444 318 M330 338 Q392 340 440 358"/>
+    </g>
+  </g>
+
+  <!-- bord du cadre -->
+  <rect x="17.5" y="17.5" width="477" height="477" rx="103" fill="none" stroke="#bffff6" stroke-opacity=".55" stroke-width="3"/>
+</svg>
