@@ -563,8 +563,9 @@ function prepPage(cle) {
 const objetsButin = (q) => q.etapes.flatMap((e) => e.obj).filter((o) => o.item || o.mob).map((o) => `${o.n} × ${o.item || o.mob}`);
 function carteLancer(d) {
   const q = D.quetes[d];
-  const rond = h('span', { class: 'rond', title: 'Marquer comme lancée', onclick: (e) => { e.stopPropagation(); lancer(d, true); } });
-  return h('div', { class: 'ligne lancer', onclick: () => go('#/q/' + d) }, rond,
+  // pas un rond de quête : un bouton à part, pour ne pas le cocher en descendant la liste
+  const bouton = h('button', { class: 'bouton-lancer', title: 'Je l’ai lancée', onclick: (e) => { e.stopPropagation(); lancer(d, true); } }, '▶');
+  return h('div', { class: 'ligne lancer', onclick: () => go('#/q/' + d) }, bouton,
     h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom' }, h('span', { class: 'puce butin', text: 'Lancer' }), q.nom),
       h('div', { class: 'ligne-sous', text: q.longue ? `${q.debut[0] ? q.debut[0].npc + ' · ' : ''}Quête longue : commence-la maintenant, tu la termineras vers le niveau ${q.longue[1]}`
         : `${q.debut[0] ? q.debut[0].npc + ' · ' : ''}${q.chasse ? 'Tu vaincras' : 'Tu ramasseras'} ${objetsButin(q).join(', ')} en faisant la suite` })),
@@ -578,7 +579,8 @@ function bandeauEnCours(ids) {
   const l = ids.filter((d) => prog.lances[d] && !faiteChemin(d));
   if (!l.length) return null;
   return h('div', { class: 'en-cours' }, h('span', { class: 'libelle', text: 'En cours' }),
-    l.map((d) => h('a', { class: 'en-cours-q', onclick: () => go('#/q/' + d), title: objetsButin(D.quetes[d]).join(', ') }, D.quetes[d].nom)));
+    l.map((d) => h('span', { class: 'en-cours-q' }, h('a', { onclick: () => go('#/q/' + d), title: objetsButin(D.quetes[d]).join(', ') }, D.quetes[d].nom),
+      h('button', { class: 'en-cours-x', title: 'Pas encore lancée', onclick: () => lancer(d, false) }, '×'))));
 }
 // guides qui contiennent chaque quête (Mon aventure d'abord)
 let guidesCache = null;
