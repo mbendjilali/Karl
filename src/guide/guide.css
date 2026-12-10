@@ -459,10 +459,11 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-even
   background-color: var(--fond-uni);
   background-image: radial-gradient(90% 45% at 105% -5%, rgba(var(--halo-rgb),.16), transparent 70%), radial-gradient(80% 40% at -10% 105%, rgba(var(--accent-rgb),.10), transparent 70%), var(--fond); }
 body.jour::before { background-image: radial-gradient(90% 45% at 105% -5%, rgba(var(--halo-rgb),.22), transparent 70%), var(--fond); }
+/* le socle (z-index -1) se peint SOUS le fond du cadre : pas d'isolation sur le cadre, sinon il le recouvre */
 .haut, .ligne, .obj, .chapitre, .tuile, .infos, .carte-prog, .jalon, .prep-quete, .prep-donjon, .session, .en-cours, .butin-info, .perso,
-.groupe-succes > summary, .cloture, .cimetiere, .vide { position: relative; isolation: isolate; }
+.groupe-succes > summary, .cimetiere, .vide { position: relative; }
 .haut::after, .ligne::after, .obj::after, .chapitre::after, .tuile::after, .infos::after, .carte-prog::after, .jalon::after, .prep-quete::after,
-.prep-donjon::after, .session::after, .en-cours::after, .butin-info::after, .perso::after, .groupe-succes > summary::after, .cloture::after,
+.prep-donjon::after, .session::after, .en-cours::after, .butin-info::after, .perso::after, .groupe-succes > summary::after,
 .cimetiere::after, .vide::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--fond-uni); pointer-events: none; }
 .ligne.lancer::after { opacity: var(--a-fond, 1); }
 
@@ -496,3 +497,10 @@ html, body { border-radius: 0 0 9px 9px; overflow: hidden; }
 .en-cours-q a { border: 0; color: inherit; }
 .en-cours-x { border: 0; background: transparent; cursor: pointer; color: rgba(var(--ink),.5); font-size: 14px; line-height: 1; padding: 0 4px; border-radius: 99px; }
 .en-cours-x:hover { color: rgb(var(--ink)); background: rgba(var(--ink),.12); }
+
+/* bouton de fin : fond opaque (il bouge au survol, ce qui l'isolerait) ; texte plus net quand il s'allume */
+.cloture { background: color-mix(in srgb, rgb(var(--ink)) 6%, var(--fond-uni)); }
+.cloture.deja { background: color-mix(in srgb, var(--accent) 10%, var(--fond-uni)); }
+.cloture.pret { text-shadow: none; }
+.cloture.pret .cloture-txt b { font-size: 16px; }
+.cloture.pret .cloture-txt small, .cloture.pret .cloture-fleche { opacity: 1; font-weight: 700; }
