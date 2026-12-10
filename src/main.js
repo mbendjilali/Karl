@@ -1,23 +1,15 @@
-// Karl — overlay toujours au premier plan qui affiche Duffus.fr
-// et ouvre les quêtes de Dofus pour les Noobs dans un panneau au style Duffus.
+// Karl — overlay toujours au premier plan avec son propre guide de quêtes,
+// construit à partir des données du jeu (© Ankama, extraites par dofusdude).
 
-const { app, BaseWindow, WebContentsView, ipcMain, globalShortcut, shell, net, screen, clipboard, session, Tray, Menu, nativeImage } = require('electron');
+const { app, BaseWindow, WebContentsView, ipcMain, globalShortcut, shell, screen, clipboard, session, Tray, Menu, nativeImage } = require('electron');
 const { execFile, spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
 const APP = 'Karl';
-const HOME = 'https://duffus.fr/guide-complet';
 const BAR_H = 34;
-const DPLN_HOST = /(^|\.)dofuspourlesnoobs\.com$/i;
-// Hôtes qui restent dans l'app (Duffus + connexion au compte)
-const INTERNAL_HOST = /(^|\.)(duffus\.fr|supabase\.co|discord\.com|discordapp\.com|google\.com|googleusercontent\.com|twitch\.tv|ankama\.com)$/i;
-// Régies publicitaires bloquées (le guide reste lisible sans les encarts)
-const SOUTIEN = { dpln: 'https://ko-fi.com/dofuspourlesnoobs', duffus: 'https://fr.tipeee.com/duff-alexis' };
-const AD_HOSTS = /(^|\.)(doubleclick\.net|googlesyndication\.com|googleadservices\.com|adtrafficquality\.google|adnxs\.com|adnxs-simple\.com|rubiconproject\.com|teads\.tv|media\.net|a-mo\.net|4dex\.io|pbstck\.com|sportslocalmedia\.com|amazon-adsystem\.com|criteo\.com|criteo\.net|pubmatic\.com|smartadserver\.com|taboola\.com|outbrain\.com|seedtag\.com|ad-delivery\.net|adsrvr\.org|casalemedia\.com|openx\.net|3lift\.com|sharethrough\.com|onetag-sys\.com|richaudience\.com|adform\.net|improvedigital\.com|akcelo\.io|yieldlove\.com|360yield\.com)$/i;
-
-const isDpln = (u) => { try { return DPLN_HOST.test(new URL(u).hostname); } catch { return false; } };
-const isInternal = (u) => { try { return INTERNAL_HOST.test(new URL(u).hostname); } catch { return false; } };
+const GUIDE = path.join(__dirname, 'guide', 'guide.html');
+const DONNEES = path.join(__dirname, 'data', 'quetes-fr.json');
 
 // ---------- nom et données ----------
 // L'app s'appelait "Duffus Overlay" : on garde son dossier de données (connexion Duffus, étapes cochées, réglages).
@@ -30,7 +22,7 @@ if (process.platform === 'win32') app.setAppUserModelId(APP);
 
 // ---------- réglages persistants ----------
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
-let settings = { bounds: null, opacity: 1, zoom: 0.9, pinned: true, lastUrl: HOME, compact: true, panel: null, avecDofus: false, theme: 'nuit' };
+let settings = { bounds: null, opacity: 1, zoom: 0.9, pinned: true, vue: '', avecDofus: false, theme: 'nuit' };
 function loadSettings() {
   try { settings = { ...settings, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) }; } catch {}
 }
@@ -41,10 +33,12 @@ function saveSettings() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNo
 // Pas d'accélération matérielle : un guide n'en a pas besoin, et ça évite tout le processus GPU
 app.disableHardwareAcceleration();
 
-// Google et certains services refusent les navigateurs "Electron" : on présente un UA Chrome standard.
-app.userAgentFallback = app.userAgentFallback
-  .replace(/\sElectron\/\S+/, '')
-  .replace(/\s(Karl|Duffus.?Overlay)\/\S+/i, '');
+// Progression du guide (quêtes et objectifs cochés), dans le dossier de données de Karl
+const progFile = () => path.join(app.getPath('userData'), 'progression.json');
+let prog = null;
+function loadProg() { if (prog) return prog; try { prog = JSON.parse(fs.readFileSync(progFile(), 'utf8')); } catch { prog = { quetes: {} }; } return prog; }
+let progTimer = null;
+function saveProgNow() { clearTimeout(progTimer); if (prog) try { fs.writeFileSync(progFile(), JSON.stringify(prog)); } catch {} }
 
 let win = null, bar = null, view = null, tray = null;
 let quitting = false, clickThrough = false, menuOpen = false;
@@ -55,7 +49,7 @@ const startHidden = process.argv.includes('--avec-dofus');
 const WIN = process.platform === 'win32';
 const VEILLE = path.join(path.dirname(process.execPath), 'KarlVeille.exe');
 const ICON = path.join(__dirname, process.platform === 'win32' ? 'icon.ico' : 'icon.png');
-const MENU_H = 470; // hauteur du menu "⋯" (la barre s'agrandit par-dessus la page le temps qu'il est ouvert)
+const MENU_H = 400; // hauteur du menu "⋯" (la barre s'agrandit par-dessus la page le temps qu'il est ouvert)
 
 function layout() {
   if (!win) return;
@@ -68,7 +62,7 @@ function sendState() {
   if (!bar || bar.webContents.isDestroyed()) return;
   bar.webContents.send('state', {
     opacity: settings.opacity, zoom: settings.zoom, pinned: settings.pinned, clickThrough,
-    compact: settings.compact, avecDofus: settings.avecDofus, theme: settings.theme,
+    avecDofus: settings.avecDofus, theme: settings.theme,
     version: app.getVersion(), maj,
     canGoBack: view.webContents.navigationHistory.canGoBack(),
   });
@@ -78,8 +72,6 @@ function setOpacity(v) { settings.opacity = Math.min(1, Math.max(0.25, v)); win 
 function setZoom(v) { settings.zoom = Math.min(1.5, Math.max(0.5, Math.round(v * 100) / 100)); view && view.webContents.setZoomFactor(settings.zoom); saveSettings(); sendState(); }
 function setPinned(p) { settings.pinned = p; win && win.setAlwaysOnTop(p, 'screen-saver'); saveSettings(); sendState(); }
 function setClickThrough(on) { clickThrough = on; win && win.setIgnoreMouseEvents(on, { forward: true }); sendState(); }
-function setCompact(on) { settings.compact = on; view && view.webContents.send('compact', on); saveSettings(); sendState(); }
-function openDplnInPanel(url) { view && view.webContents.send('dpln-open', url); }
 const FOND = { nuit: '#1c1d1a', jour: '#f6f1e2' };
 function setTheme(t) {
   settings.theme = t === 'jour' ? 'jour' : 'nuit';
@@ -109,7 +101,7 @@ function createWindow(show = true) {
   // BaseWindow : pas de page interne inutilisée (une BrowserWindow en crée une, soit un processus de plus)
   win = new BaseWindow({ ...b, minWidth: 220, minHeight: 260, frame: false, backgroundColor: FOND[settings.theme] || FOND.nuit, title: APP, icon: ICON, show: false });
   bar = new WebContentsView({ webPreferences: { preload: path.join(__dirname, 'bar-preload.js'), contextIsolation: true, sandbox: true } });
-  view = new WebContentsView({ webPreferences: { preload: path.join(__dirname, 'duffus-preload.js'), contextIsolation: true, sandbox: true, spellcheck: false } });
+  view = new WebContentsView({ webPreferences: { preload: path.join(__dirname, 'guide-preload.js'), contextIsolation: true, sandbox: true, spellcheck: false } });
   // la barre est ajoutée en dernier : elle passe au-dessus de la page quand son menu est ouvert
   win.contentView.addChildView(view);
   win.contentView.addChildView(bar);
@@ -117,7 +109,7 @@ function createWindow(show = true) {
   layout();
 
   bar.webContents.loadFile(path.join(__dirname, 'bar.html'));
-  view.webContents.loadURL(settings.lastUrl && settings.lastUrl.startsWith('https://duffus.fr') ? settings.lastUrl : HOME);
+  view.webContents.loadFile(GUIDE);
   win.setOpacity(settings.opacity);
   win.setAlwaysOnTop(settings.pinned, 'screen-saver'); // reste au-dessus de Dofus en fenêtré / plein écran fenêtré
   view.webContents.on('did-finish-load', () => view && view.webContents.setZoomFactor(settings.zoom));
@@ -131,30 +123,18 @@ function createWindow(show = true) {
   win.on('move', remember);
   function remember() { if (win && !win.isMinimized() && !win.isMaximized()) { settings.bounds = win.getBounds(); saveSettings(); } }
 
-  // ---- navigation ----
+  // ---- navigation : le guide est une page locale ; tout lien externe s'ouvre dans le navigateur ----
   const wc = view.webContents;
-  wc.setWindowOpenHandler(({ url }) => {
-    if (isDpln(url)) { openDplnInPanel(url); return { action: 'deny' }; }
-    // Les pages Duffus (quêtes, donjons…) s'ouvrent dans l'overlay, pas dans une nouvelle fenêtre
-    if (/^https:\/\/(www\.)?duffus\.fr\//i.test(url)) { wc.loadURL(url); return { action: 'deny' }; }
-    if (isInternal(url)) return { action: 'allow', overrideBrowserWindowOptions: { alwaysOnTop: true, autoHideMenuBar: true, width: 520, height: 700, icon: ICON } };
-    shell.openExternal(url);
-    return { action: 'deny' };
-  });
-  wc.on('will-navigate', (e, url) => {
-    if (isDpln(url)) { e.preventDefault(); openDplnInPanel(url); }
-    else if (!isInternal(url)) { e.preventDefault(); shell.openExternal(url); }
-  });
-  const track = () => { const u = wc.getURL(); if (u.startsWith('https://duffus.fr')) { settings.lastUrl = u; saveSettings(); } sendState(); };
-  wc.on('did-navigate', track);
-  wc.on('did-navigate-in-page', track);
+  wc.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  wc.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); } });
+  wc.on('did-navigate-in-page', sendState);
 }
 
 // Veille : on ferme vraiment la fenêtre et ses pages (leurs processus Chromium s'arrêtent).
 // Il ne reste que le processus principal, qui surveille l'arrivée de Dofus.
 function dormir() {
   if (!win) return;
-  saveNow();
+  saveNow(); saveProgNow();
   for (const v of [bar, view]) { try { if (v && !v.webContents.isDestroyed()) v.webContents.close(); } catch {} }
   const w = win;
   win = bar = view = null; menuOpen = false;
@@ -251,27 +231,18 @@ function installerMaj() {
 }
 
 // ---------- IPC ----------
-const cache = new Map();
-ipcMain.handle('dpln-fetch', async (_e, url) => {
-  if (!isDpln(url)) throw new Error('URL non autorisée');
-  const u = new URL(url); u.hash = ''; u.protocol = 'https:';
-  if (!u.hostname.startsWith('www.')) u.hostname = 'www.' + u.hostname;
-  const key = u.href;
-  if (cache.has(key)) return cache.get(key);
-  const res = await net.fetch(key, { headers: { 'Accept-Language': 'fr-FR,fr;q=0.9' } });
-  if (!res.ok) throw new Error(`DPLN a répondu ${res.status}`);
-  const out = { url: res.url || key, html: await res.text() };
-  if (cache.size > 30) cache.delete(cache.keys().next().value);
-  cache.set(key, out);
-  return out;
-});
-// Réglages lus par la page au chargement ; la dernière quête n'est rouverte qu'à l'ouverture de la fenêtre
+// La vue est rouverte où on l'a laissée, seulement à l'ouverture de la fenêtre
 let restorePending = true;
-ipcMain.on('qd-initial', (e) => {
-  e.returnValue = { compact: settings.compact, theme: settings.theme, panel: restorePending ? settings.panel : null };
+ipcMain.on('guide-initial', (e) => {
+  e.returnValue = { theme: settings.theme, prog: loadProg(), reprendre: restorePending && settings.vue ? settings.vue : '' };
   restorePending = false;
 });
-ipcMain.on('panel-state', (_e, s) => { settings.panel = s && s.url ? { url: s.url, scroll: Math.round(s.scroll || 0) } : null; saveSettings(); });
+ipcMain.handle('guide-donnees', async () => JSON.parse(await fs.promises.readFile(DONNEES, 'utf8')));
+ipcMain.on('guide-prog', (_e, p) => {
+  if (!p || typeof p !== 'object') return;
+  prog = p; clearTimeout(progTimer); progTimer = setTimeout(saveProgNow, 400);
+});
+ipcMain.on('guide-vue', (_e, hash) => { if (typeof hash === 'string' && /^#\/[\w/]*$/.test(hash)) { settings.vue = hash; saveSettings(); } sendState(); });
 ipcMain.handle('copy', (_e, text) => { clipboard.writeText(String(text).slice(0, 500)); return true; });
 ipcMain.on('open-external', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 
@@ -280,18 +251,15 @@ ipcMain.on('bar', (_e, { cmd, value }) => {
   const wc = view.webContents;
   switch (cmd) {
     case 'back': if (wc.navigationHistory.canGoBack()) wc.navigationHistory.goBack(); break;
-    case 'home': wc.loadURL(HOME); break;
+    case 'home': wc.send('guide-accueil'); break;
     case 'reload': wc.reload(); break;
     case 'zoom': setZoom(settings.zoom + value); break;
     case 'opacity': setOpacity(value); break;
     case 'pin': setPinned(!settings.pinned); break;
     case 'through': setClickThrough(!clickThrough); break;
-    case 'compact': setCompact(!settings.compact); break;
     case 'avecdofus': setAvecDofus(!settings.avecDofus); break;
     case 'theme': setTheme(settings.theme === 'jour' ? 'nuit' : 'jour'); break;
     case 'wizz': wizz(); break;
-    case 'soutenir-dpln': shell.openExternal(SOUTIEN.dpln); break;
-    case 'soutenir-duffus': shell.openExternal(SOUTIEN.duffus); break;
     case 'maj': if (maj.etat === 'pret') installerMaj(); else if (updater) updater.checkForUpdates().catch(() => {}); break;
     case 'min': win.minimize(); break;
     case 'close': win.close(); break;
@@ -306,13 +274,6 @@ app.on('second-instance', reveiller);
 
 app.whenReady().then(() => {
   loadSettings();
-  session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (details, cb) => {
-    let block = false;
-    // Pubs bloquées seulement dans le guide compact (illisibles dans un overlay en jeu) ;
-    // en mode "site Duffus complet", les pubs s'affichent normalement pour soutenir le site.
-    try { block = settings.compact && AD_HOSTS.test(new URL(details.url).hostname); } catch {}
-    cb({ cancel: block });
-  });
   // ancienne entrée de démarrage : sous Windows on passe la main à KarlVeille et on quitte
   if (startHidden && settings.avecDofus && WIN && fs.existsSync(VEILLE)) { setAvecDofus(true); quitting = true; app.quit(); return; }
   // sinon (hors Windows) : pas de fenêtre au démarrage de session, Karl attend Dofus en veille
@@ -338,6 +299,6 @@ if (process.env.QD_METRICS) {
   }, +process.env.QD_METRICS || 8000));
 }
 
-app.on('before-quit', () => { quitting = true; saveNow(); });
+app.on('before-quit', () => { quitting = true; saveNow(); saveProgNow(); });
 app.on('will-quit', () => { globalShortcut.unregisterAll(); saveNow(); });
 app.on('window-all-closed', () => { if (!settings.avecDofus || quitting) app.quit(); });

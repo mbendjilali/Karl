@@ -1,0 +1,135 @@
+/* Guide Karl — thème ébène (nuit) et ivoire (jour) */
+:root {
+  --ink: 255,255,255;
+  --fond: radial-gradient(120% 60% at 50% 0%, #262823 0%, #1b1c19 55%, #151613 100%);
+  --fond-uni: #1b1c19;
+  --barre: rgba(20,21,18,.94);
+  --accent: #b4dc64; --accent-txt: #b4dc64; --sur-accent: #1b1c19;
+  --coche-bg: rgba(0,0,0,.25);
+  --ico: rgba(180,220,100,.9);
+}
+body.jour {
+  --ink: 40,37,30;
+  --fond: radial-gradient(120% 60% at 50% 0%, #fdfaf2 0%, #f6f1e2 60%, #eee6d1 100%);
+  --fond-uni: #f6f1e2;
+  --barre: rgba(247,242,228,.97);
+  --accent: #7aa83a; --accent-txt: #4f7a12; --sur-accent: #fff;
+  --coche-bg: rgba(255,255,255,.85);
+  --ico: #5f8a22;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { display: flex; flex-direction: column; background: var(--fond-uni); background-image: var(--fond); color: rgb(var(--ink));
+  font: 15px/1.5 Barlow, 'Segoe UI', system-ui, sans-serif; overflow: hidden; }
+button { font: inherit; color: inherit; }
+a { color: var(--accent-txt); text-decoration: none; border-bottom: 1px solid rgba(180,220,100,.35); cursor: pointer; }
+a:hover { border-bottom-color: var(--accent); }
+b { font-weight: 700; }
+
+/* Barre du haut de la page (recherche, titre de quête, progression) */
+.haut { position: relative; flex: 0 0 auto; background: var(--barre); border-bottom: 1px solid rgba(var(--ink),.06); }
+.haut:empty { display: none; }
+.haut-ligne { display: flex; align-items: center; gap: 8px; padding: 8px 10px 10px; }
+.haut-mid { flex: 1; min-width: 0; text-align: center; line-height: 1.2; }
+.haut-titre { font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.haut-compte { font-size: 11.5px; font-weight: 700; color: rgba(var(--ink),.5); letter-spacing: .5px; }
+.haut-compte b { color: var(--accent-txt); }
+.jauge { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(var(--ink),.06); }
+.jauge i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; box-shadow: 0 0 8px rgba(180,220,100,.5); }
+.recherche { flex: 1; min-width: 0; height: 32px; padding: 0 12px 0 32px; border-radius: 999px; border: 1px solid rgba(var(--ink),.1);
+  background: rgba(var(--ink),.06) no-repeat 11px 50%/14px; color: rgb(var(--ink)); font: inherit; font-size: 13.5px; outline: none; }
+.recherche:focus { border-color: rgba(180,220,100,.55); background-color: rgba(var(--ink),.09); }
+.recherche::placeholder { color: rgba(var(--ink),.4); }
+.loupe { position: absolute; left: 21px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%); pointer-events: none; opacity: .45; }
+
+.defile { flex: 1; overflow-y: auto; scrollbar-width: none; }
+.defile::-webkit-scrollbar { display: none; }
+.page { max-width: 860px; margin: 0 auto; padding: 16px 14px 50px; }
+.sur { margin: 0 0 2px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(var(--ink),.42); }
+.sur span { color: var(--accent-txt); }
+.titre { margin: 0 0 12px; font-size: clamp(22px, 6vw, 32px); line-height: 1.1; font-weight: 800; letter-spacing: -.02em; }
+.libelle { margin: 18px 2px 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(var(--ink),.42); }
+.meta { margin: -6px 0 14px; font-size: 13px; color: rgba(var(--ink),.55); }
+.vide { padding: 30px 10px; text-align: center; color: rgba(var(--ink),.5); font-size: 13.5px; }
+
+/* Listes (catégories, quêtes) */
+.liste { display: flex; flex-direction: column; gap: 6px; }
+.ligne { position: relative; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(var(--ink),.045);
+  cursor: pointer; transition: background .15s, opacity .2s; }
+.ligne:hover { background: rgba(var(--ink),.08); }
+.ligne-txt { flex: 1; min-width: 0; }
+.ligne-nom { font-weight: 700; font-size: 14px; line-height: 1.25; }
+.ligne-sous { font-size: 12px; color: rgba(var(--ink),.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ligne-droite { flex: 0 0 auto; font-size: 12px; font-weight: 700; color: rgba(var(--ink),.5); }
+.ligne-droite b { color: var(--accent-txt); }
+.ligne .mini-jauge { position: absolute; left: 12px; right: 12px; bottom: 4px; height: 2px; border-radius: 2px; background: rgba(var(--ink),.06); overflow: hidden; }
+.ligne .mini-jauge i { display: block; height: 100%; background: var(--accent); }
+.ligne.faite { opacity: .45; }
+.ligne.bloquee .ligne-nom { color: rgba(var(--ink),.6); }
+.rond { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(var(--ink),.25); background: var(--coche-bg); position: relative; }
+.rond:hover { border-color: var(--accent); }
+.faite .rond { background: var(--accent); border-color: var(--accent); }
+.faite .rond::after, .faite > .coche::after { content: ''; position: absolute; left: 6.5px; top: 2.5px; width: 5px; height: 10px; border: solid var(--sur-accent); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.ligne.encours .rond { border-color: var(--accent); background: linear-gradient(90deg, rgba(180,220,100,.5) 50%, transparent 50%); }
+.puce { display: inline-block; padding: 0 6px; margin-left: 4px; border-radius: 99px; background: rgba(var(--ink),.08); font-size: 10.5px; font-weight: 700; color: rgba(var(--ink),.6); vertical-align: 1px; }
+.filtre { display: flex; justify-content: flex-end; margin: -4px 0 8px; }
+.interrupteur { border: 0; background: transparent; cursor: pointer; font-size: 12px; font-weight: 700; color: rgba(var(--ink),.55); padding: 2px 4px; }
+.interrupteur:hover { color: var(--accent-txt); }
+
+/* Bloc "infos" de la quête */
+.infos { display: grid; gap: 10px; padding: 12px 14px; border-radius: 16px; background: rgba(var(--ink),.04); margin-bottom: 14px; }
+.infos .libelle { margin: 0 0 2px; }
+.infos-val { color: rgba(var(--ink),.9); font-size: 14px; }
+.infos-val .lien-q { display: inline; }
+.infos-val .lien-q + .lien-q::before { content: ' · '; color: rgba(var(--ink),.35); }
+.ok { color: var(--accent-txt); font-weight: 800; }
+
+/* Étapes et objectifs */
+.etape-titre { margin: 16px 4px 4px; font-size: 15px; font-weight: 800; }
+.etape-titre small { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: rgba(var(--ink),.4); text-transform: uppercase; margin-right: 6px; }
+.recit { margin: 0 4px 8px; font-size: 13.5px; color: rgba(var(--ink),.55); font-style: italic; cursor: pointer; }
+.recit.replie { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.objectifs { display: flex; flex-direction: column; gap: 8px; }
+.obj { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 11px 40px 11px 12px; border-radius: 14px;
+  background: rgba(var(--ink),.045); cursor: pointer; transition: background .15s, opacity .2s; }
+.obj:hover { background: rgba(var(--ink),.075); }
+.obj svg.ico { flex: 0 0 auto; width: 26px; height: 26px; fill: none; stroke: var(--ico); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-top: 1px; }
+.obj-txt { flex: 1; min-width: 0; }
+.obj-lieu { display: block; font-size: 12px; color: rgba(var(--ink),.48); margin-top: 1px; }
+.coche { position: absolute; top: 13px; right: 12px; width: 19px; height: 19px; border-radius: 6px; border: 1px solid rgba(var(--ink),.2); background: var(--coche-bg); }
+.obj.faite { opacity: .4; }
+.obj.faite .coche { background: var(--accent); border-color: var(--accent); }
+.obj.faite .coche::after { left: 6px; top: 2px; }
+.obj.courante { background: rgba(180,220,100,.16); box-shadow: 0 0 0 2px var(--accent), 0 0 22px rgba(180,220,100,.28); margin-top: 8px; }
+.obj.courante::before { content: 'EN COURS'; position: absolute; top: -9px; left: 12px; padding: 1px 7px; border-radius: 99px;
+  background: var(--accent); color: var(--sur-accent); font: 800 9.5px Barlow, 'Segoe UI', sans-serif; letter-spacing: 1px; }
+body.jour .obj.courante { background: rgba(140,190,60,.18); box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(120,170,50,.25); }
+
+/* Positions copiables */
+.pos { display: inline-flex; align-items: center; margin: 0 1px; padding: 0 7px; vertical-align: 1px; border-radius: 7px; cursor: copy;
+  font: 600 13px Barlow, 'Segoe UI', sans-serif; color: rgba(var(--ink),.88); background: rgba(var(--ink),.08); border: 1px solid rgba(var(--ink),.1); }
+.pos:hover { background: rgba(180,220,100,.16); border-color: rgba(180,220,100,.4); color: rgb(var(--ink)); }
+.copie-ok { position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 20px); padding: 4px 12px; border-radius: 99px; background: var(--accent); color: var(--sur-accent);
+  font-size: 12.5px; font-weight: 800; white-space: nowrap; opacity: 0; transition: opacity .15s, transform .15s; pointer-events: none; }
+.copie-ok.vu { opacity: 1; transform: translate(-50%, 0); }
+
+.fin { margin-top: 22px; display: grid; gap: 10px; justify-items: center; text-align: center; }
+.bouton { font: 800 14px Barlow, 'Segoe UI', sans-serif; cursor: pointer; border: 0; border-radius: 999px; padding: 10px 22px; background: var(--accent); color: var(--sur-accent);
+  display: grid; gap: 2px; max-width: 100%; }
+.bouton:hover { filter: brightness(1.08); }
+.bouton small { font-size: 12px; font-weight: 700; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bouton.discret { background: rgba(var(--ink),.08); color: rgb(var(--ink)); }
+.credit { margin: 0; font-size: 11.5px; color: rgba(var(--ink),.4); }
+.chargement { padding: 70px 10px; text-align: center; color: rgba(var(--ink),.6); }
+.spin { width: 30px; height: 30px; margin: 0 auto 12px; border-radius: 50%; border: 3px solid rgba(var(--ink),.1); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Overlay très étroit */
+@media (max-width: 300px) {
+  body { font-size: 13.5px; }
+  .page { padding: 12px 9px 40px; }
+  .obj { padding: 10px 34px 10px 10px; gap: 9px; }
+  .obj svg.ico { width: 22px; height: 22px; }
+  .coche { right: 9px; }
+  .ligne { padding: 8px 9px; gap: 8px; }
+}

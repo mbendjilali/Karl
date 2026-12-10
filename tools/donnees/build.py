@@ -1,0 +1,49 @@
+"""Construit src/data/quetes-fr.json pour Karl à partir des données du jeu
+publiées par dofusdude (github.com/dofusdude/dofus3-main). Données © Ankama.
+Usage : python3 telecharger.py && python3 build.py"""
+import json, re, sys, os
+from gd import *
+from quest import Q, S, O, NPC, MAP, IT, MON, SUB, pos, name
+C=table('quest_categories')
+def obj(o):
+    p=o['parameters']; t=o['typeId']; a=[p[f'parameter{k}'] for k in range(5)]
+    r={'t':t}
+    if t in (1,9): r['npc']=name(NPC,a[0])
+    elif t in (2,3): r.update(npc=name(NPC,a[0]), item=name(IT,a[1]), n=a[2] or 1)
+    elif t==4: r['txt']=T(a[0])
+    elif t==5: r['zone']=name(SUB,a[0])
+    elif t in (6,14,16): r.update(mob=name(MON,a[0]), n=a[1] or 1)
+    elif t==12: r.update(npc=name(NPC,a[0]), mob=name(MON,a[1]))
+    elif t==17: r.update(item=name(IT,a[0]), n=a[1] or 1)
+    else: r['txt']=T(a[0])
+    c=pos(o['mapId']) if o.get('mapId') else None
+    if c: r['pos']=[c[0],c[1]]; r['lieu']=c[2]
+    return r
+quetes={}
+for q in Q.values():
+    nom=T(q['nameId'])
+    if not nom: continue
+    etapes=[]
+    for sid in q['stepIds']['Array']:
+        st=S.get(sid)
+        if not st: continue
+        etapes.append({'nom':T(st['nameId']), 'desc':T(st['descriptionId']),
+                       'obj':[obj(O[i]) for i in st['objectiveIds']['Array'] if i in O]})
+    debut=[]
+    for s in q.get('startPosition',{}).get('Array',[]):
+        c=pos(s['mapId']); d={'npc':name(NPC,s['npcId'])}
+        if c: d['pos']=[c[0],c[1]]; d['lieu']=c[2]
+        debut.append(d)
+    crit=q.get('startCriterion','')
+    quetes[q['id']]={'id':q['id'],'nom':nom,'niv':q['levelMin'],'cat':q['categoryId'],
+        'debut':debut,'requis':sorted({int(x) for x in re.findall(r'Qf=(\d+)',crit)}),
+        'nivMin':max([int(x)+1 for x in re.findall(r'PL>(\d+)',crit)]+[0]),
+        'repet':q['repeatType']!=0,'etapes':etapes}
+cats=[{'id':c['id'],'nom':T(c['nameId']),'ordre':c['order'],
+       'quetes':[i for i in c['questIds']['Array'] if i in quetes]} for c in C.values()]
+cats=[c for c in cats if c['quetes']]; cats.sort(key=lambda c:c['ordre'])
+out={'source':'Données du jeu DOFUS © Ankama Games, extraites par dofusdude (github.com/dofusdude/dofus3-main)',
+     'version':open(D+'VERSION').read().strip() if os.path.exists(D+'VERSION') else '?','categories':cats,'quetes':quetes}
+sortie=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','src','data','quetes-fr.json')
+json.dump(out,open(sortie,'w'),ensure_ascii=False,separators=(',',':'))
+print(len(quetes),'quêtes ->',os.path.normpath(sortie))

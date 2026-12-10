@@ -8,7 +8,6 @@ $('reload').onclick = () => send('reload');
 $('zout').onclick = () => send('zoom', -0.05);
 $('zin').onclick = () => send('zoom', 0.05);
 $('pin').onclick = () => send('pin');
-$('compact').onclick = () => send('compact');
 $('through').onclick = () => send('through');
 $('min').onclick = () => send('min');
 $('close').onclick = () => send('close');
@@ -56,10 +55,6 @@ window.overlay.onState((s) => {
   $('through').classList.toggle('on', s.clickThrough);
   $('m-through').classList.toggle('on', s.clickThrough);
   $('m-dofus').classList.toggle('on', !!s.avecDofus);
-  $('compact').classList.toggle('on', !s.compact);
-  $('m-compact').classList.toggle('on', !s.compact);
-  $('m-compact').querySelector('span').textContent = s.compact ? 'Site Duffus complet' : 'Revenir au guide seul';
-  $('compact').title = s.compact ? 'Afficher le site Duffus complet (pour te connecter, par ex.)' : 'Revenir au guide seul';
   document.querySelectorAll('#menu [data-op]').forEach((b) => b.classList.toggle('on', Math.abs(parseFloat(b.dataset.op) - s.opacity) < 0.01));
   $('back').disabled = !s.canGoBack;
   document.body.classList.toggle('through', s.clickThrough);
