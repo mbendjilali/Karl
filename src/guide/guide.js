@@ -63,9 +63,75 @@ function cocherAvecPrerequis(id) {
   }
   return n;
 }
-function faireAvecPrerequis(id) {
-  const n = cocherAvecPrerequis(id);
+// ---------- récompenses : succès et Dofus terminés, bilan de session ----------
+function etatRecompenses() {
+  const c = chemin();
+  const succes = new Set(D.progression.succes.filter((x) => x.quetes.length && x.quetes.every((q) => estFaite(q) || faiteChemin(q))).map((x) => x.id));
+  const dofus = new Set(c ? c.jalons.filter((j) => j.possible && j.quetes.length && j.quetes.every(faiteChemin)).map((j) => j.item) : []);
+  return { succes, dofus, faites: new Set(Object.keys(prog.quetes).filter((x) => prog.quetes[x].fait)) };
+}
+function session() { prog.session = prog.session || { debut: Date.now(), quetes: [], succes: [], dofus: [] }; return prog.session; }
+function feter(avant) {
+  const apres = etatRecompenses(), se = session();
+  for (const x of apres.faites) if (!avant.faites.has(x) && !se.quetes.includes(+x)) se.quetes.push(+x);
+  const nouveauxSucces = [...apres.succes].filter((x) => !avant.succes.has(x));
+  const nouveauxDofus = [...apres.dofus].filter((x) => !avant.dofus.has(x));
+  nouveauxSucces.forEach((x) => { if (!se.succes.includes(x)) se.succes.push(x); });
+  nouveauxDofus.forEach((x) => { if (!se.dofus.includes(x)) se.dofus.push(x); });
   sauver();
+  nouveauxSucces.forEach((x, i) => setTimeout(() => banniereSucces(D.progression.succes.find((y) => y.id === x)), 300 + i * 1800));
+  nouveauxDofus.forEach((x, i) => setTimeout(() => feteDofus(chemin().jalons.find((j) => j.item === x)), 1200 + i * 400));
+}
+const THEME_DOFUS = { 'Dofus Émeraude': ['emeraude', 'Émeraude'], 'Dofus Pourpre': ['pourpre', 'Pourpre'], 'Dofus Turquoise': ['turquoise', 'Turquoise'],
+  'Dofus Ocre': ['ocre', 'Ocre'], 'Dofus Ivoire': ['jour', 'Ivoire'], 'Dofus Ébène': ['nuit', 'Ébène'] };
+function banniereSucces(su) {
+  if (!su) return;
+  const b = h('div', { class: 'banniere', onclick: () => { b.remove(); go('#/succes/' + su.id); } }, iconeSucces(su.icone, 'ico-banniere'),
+    h('div', {}, h('small', { text: 'Succès terminé' }), h('b', { text: su.nom })));
+  document.body.append(b); eclats(b);
+  setTimeout(() => b.classList.add('part'), 3400); setTimeout(() => b.remove(), 3900);
+}
+function feteDofus(j) {
+  if (!j) return;
+  const g = D.progression.guides.find((x) => x.item === j.item), th = THEME_DOFUS[j.nom];
+  const fermer = () => fond.remove();
+  const oeufSvg = SVG(OEUF); oeufSvg.classList.add('fete-repli');
+  const oeuf = h('div', { class: 'fete-oeuf' }, h('i', { class: 'fete-rayons' }), oeufSvg, g ? iconeItem(g.icone, 'fete-icone') : null);
+  const fond = h('div', { class: 'fete-fond', onclick: (e) => { if (e.target === fond) fermer(); } },
+    h('div', { class: 'fete' }, oeuf,
+      h('small', { text: 'Toutes ses quêtes sont faites' }), h('h2', { text: j.nom }),
+      j.autres && j.autres.length ? h('p', { class: 'meta', text: 'Il reste à faire : ' + j.autres.slice(0, 3).join(' · ') }) : null,
+      h('div', { class: 'modale-actions' },
+        th ? h('button', { class: 'bouton', onclick: () => { K.theme(th[0]); fermer(); } }, `Porter le thème ${th[1]}`) : null,
+        h('button', { class: th ? 'bouton discret' : 'bouton', onclick: fermer }, 'Continuer'))));
+  document.body.append(fond);
+  for (let k = 0; k < 3; k++) setTimeout(() => eclats(oeuf), k * 350);
+}
+// bilan de la session précédente, sur l'accueil
+function carteSession() {
+  const se = prog.derniereSession;
+  if (!se || !se.quetes || !se.quetes.length) return null;
+  const c = chemin();
+  const guidesTouches = c ? D.progression.guides.filter((g) => g.type === 'dofus' && se.quetes.some((x) => idsGuide(g.cle).includes(x))).map((g) => {
+    const ids = idsGuide(g.cle); return [g, Math.round(100 * ids.filter(faiteChemin).length / Math.max(1, ids.length))];
+  }).filter(([, p]) => p < 100).sort((a, b) => b[1] - a[1]).slice(0, 3) : [];
+  const quand = new Date(se.debut).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const dofus = (se.dofus || []).map((x) => (c && c.jalons.find((j) => j.item === x) || {}).nom).filter(Boolean);
+  return h('div', { class: 'session' },
+    h('div', { class: 'session-tete' }, h('span', { class: 'libelle', text: 'Dernière session · ' + quand }),
+      h('button', { class: 'modale-x', title: 'Masquer', onclick: () => { delete prog.derniereSession; sauver(); rendre(); }, text: '×' })),
+    h('div', { class: 'session-chiffres' },
+      h('div', {}, h('b', { text: se.quetes.length }), h('small', { text: se.quetes.length > 1 ? 'quêtes' : 'quête' })),
+      h('div', {}, h('b', { text: (se.succes || []).length }), h('small', { text: (se.succes || []).length > 1 ? 'succès' : 'succès' })),
+      h('div', {}, h('b', { text: dofus.length }), h('small', { text: 'Dofus' }))),
+    dofus.length ? h('p', { class: 'session-dofus', text: 'Dofus réunis : ' + dofus.join(', ') }) : null,
+    guidesTouches.map(([g, pc]) => h('div', { class: 'session-guide', onclick: () => go(lienGuide(g.cle)) }, iconeItem(g.icone, 'ico-mini'), h('span', { text: g.nom }),
+      h('div', { class: 'mini-jauge' }, h('i', { style: `width:${pc}%` })), h('b', { text: pc + ' %' }))));
+}
+function faireAvecPrerequis(id) {
+  const avant = etatRecompenses();
+  const n = cocherAvecPrerequis(id);
+  feter(avant);
   if (n > 1) annonce(n === 2 ? '1 prérequis coché aussi' : `${n - 1} prérequis cochés aussi`);
 }
 let tAnnonce = null;
@@ -74,8 +140,9 @@ function annonce(txt) {
   clearTimeout(tAnnonce); tAnnonce = setTimeout(() => t.classList.remove('vu'), 1600);
 }
 function setQuete(id, s) {
+  const avant = s.fait && !estFaite(id) && D ? etatRecompenses() : null;
   if (!s.fait && !(s.obj && s.obj.length)) delete prog.quetes[id]; else prog.quetes[id] = s;
-  sauver();
+  if (avant) feter(avant); else sauver();
 }
 
 const SVG = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ico'); s.innerHTML = d; return s; };
@@ -240,6 +307,8 @@ function accueil() {
 function tableau() {
   const out = [];
   const c = chemin();
+  const bilan = carteSession();
+  if (bilan) out.push(bilan);
   const r = c && reprise();
   if (r) out.push(h('button', { class: 'bouton reprendre', onclick: () => go('#/q/' + r.quete) },
     h('span', { text: '▶ Reprendre ma progression' }), h('small', { text: `${guideDe(r.guide).nom} · ${D.quetes[r.quete].nom}` })));
@@ -387,7 +456,8 @@ function guidePage(cle, focus) {
   page(h('div', {},
     j ? carteJalon(j, g) : null,
     p ? h('div', { class: 'fin', style: 'margin:0 0 14px' }, h('button', { class: 'bouton', onclick: () => go('#/q/' + p) },
-      h('span', { text: '▶ Prochaine quête' }), h('small', { text: `${D.quetes[p].nom} · niv ${c.niv.get(p)}` }))) : h('div', { class: 'vide', text: 'Toutes les quêtes de ce guide sont faites. Bravo !' }),
+      h('span', { text: '▶ Prochaine quête' }), h('small', { text: `${D.quetes[p].nom} · niv ${c.niv.get(p)}` })),
+      h('button', { class: 'bouton discret preparer', onclick: () => go('#/preparer/' + encodeURIComponent(cle)) }, SVG(SAC), 'Préparer ce chapitre')) : h('div', { class: 'vide', text: 'Toutes les quêtes de ce guide sont faites. Bravo !' }),
     bandeauEnCours(ids),
     h('div', { class: 'filtre' },
       g.type === 'progression' ? h('button', { class: 'interrupteur', onclick: () => { essentielSeul = !essentielSeul; rendre(); } },
@@ -400,6 +470,83 @@ function guidePage(cle, focus) {
     requestAnimationFrame(() => { const el = document.querySelector('.repere'); if (el) el.scrollIntoView({ block: 'center' }); });
   }
 }
+// ---------- où trouver un objet : récolte, puis butin (meilleurs taux d'abord) ; sa recette ----------
+function blocSources(iid) {
+  const s = iid && D.sources && D.sources[iid];
+  if (!s) return null;
+  return h('div', { class: 'sources' },
+    s.recolte ? h('div', {}, h('span', { class: 'sources-lbl', text: 'Récolte' }), ' ' + s.recolte.join(' · ')) : null,
+    s.butin ? h('div', {}, h('span', { class: 'sources-lbl', text: 'Butin' }), ' ', s.butin.map(([m, pct, zs, dj], k) => h('span', { class: 'source' },
+      k ? ' · ' : '', h('b', { text: m }), ` ${pct} %`, zs && zs.length ? h('span', { class: 'obj-lieu', style: 'display:inline', text: ' ' + zs.join(', ') }) : null, dj ? h('span', { class: 'obj-lieu', style: 'display:inline', text: ` (donjon ${dj})` }) : null))) : null);
+}
+function blocRecette(iid, n, ouvert, avecSources) {
+  const r = iid && D.recettes && D.recettes[iid];
+  if (!r) return null;
+  return h('details', { class: 'recette', open: ouvert ? 'open' : null, onclick: (e) => e.stopPropagation() },
+    h('summary', { text: `Recette · ${r.metier} niv ${r.niv}` }),
+    h('div', { class: 'recette-ing' }, r.ing.map(([q2, nom, ic, id]) => h('span', {}, iconeItem(ic, 'ico-ing'), h('b', { text: q2 * (n || 1) + ' ×' }), ' ' + nom,
+      avecSources ? blocSources(id) : null))));
+}
+
+// ---------- « Préparer » : ce qu'il faut réunir pour le prochain chapitre d'un guide ----------
+const SAC = '<path d="M5 9h14l-1 11H6z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/><path d="M9 13h6"/>';
+function prepPage(cle) {
+  const c = chemin(), g = guideDe(cle);
+  if (!c || !g) return go('#/');
+  const ids = idsGuide(cle), p = prochaineDuGuide(cle);
+  const tranches = D.progression.tranches;
+  const ti = p ? tranches.findIndex(([lo, hi]) => c.niv.get(p) >= lo && c.niv.get(p) <= hi) : -1;
+  const [lo, hi] = ti >= 0 ? tranches[ti] : [0, 0];
+  const quetes = ti < 0 ? [] : ids.filter((x) => !faiteChemin(x) && c.niv.get(x) >= lo && c.niv.get(x) <= hi);
+  haut(h('div', { class: 'haut-ligne' }, h('div', { class: 'haut-mid' }, h('div', { class: 'haut-titre', text: 'Préparer · ' + g.nom }),
+    h('div', { class: 'haut-compte', text: ti < 0 ? 'Guide terminé' : `${lo === hi ? 'Niveau ' + lo : `Niveaux ${lo} – ${hi}`} · ${quetes.length} quêtes` }))));
+  // objets à réunir, quête par quête
+  const aReunir = [];
+  for (const id of quetes) {
+    const q = D.quetes[id], objs = q.etapes.flatMap((e) => e.obj);
+    const fab = new Set(objs.filter((o) => o.t === 17).map((o) => o.iid));
+    const lignes = objs.filter((o) => o.iid && (o.t === 17 || ((o.t === 2 || o.t === 3) && !fab.has(o.iid))))
+      .filter((o) => (D.recettes && D.recettes[o.iid]) || (D.sources && D.sources[o.iid]))      // ce qu'on ne peut pas préparer (donné en route) : rien à faire
+      .map((o) => h('div', { class: 'prep-objet' }, iconeItem(o.ic, 'ico-mini'), h('b', { text: `${o.n} × ${o.item}` }), o.t === 17 ? h('span', { class: 'puce', text: 'à fabriquer' }) : null,
+        D.recettes && D.recettes[o.iid] ? blocRecette(o.iid, o.n, false, true) : blocSources(o.iid)));
+    if (lignes.length) aReunir.push(h('div', { class: 'prep-quete' }, h('a', { class: 'prep-titre', onclick: () => go('#/q/' + id) }, q.nom, h('span', { class: 'obj-lieu', style: 'display:inline;margin-left:6px', text: 'niv ' + c.niv.get(id) })), lignes));
+  }
+  // donjons de ces quêtes, avec leurs clés
+  const dj = new Map();
+  for (const id of quetes) for (const o of D.quetes[id].etapes.flatMap((e) => e.obj)) if (o.donjon && D.donjons[o.donjon] && !dj.has(o.donjon)) dj.set(o.donjon, [o, id]);
+  const donjons = [...dj.values()].map(([o, id]) => {
+    const d = D.donjons[o.donjon], b = (d.boss || []).find(([n]) => n === o.mob) || (d.boss || [])[0];
+    return h('div', { class: 'prep-donjon' },
+      h('div', { class: 'boss-tete' }, h('div', { class: 'boss-portrait petit' }, SVG(ICO.donjon), b && b[1] ? img(`karl-img://monstre/${b[1]}.png`, 'portrait', o.mob) : null),
+        h('div', { class: 'boss-txt' }, h('div', { class: 'boss-donjon', text: d.nom }), h('div', { class: 'boss-sous', text: `Donjon niv ${d.niv} · ${o.mob}` }),
+          d.pos ? h('div', { class: 'boss-sous' }, 'Entrée ', puce(d.pos), d.lieu && d.lieu !== d.nom ? ' · ' + d.lieu : '') : null,
+          h('a', { class: 'obj-lieu', onclick: () => go('#/q/' + id), text: 'Pour ' + D.quetes[id].nom }))),
+      (d.cles || []).map(([n, nom, ic, kid]) => h('div', { class: 'prep-objet' }, iconeItem(ic, 'ico-mini'), h('b', { text: `${n} × ${nom}` }),
+        blocRecette(kid, n, false, true) || blocSources(kid))));
+  });
+  // conditions : métiers (le plus haut niveau demandé), objets à posséder, succès
+  const metiers = new Map(), objets = [], succes = new Map();
+  for (const id of quetes) for (const cd of D.quetes[id].conds || []) {
+    if (cd.t === 'metier') metiers.set(cd.nom, Math.max(metiers.get(cd.nom) || 0, cd.niv));
+    else if (cd.t === 'objet') objets.push([cd, id]);
+    else succes.set(cd.id, cd.nom);
+  }
+  const conditions = [
+    ...[...metiers].map(([nom, niv]) => h('div', { class: 'cond' }, 'Métier ', h('b', { text: nom }), ` niveau ${niv}`)),
+    ...objets.map(([cd, id]) => h('div', { class: 'cond' }, iconeItem(cd.ic, 'ico-mini'), 'Avoir ', h('b', { text: `${cd.n} × ${cd.item}` }), ' pour ', h('a', { onclick: () => go('#/q/' + id), text: D.quetes[id].nom }),
+      cd.via ? h('span', { class: 'obj-lieu' }, 'Avec la quête ', lienQ(cd.via)) : null)),
+    ...[...succes].map(([sid, nom]) => h('div', { class: 'cond' }, 'Succès ', D.progression.succes.some((x) => x.id === sid) ? h('a', { onclick: () => go('#/succes/' + sid), text: nom }) : h('b', { text: nom }))),
+  ];
+  const section = (titre, sous, contenu, vide) => [h('p', { class: 'libelle', text: titre }), sous ? h('p', { class: 'meta', text: sous }) : null,
+    contenu.length ? h('div', { class: 'liste' }, contenu) : h('div', { class: 'vide', text: vide })];
+  page(h('div', {},
+    h('p', { class: 'sur' }, h('a', { onclick: () => go(lienGuide(cle)), text: g.nom })),
+    ti < 0 ? h('div', { class: 'vide', text: 'Toutes les quêtes de ce guide sont faites.' }) : [
+      section('À rassembler', 'Les objets que demandent les quêtes de ce chapitre, et où les trouver.', aReunir, 'Rien à rassembler : ces quêtes donnent ce qu’il faut en route.'),
+      section('Donjons', null, donjons, 'Aucun donjon dans ce chapitre.'),
+      section('Conditions', null, conditions.length ? [h('div', { class: 'infos' }, conditions)] : [], 'Aucune condition particulière.')]));
+}
+
 // ---------- quêtes de butin : « Lancer » puis « Rendre » ----------
 const objetsButin = (q) => q.etapes.flatMap((e) => e.obj).filter((o) => o.item || o.mob).map((o) => `${o.n} × ${o.item || o.mob}`);
 function carteLancer(d) {
@@ -772,24 +919,9 @@ function quete(id) {
   const lignes = [];
   const cleGroupe = (o) => o.t === 17 ? 'fab' : (o.t === 2 || o.t === 3) ? 'app:' + o.npc : (o.t === 6 || o.t === 14 || o.t === 16) ? 'vai:' + o.t + ':' + (o.pos || '') : null;
   const fabriquesIci = new Set(q.etapes.flatMap((e) => e.obj.filter((o) => o.t === 17).map((o) => o.iid)));
-  const recette = (o) => {
-    if (o.t !== 17 && fabriquesIci.has(o.iid)) return null;   // déjà détaillée sur « Fabriquer »
-    const r = o.iid && D.recettes && D.recettes[o.iid];
-    if (!r) return null;
-    const d = h('details', { class: 'recette', onclick: (e) => e.stopPropagation() },
-      h('summary', { text: `Recette · ${r.metier} niv ${r.niv}` }),
-      h('div', { class: 'recette-ing' }, r.ing.map(([q2, nom, ic]) => h('span', {}, iconeItem(ic, 'ico-ing'), h('b', { text: q2 * (o.n || 1) + ' ×' }), ' ' + nom))));
-    return d;
-  };
+  const recette = (o) => (o.t !== 17 && fabriquesIci.has(o.iid)) ? null : blocRecette(o.iid, o.n);   // déjà détaillée sur « Fabriquer »
   // où trouver un objet à apporter : récolte, puis butin (meilleurs taux d'abord)
-  const ouTrouver = (o) => {
-    const s = o.iid && D.sources && D.sources[o.iid];
-    if (!s || fabriquesIci.has(o.iid) || (D.recettes && D.recettes[o.iid])) return null;
-    return h('div', { class: 'sources' },
-      s.recolte ? h('div', {}, h('span', { class: 'sources-lbl', text: 'Récolte' }), ' ' + s.recolte.join(' · ')) : null,
-      s.butin ? h('div', {}, h('span', { class: 'sources-lbl', text: 'Butin' }), ' ', s.butin.map(([m, pct, zs, dj], k) => h('span', { class: 'source' },
-        k ? ' · ' : '', h('b', { text: m }), ` ${pct} %`, zs && zs.length ? h('span', { class: 'obj-lieu', style: 'display:inline', text: ' ' + zs.join(', ') }) : null, dj ? h('span', { class: 'obj-lieu', style: 'display:inline', text: ` (donjon ${dj})` }) : null))) : null);
-  };
+  const ouTrouver = (o) => (fabriquesIci.has(o.iid) || (D.recettes && D.recettes[o.iid])) ? null : blocSources(o.iid);
   const carteDonjon = (o) => {
     const d = o.donjon && D.donjons && D.donjons[o.donjon];
     if (!d) return null;
@@ -933,12 +1065,36 @@ function quete(id) {
     setTimeout(() => transition(suite), 900);
   }
   maj(false);
+  pageQuete = { id, cocherCourant: () => { const i = lignes.findIndex((l) => !l.classList.contains('faite')); if (i >= 0) { cocher(i); return true; } return false; } };
   const cour = lignes.find((l) => !l.classList.contains('faite'));
   if (cour && lignes.indexOf(cour) > 0) requestAnimationFrame(() => maj(true));
 }
 
 // ---------- navigation ----------
-function page(el) { $('page').replaceChildren(el); }
+function page(el) { pageQuete = null; $('page').replaceChildren(el); }
+// ---------- raccourcis depuis le jeu ----------
+let pageQuete = null;   // { id, cocherCourant } quand une quête est affichée
+function queteVisee() { return pageQuete ? pageQuete.id : (chemin() && reprise() ? reprise().quete : null); }
+function prochainTravel(id) {
+  const q = D.quetes[id];
+  if (!q) return null;
+  const s = etat(id), faits = new Set(s.fait ? [] : s.obj);
+  const objs = q.etapes.flatMap((e) => e.obj);
+  const o = objs.find((x, i) => !faits.has(i) && x.pos && !x.donjon) || objs.find((x, i) => !faits.has(i) && x.donjon && D.donjons[x.donjon] && D.donjons[x.donjon].pos);
+  if (o) return o.pos || D.donjons[o.donjon].pos;
+  return q.debut[0] && q.debut[0].pos;
+}
+K.onRaccourci((cmd) => {
+  if (!D) return;
+  if (cmd === 'cocher') {
+    if (pageQuete) { if (!pageQuete.cocherCourant()) annonce('Tout est déjà coché'); return; }
+    const id = queteVisee();
+    if (id) { go('#/q/' + id); annonce('Ctrl+Alt+Espace pour cocher'); }
+  } else if (cmd === 'travel') {
+    const id = queteVisee(), pos = id && prochainTravel(id);
+    if (pos) copier(pos); else annonce('Pas de coordonnées à copier');
+  }
+});
 // passage d'une page à l'autre : la page sort à gauche, la suivante arrive de la droite
 let entree = false;
 function transition(suite) {
@@ -969,6 +1125,7 @@ function rendre() {
   if (hsh === '#/prog') guidePage('progression');
   else if (mg) guidePage(decodeURIComponent(mg[1]), mg[2] ? +mg[2] : null);
   else if (hsh === '#/succes') listeSucces();
+  else if (hsh.startsWith('#/preparer/')) prepPage(decodeURIComponent(hsh.slice(11)));
   else if (ms) pageSucces(ms[1]);
   else if (hsh === '#/reglages' || hsh === '#/nouveau') reglages(true);
   else if (hsh === '#/importer') importer(false);
@@ -993,6 +1150,9 @@ appliquerTheme(K.initial.theme);
 K.onTheme(appliquerTheme);
 K.onAccueil(() => { requete = ''; go('#/'); });
 K.onPerso(() => basculerPerso());
+// transparence en couches : opacité du fond de la page, réglée par Karl
+K.onFond((v) => document.documentElement.style.setProperty('--a-fond', String(v)));
+for (const a of store.aventures) if (a.session) { if (a.session.quetes && a.session.quetes.length) a.derniereSession = a.session; delete a.session; }
 activer(store.active);
 K.donnees().then((d) => {
   D = d;

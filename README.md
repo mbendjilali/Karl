@@ -38,6 +38,17 @@ combinaison camp × classe par trois règles : prérequis du jeu (alternatives c
 niveau où la quête devient faisable, puis continuité de la chaîne et proximité.
 Aucun guide existant ne sert de modèle.
 
+Les données se mettent à jour seules : le workflow « Données du jeu » regarde chaque jour si
+dofusdude a publié une nouvelle version de Dofus, reconstruit les guides, monte la version de
+Karl et lance la publication.
+
+## Raccourcis
+
+- Ctrl+Alt+D : afficher ou masquer Karl
+- Ctrl+Alt+Espace : cocher l'objectif en cours (sur l'accueil : ouvre la quête à reprendre)
+- Ctrl+Alt+C : copier le prochain /travel
+- Ctrl+Alt+T : clic à travers · Ctrl+Alt+Haut/Bas : opacité
+
 ## Publier une version
 
 Monter `version` dans `package.json` et pousser sur `main` : GitHub Actions construit

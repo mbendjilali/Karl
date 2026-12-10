@@ -54,14 +54,15 @@ for q in Q.values():
 REC={r['resultId']:r for r in table('recipes').values()}
 JOBS=table('jobs')
 recettes={}
+def recette_de(i):
+    if i in REC and i not in recettes:
+        r=REC[i]
+        recettes[i]={'metier':T(JOBS.get(r['jobId'],{}).get('nameId')),'niv':r.get('resultLevel',1),
+                     'ing':[[n,name(IT,x),IT.get(x,{}).get('iconId'),x] for x,n in zip(r['ingredientIds']['Array'],r['quantities']['Array'])]}
 for q in quetes.values():
     for e in q['etapes']:
         for o in e['obj']:
-            i=o.get('iid')
-            if i and i in REC and i not in recettes:
-                r=REC[i]
-                recettes[i]={'metier':T(JOBS.get(r['jobId'],{}).get('nameId')),'niv':r.get('resultLevel',1),
-                             'ing':[[n,name(IT,x),IT.get(x,{}).get('iconId')] for x,n in zip(r['ingredientIds']['Array'],r['quantities']['Array'])]}
+            if o.get('iid'): recette_de(o['iid'])
 # où trouver les objets à apporter : butin (meilleurs taux, sans archimonstres ni boss sauf s'ils sont seuls) et récolte
 DONJ=table('dungeons')
 BOSS={b:d['id'] for d in DONJ.values() for b in d.get('bosses',{}).get('Array',[])}
@@ -71,11 +72,8 @@ def zones(m, n=2):
     return [T(SUB[s]['nameId']) for s in ids if s in SUB][:n]
 GARDIENS={T(m['nameId']) for m in MON.values() if m.get('race')==191}   # race « Gardiens des anomalies »
 sources={}
-for q in quetes.values():
-    for e in q['etapes']:
-        for o in e['obj']:
-            i=o.get('iid')
-            if o['t'] not in (2,3) or not i or i in sources or i not in IT: continue
+def source_de(i):
+            if not i or i in sources or i not in IT: return
             it=IT[i]; butin=[]
             for mid in it.get('dropMonsterIds',{}).get('Array',[]):
                 m=MON.get(mid)
@@ -104,6 +102,13 @@ for q in quetes.values():
             if choisis: s['butin']=[[b[3], round(b[4],2), b[5]] + ([T(DONJ[b[6]]['nameId'])] if b[6] else []) for b in choisis]
             if recolte: s['recolte']=[T(SUB[v['values']['Array'][0]]['nameId']) for v in recolte[:3] if v['values']['Array'][0] in SUB]
             if s: sources[i]=s
+for q in quetes.values():
+    for e in q['etapes']:
+        for o in e['obj']:
+            if o['t'] in (2,3): source_de(o.get('iid'))
+# ingrédients des recettes : où les trouver (liste de courses de la page « Préparer »)
+for r in list(recettes.values()):
+    for ing in r['ing']: source_de(ing[3])
 # conditions de départ autres que les quêtes : objets à posséder, niveau de métier, succès
 # (seulement les conditions obligatoires, hors alternatives)
 import progression as PR
@@ -149,8 +154,12 @@ for q in quetes.values():
                     l=pos(d.get('entranceMapId'))
                     donjons[d['id']]={'nom':T(d['nameId']),'niv':d.get('optimalPlayerLevel') or d.get('minLevel'),'min':d.get('minLevel'),
                                       'pos':[l[0],l[1]] if l else None,'lieu':zone_dehors(d.get('entranceMapId')) if l else '',
-                                      'cles':[[x['quantity'],name(IT,x['id']),IT.get(x['id'],{}).get('iconId')] for x in d.get('requiredObjects',{}).get('Array',[])],
+                                      'cles':[[x['quantity'],name(IT,x['id']),IT.get(x['id'],{}).get('iconId'),x['id']] for x in d.get('requiredObjects',{}).get('Array',[])],
                                       'boss':[[T(MON[b]['nameId']),MON[b].get('gfxId')] for b in d.get('bosses',{}).get('Array',[]) if b in MON]}
+for d in donjons.values():
+    for c in d['cles']:
+        recette_de(c[3]); source_de(c[3])
+        for ing in recettes.get(c[3],{}).get('ing',[]): source_de(ing[3])
 cats=[{'id':c['id'],'nom':T(c['nameId']),'ordre':c['order'],
        'quetes':[i for i in c['questIds']['Array'] if i in quetes]} for c in C.values()]
 cats=[c for c in cats if c['quetes']]; cats.sort(key=lambda c:c['ordre'])

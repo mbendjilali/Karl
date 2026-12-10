@@ -1,0 +1,50 @@
+# Données du jeu à jour : chaque jour, si dofusdude a publié une nouvelle version de Dofus,
+# reconstruit les guides de Karl, monte la version (correctif) et lance la publication.
+name: Données du jeu
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: donnees-du-jeu
+  cancel-in-progress: false
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Nouvelle version du jeu ?
+        id: v
+        run: |
+          ACTUELLE=$(python3 -c "import json;print(json.load(open('src/data/quetes-fr.json'))['version'])")
+          DERNIERE=$(git ls-remote --tags https://github.com/dofusdude/dofus3-main | sed -n 's|.*refs/tags/\([0-9.]*\)$|\1|p' | sort -t. -k1,1n -k2,2n -k3,3n -k4,4n | tail -1)
+          echo "Karl : $ACTUELLE · dofusdude : $DERNIERE"
+          echo "actuelle=$ACTUELLE" >> "$GITHUB_OUTPUT"
+          echo "derniere=$DERNIERE" >> "$GITHUB_OUTPUT"
+      - name: Reconstruire les guides
+        if: steps.v.outputs.actuelle != steps.v.outputs.derniere
+        working-directory: tools/donnees
+        run: |
+          python3 telecharger.py "${{ steps.v.outputs.derniere }}"
+          python3 build.py 2> construction.log
+          cat construction.log | grep -v ' quêtes$' || true
+      - name: Publier
+        if: steps.v.outputs.actuelle != steps.v.outputs.derniere
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm version patch --no-git-tag-version
+          VERSION=$(node -p "require('./package.json').version")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data package.json package-lock.json
+          git commit -m "Karl $VERSION : données du jeu ${{ steps.v.outputs.derniere }}"
+          git push
+          # un push fait avec le jeton des Actions ne déclenche pas d'autre workflow : on lance la publication
+          gh workflow run release.yml --ref main

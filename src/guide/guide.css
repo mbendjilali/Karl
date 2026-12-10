@@ -393,3 +393,75 @@ body.jour .boss-lbl, body.jour .boss-note { color: #a8661f; }
 .perso .ligne-txt { flex: 1 1 120px; }
 .perso .ligne-sous { white-space: normal; }
 .modale .fleche { font-size: 12.5px; font-weight: 800; color: var(--accent-txt); white-space: nowrap; }
+
+/* ---- page « Préparer » ---- */
+.bouton.preparer { display: inline-flex; align-items: center; gap: 7px; padding: 7px 16px; font-size: 13px; }
+.bouton.preparer svg.ico { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.prep-quete, .prep-donjon { padding: 10px 12px; border-radius: 14px; background: rgba(var(--ink),.045); }
+.prep-titre { display: block; font-weight: 800; margin-bottom: 4px; border: 0; color: rgb(var(--ink)); }
+.prep-titre:hover { color: var(--accent-txt); }
+.prep-objet { padding: 6px 0 4px; border-top: 1px solid rgba(var(--ink),.06); font-size: 13.5px; }
+.prep-objet:first-of-type { border-top: 0; }
+.prep-objet .puce { margin-left: 6px; }
+.prep-donjon { border: 1px solid rgba(224,163,90,.3); background: linear-gradient(135deg, rgba(224,163,90,.12), rgba(224,163,90,.03)); }
+.prep-donjon .prep-objet { border-top: 1px solid rgba(224,163,90,.2); margin-top: 8px; }
+.boss-portrait.petit { width: 56px; height: 56px; }
+.prep-objet .recette-ing .sources { margin: 2px 0 4px 26px; }
+.prep-objet .recette-ing { display: block; }
+.prep-objet .recette-ing > span { display: block; padding: 2px 0; }
+
+/* ---- fêtes : succès terminé, Dofus réuni ---- */
+.banniere { position: fixed; z-index: 30; top: 10px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100% - 20px);
+  padding: 8px 16px 8px 8px; border-radius: 16px; cursor: pointer; color: var(--sur-accent);
+  background: linear-gradient(135deg, var(--hi), var(--accent) 50%, var(--lo)); box-shadow: 0 10px 30px -6px rgba(0,0,0,.5), 0 0 0 4px rgba(var(--halo-rgb),.15);
+  animation: banniere .45s cubic-bezier(.3,1.5,.5,1); }
+.banniere.part { transition: transform .4s ease-in, opacity .4s; transform: translate(-50%, -140%); opacity: 0; }
+.banniere > div { display: grid; line-height: 1.2; min-width: 0; }
+.banniere small { font-size: 10.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; opacity: .75; }
+.banniere b { font-size: 14px; line-height: 1.2; }
+.ico-banniere { width: 38px; height: 38px; flex: 0 0 auto; }
+@keyframes banniere { from { transform: translate(-50%, -140%); } to { transform: translate(-50%, 0); } }
+.fete-fond { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: radial-gradient(circle, rgba(0,0,0,.72), rgba(0,0,0,.92)); backdrop-filter: blur(3px);
+  animation: apparait .3s ease-out; }
+.fete { text-align: center; max-width: 360px; animation: hourra .7s cubic-bezier(.3,1.6,.5,1); }
+.fete small { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent-txt); }
+.fete h2 { margin: 2px 0 8px; font-size: 26px; font-weight: 800; color: #fff; text-shadow: 0 2px 12px rgba(var(--halo-rgb),.6); }
+.fete .meta { color: rgba(255,255,255,.75); }
+.fete-oeuf { position: relative; width: 150px; height: 150px; margin: 0 auto 10px; display: grid; place-items: center; }
+.fete-rayons { position: absolute; inset: -40px; border-radius: 50%; animation: tourne 8s linear infinite;
+  background: repeating-conic-gradient(from 0deg, rgba(var(--halo-rgb),.35) 0deg 8deg, transparent 8deg 24deg);
+  -webkit-mask: radial-gradient(circle, #000 25%, transparent 70%); mask: radial-gradient(circle, #000 25%, transparent 70%); }
+.fete-icone { position: relative; width: 128px; height: 128px; filter: drop-shadow(0 0 24px rgba(var(--halo-rgb),.8)); animation: flotte 2.4s ease-in-out infinite; }
+@keyframes tourne { to { transform: rotate(360deg); } }
+@keyframes flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes apparait { from { opacity: 0; } }
+/* ---- bilan de la dernière session ---- */
+.session { margin: 0 0 12px; padding: 10px 12px 12px; border-radius: 16px; border: 1px solid rgba(var(--accent-rgb),.25);
+  background: linear-gradient(135deg, rgba(var(--accent-rgb),.12), rgba(var(--halo-rgb),.05)); }
+.session-tete { display: flex; align-items: center; justify-content: space-between; }
+.session-tete .libelle { margin: 0; }
+.session-chiffres { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; margin: 6px 0; }
+.session-chiffres b { display: block; font-size: 24px; font-weight: 800; color: var(--accent-txt); line-height: 1.1; }
+.session-chiffres small { font-size: 11.5px; color: rgba(var(--ink),.6); }
+.session-dofus { margin: 4px 0; font-size: 13px; font-weight: 700; text-align: center; }
+.session-guide { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; padding: 5px 0 7px; font-size: 13px; cursor: pointer; }
+.session-guide .mini-jauge { position: absolute; left: 26px; right: 40px; bottom: 2px; height: 3px; border-radius: 3px; background: rgba(var(--ink),.08); overflow: hidden; }
+.session-guide .mini-jauge i { display: block; height: 100%; }
+@media (prefers-reduced-motion: reduce) { .fete-rayons, .fete-icone, .banniere { animation: none; } }
+.fete-repli { position: absolute; width: 90px; height: 90px; fill: none; stroke: var(--accent-txt); stroke-width: 1.4; }
+.fete-oeuf:has(.fete-icone:not(.sans-image)) .fete-repli { display: none; }
+
+/* ---- transparence en couches : le fond est 5 points plus transparent que les cadres ----
+   Le fond de la page est une couche à part (body::before) dont Karl règle l'opacité (--a-fond) ;
+   chaque cadre a un socle opaque (::after, sous son contenu) pour ne pas laisser voir à travers. */
+html, body { background: transparent !important; background-image: none !important; }
+body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none; opacity: var(--a-fond, 1);
+  background-color: var(--fond-uni);
+  background-image: radial-gradient(90% 45% at 105% -5%, rgba(var(--halo-rgb),.16), transparent 70%), radial-gradient(80% 40% at -10% 105%, rgba(var(--accent-rgb),.10), transparent 70%), var(--fond); }
+body.jour::before { background-image: radial-gradient(90% 45% at 105% -5%, rgba(var(--halo-rgb),.22), transparent 70%), var(--fond); }
+.haut, .ligne, .obj, .chapitre, .tuile, .infos, .carte-prog, .jalon, .prep-quete, .prep-donjon, .session, .en-cours, .butin-info, .perso,
+.groupe-succes > summary, .cloture, .cimetiere, .vide { position: relative; isolation: isolate; }
+.haut::after, .ligne::after, .obj::after, .chapitre::after, .tuile::after, .infos::after, .carte-prog::after, .jalon::after, .prep-quete::after,
+.prep-donjon::after, .session::after, .en-cours::after, .butin-info::after, .perso::after, .groupe-succes > summary::after, .cloture::after,
+.cimetiere::after, .vide::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--fond-uni); pointer-events: none; }
+.ligne.lancer::after { opacity: var(--a-fond, 1); }

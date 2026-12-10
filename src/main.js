@@ -83,6 +83,11 @@ function ouvrirBarre(oui) {
 // la souris est-elle sur le haut de la fenêtre ? (marche aussi quand Dofus a le focus)
 setInterval(() => {
   if (!win || !bar || !win.isVisible() || win.isMinimized()) return;
+  { const p = screen.getCursorScreenPoint(), b = win.getContentBounds();
+    const dans = p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height;
+    if (dans || menuOpen) dernierSurvol = Date.now();
+    const e = Date.now() - dernierSurvol > 2000;
+    if (e !== estompe) { estompe = e; appliquerOpacite(); } }
   if (!repliable()) { clearTimeout(tReplier); tReplier = null; ouvrirBarre(true); return; }
   const p = screen.getCursorScreenPoint(), b = win.getContentBounds();
   const zone = barreOuverte ? BAR_H + 4 : POIGNEE + 6;
@@ -101,14 +106,23 @@ function sendState() {
   });
 }
 
-function setOpacity(v) { settings.opacity = Math.min(1, Math.max(0.25, v)); win && win.setOpacity(settings.opacity); saveSettings(); sendState(); }
+// Opacité : la fenêtre entière suit le réglage (cadres et texte) ; le fond de la page est 5 points plus
+// transparent. Sans la souris depuis 2 s, tout baisse de 10 points (« estompé »).
+let estompe = false, dernierSurvol = Date.now();
+function appliquerOpacite() {
+  if (!win) return;
+  const op = Math.max(0.15, settings.opacity - (estompe ? 0.10 : 0));
+  win.setOpacity(op);
+  if (view && !view.webContents.isDestroyed()) view.webContents.send('guide-fond', Math.max(0, Math.min(1, 1 - 0.05 / op)));
+}
+function setOpacity(v) { settings.opacity = Math.min(1, Math.max(0.25, v)); appliquerOpacite(); saveSettings(); sendState(); }
 function setZoom(v) { settings.zoom = Math.min(1.5, Math.max(0.5, Math.round(v * 100) / 100)); view && view.webContents.setZoomFactor(settings.zoom); saveSettings(); sendState(); }
 function setPinned(p) { settings.pinned = p; win && win.setAlwaysOnTop(p, 'screen-saver'); saveSettings(); sendState(); }
 function setClickThrough(on) { clickThrough = on; win && win.setIgnoreMouseEvents(on, { forward: true }); sendState(); }
 const FOND = { nuit: '#1b1b1b', jour: '#e8e1d1', emeraude: '#161c0b', pourpre: '#1a100e', turquoise: '#0e1a19', ocre: '#201b0c' };
 function setTheme(t) {
   settings.theme = FOND[t] ? t : 'nuit';
-  if (win) win.setBackgroundColor(FOND[settings.theme]);
+
   view && view.webContents.send('theme', settings.theme);
   saveSettings(); sendState();
 }
@@ -132,7 +146,7 @@ function createWindow(show = true) {
   const b = settings.bounds || { width: 520, height: 820, x: wa.x + wa.width - 540, y: wa.y + 40 };
 
   // BaseWindow : pas de page interne inutilisée (une BrowserWindow en crée une, soit un processus de plus)
-  win = new BaseWindow({ ...b, minWidth: 220, minHeight: 260, frame: false, backgroundColor: FOND[settings.theme] || FOND.nuit, title: APP, icon: ICON, show: false });
+  win = new BaseWindow({ ...b, minWidth: 220, minHeight: 260, frame: false, transparent: true, backgroundColor: '#00000000', title: APP, icon: ICON, show: false });
   bar = new WebContentsView({ webPreferences: { preload: path.join(__dirname, 'bar-preload.js'), contextIsolation: true, sandbox: true } });
   view = new WebContentsView({ webPreferences: { preload: path.join(__dirname, 'guide-preload.js'), contextIsolation: true, sandbox: true, spellcheck: false } });
   // la barre est ajoutée en dernier : elle passe au-dessus de la page quand son menu est ouvert
@@ -143,7 +157,9 @@ function createWindow(show = true) {
 
   bar.webContents.loadFile(path.join(__dirname, 'bar.html'));
   view.webContents.loadFile(GUIDE);
-  win.setOpacity(settings.opacity);
+  view.setBackgroundColor('#00000000');
+  view.webContents.on('did-finish-load', appliquerOpacite);
+  appliquerOpacite();
   win.setAlwaysOnTop(settings.pinned, 'screen-saver'); // reste au-dessus de Dofus en fenêtré / plein écran fenêtré
   view.webContents.on('did-finish-load', () => view && view.webContents.setZoomFactor(settings.zoom));
   bar.webContents.once('did-finish-load', () => { if (show && win) win.show(); });
@@ -280,6 +296,7 @@ ipcMain.on('guide-prog', (_e, p) => {
   prog = p; clearTimeout(progTimer); progTimer = setTimeout(saveProgNow, 400);
 });
 ipcMain.on('guide-vue', (_e, hash) => { if (typeof hash === 'string' && /^#\/[\w/%.-]*$/.test(hash)) { settings.vue = hash; saveSettings(); } sendState(); });
+ipcMain.on('guide-theme', (_e, t) => { if (typeof t === 'string') setTheme(t); });
 ipcMain.handle('copy', (_e, text) => { clipboard.writeText(String(text).slice(0, 20000)); return true; });
 ipcMain.on('open-external', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 
@@ -327,6 +344,10 @@ app.whenReady().then(() => {
   globalShortcut.register('Control+Alt+T', () => setClickThrough(!clickThrough));
   globalShortcut.register('Control+Alt+Up', () => setOpacity(settings.opacity + 0.1));
   globalShortcut.register('Control+Alt+Down', () => setOpacity(settings.opacity - 0.1));
+  // depuis le jeu : cocher l'objectif en cours, copier le prochain /travel
+  const raccourci = (cmd) => { if (view && !view.webContents.isDestroyed()) view.webContents.send('guide-raccourci', cmd); };
+  globalShortcut.register('Control+Alt+Space', () => raccourci('cocher'));
+  globalShortcut.register('Control+Alt+C', () => raccourci('travel'));
 });
 
 // Diagnostic mémoire : QD_METRICS=<ms> affiche la mémoire par processus puis quitte
