@@ -351,12 +351,19 @@ function analyser(texte) {
   const trouvees = new Set(), inconnues = [];
   let consignes = 0;
   for (const l of lignes) {
-    const ids = indexNoms.get(normNom(l));
+    const ids = indexNoms.get(normNom(l)) || alias(normNom(l));
     if (ids) ids.filter((x) => pourMoi(D.quetes[x])).forEach((x) => trouvees.add(x));
     else if (CONSIGNE.test(l)) consignes++;
     else inconnues.push(l);
   }
   return { trouvees, inconnues, consignes, lignes: lignes.length };
+}
+// Noms propres à Duffus qui désignent une quête du jeu
+function alias(k) {
+  if (k === 'un bon gros par dix neuf') return indexNoms.get(normNom('Un bon gros par vingt'));
+  // « Quête de classe » : la quête de classe d'Astrub du personnage
+  if (k === 'quete de classe' && profil()) return Object.values(D.quetes).filter((q) => q.cat === 3 && q.classe === profil().classe).map((q) => q.id);
+  return null;
 }
 let texteImport = '';
 function importer() {
