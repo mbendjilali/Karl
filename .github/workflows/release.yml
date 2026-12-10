@@ -40,7 +40,22 @@ jobs:
           cache: npm
       - if: steps.v.outputs.publier == 'oui'
         run: npm ci
+      # electron-builder construit seulement ; la publication est faite ici en une étape
+      # (son publieur GitHub crée la release deux fois en parallèle et échoue une fois sur deux)
       - if: steps.v.outputs.publier == 'oui'
-        run: npx electron-builder --win nsis --x64 --publish always
+        run: npx electron-builder --win nsis --x64 --publish never
+      - name: Publier la release
+        if: steps.v.outputs.publier == 'oui'
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          cd release
+          FICHIERS="Karl-Setup-$VERSION.exe Karl-Setup-$VERSION.exe.blockmap latest.yml"
+          ls -la $FICHIERS
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" $FICHIERS --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "v$VERSION" $FICHIERS --target "$GITHUB_SHA" --title "Karl $VERSION" --notes "Karl $VERSION" --repo "$GITHUB_REPOSITORY"
+          fi
