@@ -6,6 +6,20 @@ def pos(mapId):
     m=MAP.get(mapId)
     if not m: return None
     return (m['posX'], m['posY'], T(SUB.get(m['subAreaId'],{}).get('nameId')))
+# entrée d'un donjon : si la carte enregistrée est déjà dans le donjon, la zone extérieure
+# est celle de la carte du monde aux mêmes coordonnées (la plus grande zone si plusieurs)
+_tailles=None
+def zone_dehors(mapId):
+    global _tailles
+    m=MAP.get(mapId)
+    if not m: return ''
+    if m.get('worldMap')==1: return T(SUB.get(m['subAreaId'],{}).get('nameId'))
+    if _tailles is None:
+        import collections
+        _tailles=collections.Counter(x['subAreaId'] for x in MAP.values() if x.get('worldMap')==1)
+    zs={x['subAreaId'] for x in MAP.values() if x.get('worldMap')==1 and x['posX']==m['posX'] and x['posY']==m['posY']}
+    if not zs: return T(SUB.get(m['subAreaId'],{}).get('nameId'))
+    return T(SUB.get(max(zs,key=lambda z:_tailles[z]),{}).get('nameId'))
 def name(tbl,i): o=tbl.get(i); return T(o['nameId']) if o else f'#{i}'
 def objtext(o):
     p=o['parameters']; t=o['typeId']; a=[p[f'parameter{k}'] for k in range(5)]

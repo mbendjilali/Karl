@@ -10,6 +10,7 @@ Règles :
 """
 import csv, os, re, collections
 from gd import *
+from quest import zone_dehors
 from progression import Q, A, AO, IT, MAP, SUB, parse, besoins, lieu, SAISON, sources_dofus
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -160,7 +161,7 @@ def calculer():
             dj = DONJONS[d]; l = lieu(dj.get('entranceMapId'))
             donjons[d] = {'id': d, 'nom': T(dj['nameId']), 'niv': dj.get('optimalPlayerLevel') or dj.get('minLevel'),
                           'min': dj.get('minLevel'), 'pos': [l[0], l[1]] if l else None,
-                          'lieu': T(SUB.get(MAP.get(dj.get('entranceMapId'), {}).get('subAreaId'), {}).get('nameId')) if l else '',
+                          'lieu': zone_dehors(dj.get('entranceMapId')) if l else '',
                           'cles': [[o['quantity'], T(IT[o['id']]['nameId'])] for o in dj.get('requiredObjects', {}).get('Array', []) if o['id'] in IT],
                           'boss': [T(table('monsters')[b]['nameId']) for b in dj.get('bosses', {}).get('Array', []) if b in table('monsters')]}
     return {'foyer': foyer, 'membres': {g: sorted(v) for g, v in membres.items()},

@@ -4,7 +4,7 @@ Usage : python3 telecharger.py && python3 build.py
 Écrit aussi src/data/progression-fr.json (voir progression.py)."""
 import json, re, sys, os
 from gd import *
-from quest import Q, S, O, NPC, MAP, IT, MON, SUB, pos, name
+from quest import Q, S, O, NPC, MAP, IT, MON, SUB, pos, name, zone_dehors
 C=table('quest_categories')
 def obj(o):
     p=o['parameters']; t=o['typeId']; a=[p[f'parameter{k}'] for k in range(5)]
@@ -142,7 +142,7 @@ for q in quetes.values():
                 if d['id'] not in donjons:
                     l=pos(d.get('entranceMapId'))
                     donjons[d['id']]={'nom':T(d['nameId']),'niv':d.get('optimalPlayerLevel') or d.get('minLevel'),'min':d.get('minLevel'),
-                                      'pos':[l[0],l[1]] if l else None,'lieu':l[2] if l else '',
+                                      'pos':[l[0],l[1]] if l else None,'lieu':zone_dehors(d.get('entranceMapId')) if l else '',
                                       'cles':[[x['quantity'],name(IT,x['id']),IT.get(x['id'],{}).get('iconId')] for x in d.get('requiredObjects',{}).get('Array',[])],
                                       'boss':[[T(MON[b]['nameId']),MON[b].get('gfxId')] for b in d.get('bosses',{}).get('Array',[]) if b in MON]}
 cats=[{'id':c['id'],'nom':T(c['nameId']),'ordre':c['order'],
