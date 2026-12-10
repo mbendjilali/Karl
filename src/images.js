@@ -61,13 +61,13 @@ async function telecharger(url) {
   return Buffer.from(await r.arrayBuffer());
 }
 // Packs d'images (archives .tar.gz publiées avec les données du jeu) : icônes de succès, portraits des boss.
-// Pour les monstres, on ne garde que les boss de donjon (liste « bossGfx » des données de Karl).
+// Pour les monstres (128 px), on ne garde que les boss de donjon (liste « bossGfx » des données de Karl).
 const PACKS = {
   succes: { archive: 'achievement_images.tar.gz' },
-  monstre: { archive: 'monster_images_64.tar.gz', garder: () => { try { return new Set(JSON.parse(fs.readFileSync(fichierVersion, 'utf8')).bossGfx.map(String)); } catch { return new Set(); } } },
+  monstre: { archive: 'monster_images_128.tar.gz', dossier: 'boss128', garder: () => { try { return new Set(JSON.parse(fs.readFileSync(fichierVersion, 'utf8')).bossGfx.map(String)); } catch { return new Set(); } } },
 };
 async function pack(type, forcer = false) {
-  const dir = path.join(cacheDir(), type);
+  const dir = path.join(cacheDir(), PACKS[type].dossier || type);
   if (fs.existsSync(path.join(dir, 'ok')) && !forcer) return dir;
   if (enCours.has(type)) return enCours.get(type);
   const p = (async () => {
