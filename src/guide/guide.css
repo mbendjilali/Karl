@@ -158,3 +158,15 @@ body.jour .jalon-saison { color: #a5621b; }
 .puce.dofus { background: rgba(180,220,100,.16); color: var(--accent-txt); }
 .choix { width: 100%; height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid rgba(var(--ink),.15); background: rgba(var(--ink),.06); color: rgb(var(--ink)); font: inherit; font-size: 14px; }
 .choix option { color: #1b1c19; }
+
+.ligne.trop-haut { opacity: .5; }
+.ligne.trop-haut .ligne-droite { color: #e0a35a; }
+.import-zone { width: 100%; min-height: 150px; margin: 4px 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(var(--ink),.15);
+  background: rgba(var(--ink),.05); color: rgb(var(--ink)); font: 13px/1.45 Barlow, 'Segoe UI', sans-serif; resize: vertical; outline: none; }
+.import-zone:focus { border-color: rgba(180,220,100,.55); }
+.etapes-import { margin: 0; padding-left: 20px; font-size: 13.5px; color: rgba(var(--ink),.85); display: grid; gap: 6px; }
+.etapes-import .bouton { display: inline-flex; padding: 4px 12px; font-size: 12.5px; vertical-align: 1px; }
+.case { display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; }
+.case input { accent-color: #b4dc64; width: 16px; height: 16px; }
+.plus summary { cursor: pointer; font-size: 13px; font-weight: 700; color: rgba(var(--ink),.6); }
+.bouton[disabled] { opacity: .5; cursor: default; filter: none; }

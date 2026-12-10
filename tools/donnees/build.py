@@ -45,6 +45,11 @@ for q in Q.values():
         'debut':debut,'requis':requis_de(crit),
         'nivMin':max([int(x)+1 for x in re.findall(r'PL>(\d+)',crit)]+[0]),
         'repet':q['repeatType']!=0,'etapes':etapes}
+    # quête réservée à une classe ou à un camp (condition obligatoire, hors alternatives)
+    if '|' not in crit:
+        m=re.search(r'PG=(\d+)',crit); s_=re.search(r'Ps=(\d)',crit)
+        if m: quetes[q['id']]['classe']=int(m.group(1))
+        if s_: quetes[q['id']]['camp']=int(s_.group(1))
 cats=[{'id':c['id'],'nom':T(c['nameId']),'ordre':c['order'],
        'quetes':[i for i in c['questIds']['Array'] if i in quetes]} for c in C.values()]
 cats=[c for c in cats if c['quetes']]; cats.sort(key=lambda c:c['ordre'])

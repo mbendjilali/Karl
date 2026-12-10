@@ -242,12 +242,13 @@ ipcMain.handle('guide-donnees', async () => {
   const [q, p] = await Promise.all([DONNEES, CHEMIN].map((f) => fs.promises.readFile(f, 'utf8')));
   return { ...JSON.parse(q), progression: JSON.parse(p) };
 });
+ipcMain.handle('guide-code-import', () => fs.promises.readFile(path.join(__dirname, 'guide', 'import-duffus.js'), 'utf8'));
 ipcMain.on('guide-prog', (_e, p) => {
   if (!p || typeof p !== 'object') return;
   prog = p; clearTimeout(progTimer); progTimer = setTimeout(saveProgNow, 400);
 });
 ipcMain.on('guide-vue', (_e, hash) => { if (typeof hash === 'string' && /^#\/[\w/]*$/.test(hash)) { settings.vue = hash; saveSettings(); } sendState(); });
-ipcMain.handle('copy', (_e, text) => { clipboard.writeText(String(text).slice(0, 500)); return true; });
+ipcMain.handle('copy', (_e, text) => { clipboard.writeText(String(text).slice(0, 20000)); return true; });
 ipcMain.on('open-external', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 
 ipcMain.on('bar', (_e, { cmd, value }) => {

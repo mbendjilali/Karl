@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('karl', {
   enregistrer: (prog) => ipcRenderer.send('guide-prog', prog),
   vue: (hash) => ipcRenderer.send('guide-vue', hash),
   copier: (texte) => ipcRenderer.invoke('copy', texte),
+  codeImport: () => ipcRenderer.invoke('guide-code-import'),
   onTheme: (cb) => ipcRenderer.on('theme', (_e, t) => cb(t)),
   onAccueil: (cb) => ipcRenderer.on('guide-accueil', () => cb()),
 });

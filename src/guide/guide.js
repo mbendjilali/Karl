@@ -29,16 +29,29 @@ const nbObj = (q) => q.etapes.reduce((n, e) => n + e.obj.length, 0);
 const estFaite = (id) => !!(prog.quetes[id] && prog.quetes[id].fait);
 const enCours = (id) => { const s = prog.quetes[id]; return !!(s && !s.fait && s.obj && s.obj.length); };
 // Une quête terminée implique ses prérequis : on les coche aussi (toute la chaîne)
-function faireAvecPrerequis(id) {
+// compatible avec le personnage (classe, camp) ?
+function pourMoi(q) {
+  const pf = profil();
+  if (!pf) return true;
+  if (q.classe && q.classe !== pf.classe) return false;
+  if (q.camp && q.camp !== pf.camp) return false;
+  return true;
+}
+function cocherAvecPrerequis(id) {
   const pile = [+id], vus = new Set();
   let n = 0;
   while (pile.length) {
     const x = pile.pop();
     if (vus.has(x) || !D.quetes[x]) continue;
     vus.add(x);
+    if (x !== +id && !pourMoi(D.quetes[x])) continue;
     if (!estFaite(x)) { prog.quetes[x] = { fait: true, obj: [] }; n++; }
     pile.push(...D.quetes[x].requis);
   }
+  return n;
+}
+function faireAvecPrerequis(id) {
+  const n = cocherAvecPrerequis(id);
   sauver();
   if (n > 1) annonce(n === 2 ? '1 prérequis coché aussi' : `${n - 1} prérequis cochés aussi`);
 }
@@ -157,13 +170,15 @@ function chemin() {
   return cheCache;
 }
 const saisonniere = (q) => D.progression.saison.includes(q.cat);
+// Prochaine quête du chemin : la première non faite que ton niveau permet ;
+// s'il n'y en a plus, la première non faite tout court.
 function prochaineDuChemin(apresId) {
   const c = chemin();
   if (!c) return null;
+  const niv = (profil() && profil().niveau) || 200;
   const debut = apresId != null && c.rang.has(+apresId) ? c.rang.get(+apresId) + 1 : 0;
-  for (let i = debut; i < c.ids.length; i++) if (!estFaite(c.ids[i])) return c.ids[i];
-  for (let i = 0; i < debut; i++) if (!estFaite(c.ids[i])) return c.ids[i];
-  return null;
+  const ordre = c.ids.slice(debut).concat(c.ids.slice(0, debut));
+  return ordre.find((x) => !estFaite(x) && c.niv.get(x) <= niv) || ordre.find((x) => !estFaite(x)) || null;
 }
 const nomClasse = (id) => (D.progression.classes.find((c) => c.id === id) || {}).nom || '?';
 const nomCamp = (id) => (CAMPS.find((c) => c[0] === id) || [0, '?'])[1];
@@ -229,6 +244,7 @@ function progression() {
     h('div', { class: 'jauge' }, h('i', { style: `width:${(100 * faites / Math.max(1, ids.length)).toFixed(1)}%` }))]);
   const tranches = D.progression.tranches;
   const trancheDe = (x) => { const n = c.niv.get(x); return tranches.findIndex(([lo, hi]) => n >= lo && n <= hi); };
+  const monNiv = profil().niveau || 200;
   if (!tranchesOuvertes) tranchesOuvertes = new Set([p ? trancheDe(p) : 0]);
   const jalonFait = (j) => j.quetes.every(estFaite);
   const carteJalon = (j) => h('div', { class: 'jalon' + (jalonFait(j) && j.nq ? ' fait' : ''), id: 'jalon-' + j.item },
@@ -252,7 +268,9 @@ function progression() {
     if (!ouvert) return tete;
     const lignes = [];
     for (const x of dans) {
-      lignes.push(ligneQuete(x, true, c.niv.get(x)));
+      const l = ligneQuete(x, true, c.niv.get(x));
+      if (c.niv.get(x) > monNiv && !estFaite(x)) l.classList.add('trop-haut');
+      lignes.push(l);
       for (const j of c.apres.get(x) || []) lignes.push(carteJalon(j));
     }
     jalonsIci.forEach((j) => lignes.push(carteJalon(j)));
@@ -260,8 +278,9 @@ function progression() {
   });
   const nonQuete = c.jalons.filter((j) => !j.possible);
   page(h('div', {},
-    h('p', { class: 'sur' }, h('span', { text: 'Ton chemin' }), ` · ${nomClasse(profil().classe)} · ${nomCamp(profil().camp)} · `, h('a', { onclick: () => go('#/reglages'), text: 'modifier' })),
+    h('p', { class: 'sur' }, h('span', { text: 'Ton chemin' }), ` · ${nomClasse(profil().classe)} · ${nomCamp(profil().camp)}${profil().niveau ? ' · niv ' + profil().niveau : ''} · `, h('a', { onclick: () => go('#/reglages'), text: 'modifier' })),
     h('h1', { class: 'titre', text: 'Progression 1 → 200' }),
+    h('p', { class: 'meta' }, h('a', { onclick: () => go('#/importer'), text: 'Importer ma progression (Duffus ou liste de quêtes)' })),
     p ? h('div', { class: 'fin', style: 'margin:0 0 14px' }, h('button', { class: 'bouton', onclick: () => go('#/q/' + p) },
       h('span', { text: '▶ Prochaine quête' }), h('small', { text: `${D.quetes[p].nom} · niv ${c.niv.get(p)}` }))) : h('div', { class: 'vide', text: 'Toutes les quêtes du chemin sont faites. Bravo !' }),
     h('div', { class: 'filtre' }, h('button', { class: 'interrupteur', onclick: () => { essentielSeul = !essentielSeul; rendre(); } },
@@ -275,9 +294,12 @@ function reglages(premiere) {
   haut(h('div', { class: 'haut-ligne' }, h('div', { class: 'haut-mid' }, h('div', { class: 'haut-titre', text: 'Ton personnage' }))));
   const selClasse = h('select', { class: 'choix' }, h('option', { value: '0', text: 'Choisir…' }), D.progression.classes.map((c) => { const o = h('option', { value: c.id, text: c.nom }); if (c.id === pf.classe) o.selected = true; return o; }));
   const selCamp = h('select', { class: 'choix' }, CAMPS.map(([id, nom]) => { const o = h('option', { value: id, text: nom }); if (id === pf.camp) o.selected = true; return o; }));
+  const champNiv = h('input', { class: 'choix', type: 'number', min: '1', max: '200', value: String(pf.niveau || ''), placeholder: '1 à 200' });
   const valider = () => {
     if (+selClasse.value === 0) { selClasse.focus(); return; }
-    prog.profil = { classe: +selClasse.value, camp: +selCamp.value }; cheCache = null; tranchesOuvertes = null; sauver(); go('#/prog');
+    const niv = Math.min(200, Math.max(1, Math.round(+champNiv.value) || 1));
+    prog.profil = { classe: +selClasse.value, camp: +selCamp.value, niveau: niv }; cheCache = null; tranchesOuvertes = null; sauver();
+    go(premiere ? '#/importer' : '#/prog');
   };
   page(h('div', {},
     h('p', { class: 'sur' }, h('span', { text: 'Progression' })),
@@ -285,8 +307,75 @@ function reglages(premiere) {
     h('p', { class: 'meta', text: 'Certaines quêtes dépendent de ta classe et de ton alignement : Karl calcule ton chemin en conséquence.' }),
     h('div', { class: 'infos' },
       h('label', {}, h('p', { class: 'libelle', text: 'Classe' }), selClasse),
-      h('label', {}, h('p', { class: 'libelle', text: 'Alignement' }), selCamp)),
+      h('label', {}, h('p', { class: 'libelle', text: 'Alignement' }), selCamp),
+      h('label', {}, h('p', { class: 'libelle', text: 'Niveau' }), champNiv)),
     h('div', { class: 'fin' }, h('button', { class: 'bouton', onclick: valider }, 'Valider'))));
+}
+
+// ---------- import d'une progression ----------
+const normNom = (s) => s.replace(/[’'`´]/g, ' ').replace(/œ/g, 'oe').replace(/Œ/g, 'oe').replace(/æ/g, 'ae')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const CONSIGNE = /^(étape|etape|lancez|avancez|continuez|refaites|faites|donjon\s+'|terminez|karl-import)/i;
+let indexNoms = null;
+function analyser(texte) {
+  if (!indexNoms) { indexNoms = new Map(); for (const q of Object.values(D.quetes)) { const k = normNom(q.nom); if (!indexNoms.has(k)) indexNoms.set(k, []); indexNoms.get(k).push(q.id); } }
+  const lignes = texte.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const trouvees = new Set(), inconnues = [];
+  let consignes = 0;
+  for (const l of lignes) {
+    const ids = indexNoms.get(normNom(l));
+    if (ids) ids.filter((x) => pourMoi(D.quetes[x])).forEach((x) => trouvees.add(x));
+    else if (CONSIGNE.test(l)) consignes++;
+    else inconnues.push(l);
+  }
+  return { trouvees, inconnues, consignes, lignes: lignes.length };
+}
+let texteImport = '';
+function importer() {
+  haut(h('div', { class: 'haut-ligne' }, h('div', { class: 'haut-mid' }, h('div', { class: 'haut-titre', text: 'Importer ma progression' }))));
+  const zone = h('textarea', { class: 'import-zone', placeholder: 'Colle ici la liste copiée depuis Duffus, ou des noms de quêtes (une par ligne)…', spellcheck: 'false' });
+  zone.value = texteImport;
+  const resultat = h('div');
+  const avecPrereq = h('input', { type: 'checkbox', checked: 'checked' });
+  const majResultat = () => {
+    texteImport = zone.value;
+    if (!zone.value.trim()) { resultat.replaceChildren(); return; }
+    const r = analyser(zone.value);
+    const nouvelles = [...r.trouvees].filter((x) => !estFaite(x));
+    resultat.replaceChildren(
+      h('div', { class: 'infos' },
+        h('div', { class: 'infos-val' }, h('b', { text: r.trouvees.size }), ' quêtes reconnues', nouvelles.length < r.trouvees.size ? ` (${r.trouvees.size - nouvelles.length} déjà cochées)` : '',
+          r.consignes ? h('span', { class: 'obj-lieu', text: `${r.consignes} lignes d'instructions ignorées (« Étape… », « Lancez… »)` }) : null),
+        r.inconnues.length ? h('details', { class: 'plus' }, h('summary', { text: `${r.inconnues.length} non reconnues` }), h('div', { class: 'obj-lieu', text: r.inconnues.slice(0, 80).join(' · ') + (r.inconnues.length > 80 ? ' …' : '') })) : null,
+        h('label', { class: 'case' }, avecPrereq, ' Cocher aussi leurs prérequis')),
+      h('div', { class: 'fin' }, h('button', { class: 'bouton', disabled: nouvelles.length ? null : 'disabled', onclick: () => {
+        let n = 0;
+        // le tutoriel guidé est forcément fait au-delà du niveau 10 (Duffus ne le liste pas)
+        if (profil() && profil().niveau >= 10) for (const q of Object.values(D.quetes)) if (q.cat === 24 && !estFaite(q.id)) { prog.quetes[q.id] = { fait: true, obj: [] }; n++; }
+        for (const x of r.trouvees) {
+          if (avecPrereq.checked) n += cocherAvecPrerequis(x);
+          else if (!estFaite(x)) { prog.quetes[x] = { fait: true, obj: [] }; n++; }
+        }
+        sauver(); texteImport = ''; cheCache = null; tranchesOuvertes = null;
+        annonce(`${n} quêtes cochées`);
+        go(profil() ? '#/prog' : '#/');
+      } }, h('span', { text: nouvelles.length ? `Importer ${nouvelles.length} quêtes` : 'Rien de nouveau à importer' }))));
+  };
+  zone.addEventListener('input', majResultat);
+  const copierCode = h('button', { class: 'bouton discret', onclick: async () => { await K.copier(await K.codeImport()); annonce('Code copié'); } }, 'Copier le code pour Duffus');
+  page(h('div', {},
+    h('p', { class: 'sur' }, h('span', { text: 'Progression' })),
+    h('h1', { class: 'titre', text: 'Importer ma progression' }),
+    !profil() ? h('p', { class: 'meta' }, 'Conseil : ', h('a', { onclick: () => go('#/reglages'), text: 'indique d’abord ta classe et ton alignement' }), ', pour que Karl ne coche que des quêtes de ton personnage.') : null,
+    h('div', { class: 'infos' },
+      h('p', { class: 'libelle', text: 'Depuis Duffus (1 à 2 minutes)' }),
+      h('ol', { class: 'etapes-import' },
+        h('li', {}, 'Dans ton navigateur, ouvre ', h('b', { text: 'duffus.fr/guide-complet' }), ' en étant connecté.'),
+        h('li', {}, 'Appuie sur ', h('b', { text: 'F12' }), ', onglet ', h('b', { text: 'Console' }), '.'),
+        h('li', {}, copierCode, ' puis colle-le dans la console et appuie sur Entrée. (Si la console refuse le collage, tape d’abord ', h('b', { text: 'allow pasting' }), '.)'),
+        h('li', {}, 'Le code parcourt ton guide et ', h('b', { text: 'ne fait que lire' }), ' les quêtes que tu as cochées. Quand il affiche « Liste copiée », reviens ici et colle-la ci-dessous.'))),
+    zone, resultat));
+  if (zone.value) majResultat();
 }
 
 let index = null;
@@ -435,7 +524,8 @@ function rendre() {
   const hsh = location.hash || '#/';
   const m = hsh.match(/^#\/(cat|q)\/(\d+)/);
   if (hsh === '#/prog') progression();
-  else if (hsh === '#/reglages') reglages(false);
+  else if (hsh === '#/reglages') reglages(!profil());
+  else if (hsh === '#/importer') importer();
   else if (m && m[1] === 'cat') categorie(m[2]);
   else if (m && m[1] === 'q') quete(+m[2]);
   else accueil();

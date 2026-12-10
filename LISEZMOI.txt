@@ -48,6 +48,19 @@ PROGRESSION 1 → 200
     obtenables : succès ou quête qui les donne, niveaux de ses quêtes,
     niveau pour l'équiper, objectifs hors quêtes, contenu saisonnier.
   - "Seulement les quêtes des Dofus" ne garde que ce qui mène aux Dofus.
+  - Ton niveau (réglages du personnage) : "Prochaine quête" propose la
+    première quête non faite à ta portée ; les quêtes au-dessus de ton niveau
+    sont grisées.
+
+IMPORTER TA PROGRESSION (Progression › Importer ma progression)
+  - Depuis Duffus : ouvre duffus.fr/guide-complet connecté, F12 › Console,
+    colle le code donné par Karl ("Copier le code pour Duffus") et Entrée.
+    Le code parcourt ton guide et lit seulement les quêtes que tu as cochées
+    (il ne coche ni ne modifie rien), puis copie la liste. Colle-la dans Karl.
+  - Ou colle simplement des noms de quêtes, une par ligne.
+  - Karl coche les quêtes reconnues et leurs prérequis, jamais une quête
+    d'une autre classe ou de l'autre camp. Au-delà du niveau 10, le
+    tutoriel guidé est aussi coché.
   - Pas dans le chemin : Almanax, événements, Temporis, îles saisonnières
     (Nowel, Vulkania) et quêtes répétables, sauf quand un Dofus en a besoin.
 
