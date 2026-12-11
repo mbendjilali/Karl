@@ -263,7 +263,22 @@ def construire(camp, classe, ordre_choisi=0, base_ids=None):
             if a in chemin and b in chemin and a != b:
                 garde, retire = sorted((a, b), key=lambda x: (x not in essentielles, -dep[x], x))
                 chemin.discard(retire); alt[garde].append(retire)
-    # les quêtes qui ne dépendaient que de la retirée passent par l'alternative gardée
+    # branches : une quête qui exige (même de loin) une quête d'un choix exclusif n'est possible
+    # que si ce choix-là est fait ; le guide ne montre que la suite de la branche prise
+    def amont(x, vus=None):
+        vus = set() if vus is None else vus
+        for r in (besoin[x] or (set(), 0))[0]:
+            if r not in vus: vus.add(r); amont(r, vus)
+        return vus
+    # (seulement si son critère n'a pas d'autre issue : « Qf=710|Qf=711|Qf=1316 » n'est d'aucune branche)
+    racines = set(alt) | {r for rs in alt.values() for r in rs}
+    branche = {}
+    for r in sorted(racines):
+        interdit = {r}
+        for x in sorted((x for x in chemin if r in amont(x)), key=lambda x: len(amont(x))):
+            if besoins(crit[x], camp, classe, lambda y: y not in interdit and memo.get(y, False)) is None:
+                interdit.add(x); branche.setdefault(x, r)
+    # pour placer la suite d'une branche écartée, elle passe par l'alternative gardée
     for x in list(chemin):
         r = besoin[x][0]
         for g, rs in alt.items():
@@ -335,7 +350,7 @@ def construire(camp, classe, ordre_choisi=0, base_ids=None):
         j['apres'] = der
         j['niveau'] = max(neff[x] for x in j['quetes']) if j['quetes'] else None   # obtenable
         j['equip'] = IT[j['item']].get('level', 1)                                    # équipable
-    return {'lancer': lancer, 'alt': dict(alt), 'chapitres': chapitres, 'ordre': ordre, 'jalons': jalons, 'essentielles': essentielles, 'reste': reste, 'neff': neff, 'besoin': besoin, 'chemin': chemin}
+    return {'lancer': lancer, 'alt': dict(alt), 'branche': branche, 'chapitres': chapitres, 'ordre': ordre, 'jalons': jalons, 'essentielles': essentielles, 'reste': reste, 'neff': neff, 'besoin': besoin, 'chemin': chemin}
 
 if __name__ == '__main__':
     camp = int(sys.argv[1]) if len(sys.argv) > 1 else 1
@@ -371,6 +386,7 @@ def exporter(sortie):
                                 'nq': len(j['quetes']), 'saison': saison, 'quetes': sorted(j['quetes'])})
                 variantes[f'{camp}-{cl}-{od}'] = {'ordre': [[x, r['neff'][x]] for x in r['ordre']], 'jalons': jal,
                                                   'alt': {str(k): v for k, v in r['alt'].items()},
+                                                  'branche': {str(k): v for k, v in sorted(r['branche'].items())},
                                                   'lancer': {str(k): v for k, v in r['lancer'].items()}}
                 print(camp, od, cl, len(r['ordre']), 'quêtes', file=sys.stderr)
     # guides : Progression, un par Dofus obtenable par quêtes, un par thème

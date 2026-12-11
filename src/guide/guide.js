@@ -253,10 +253,11 @@ function chemin() {
   const apres = new Map();
   for (const j of v.jalons) if (j.apres) { if (!apres.has(j.apres)) apres.set(j.apres, []); apres.get(j.apres).push(j); }
   const alt = new Map(Object.entries(v.alt || {}).map(([k, l]) => [+k, l]));
+  const branche = new Map(Object.entries(v.branche || {}).map(([k, r]) => [+k, r]));
   // quêtes de butin : on la lance avant la quête « lancer[d] », on la rend à sa place
   const lancerDe = new Map(Object.entries(v.lancer || {}).map(([d, y]) => [+d, y])), aLancer = new Map();
   for (const [d, y] of lancerDe) { if (!aLancer.has(y)) aLancer.set(y, []); aLancer.get(y).push(d); }
-  cheCache = { cle, ids, niv, rang, essentielles, jalons: v.jalons, apres, alt, ordre, lancerDe, aLancer };
+  cheCache = { cle, ids, niv, rang, essentielles, jalons: v.jalons, apres, alt, branche, ordre, lancerDe, aLancer };
   return cheCache;
 }
 // ordre d'alignement déjà commencé (quête « Disciple de … » cochée)
@@ -270,6 +271,15 @@ function faiteChemin(x) {
   const c = chemin(), a = c && c.alt.get(+x);
   return !!(a && a.some(estFaite));
 }
+// quêtes exclusives : la suite d'un choix n'existe que si ce choix est le tien. Celle du choix proposé
+// disparaît si tu as fait l'autre ; celle de l'autre choix n'apparaît que si tu l'as fait.
+function horsBranche(x) {
+  const c = chemin(), r = c && c.branche.get(+x);
+  if (r == null) return false;
+  const a = c.alt.get(r);
+  return a ? !estFaite(r) && a.some(estFaite) : !estFaite(r);
+}
+const etatBranches = (c) => [...new Set(c.branche.values())].map((r) => (estFaite(r) ? 1 : 0) + ((c.alt.get(r) || []).some(estFaite) ? 2 : 0)).join('');
 const saisonniere = (q) => D.progression.saison.includes(q.cat);
 // Prochaine quête du chemin : la première non faite que ton niveau permet ;
 // s'il n'y en a plus, la première non faite tout court.
@@ -278,7 +288,7 @@ function prochaineDuChemin(apresId) {
   if (!c) return null;
   const niv = (profil() && profil().niveau) || 200;
   const debut = apresId != null && c.rang.has(+apresId) ? c.rang.get(+apresId) + 1 : 0;
-  const ordre = c.ids.slice(debut).concat(c.ids.slice(0, debut));
+  const ordre = c.ids.slice(debut).concat(c.ids.slice(0, debut)).filter((x) => !horsBranche(x));
   return ordre.find((x) => !faiteChemin(x) && c.niv.get(x) <= niv) || ordre.find((x) => !faiteChemin(x)) || null;
 }
 const nomClasse = (id) => (D.progression.classes.find((c) => c.id === id) || {}).nom || '?';
@@ -346,11 +356,11 @@ const idsCache = new Map();
 function idsGuide(cle) {
   const c = chemin();
   if (!c) return [];
-  const k = c.cle + '|' + cle;
+  const k = c.cle + '|' + cle + '|' + etatBranches(c);
   if (idsCache.has(k)) return idsCache.get(k);
   const g = guideDe(cle), m = new Set(D.progression.membres[cle] || []);
   if (g && g.type === 'dofus') { const j = c.jalons.find((x) => x.item === g.item); if (j) j.quetes.forEach((x) => m.add(x)); }
-  const ids = c.ids.filter((x) => m.has(x));
+  const ids = c.ids.filter((x) => m.has(x) && !horsBranche(x));
   idsCache.set(k, ids);
   return ids;
 }
@@ -925,7 +935,7 @@ function quete(id) {
   }))));
   const altDe = chemin() ? (chemin().alt.get(id) || []).filter((x) => D.quetes[x]) : [];
   if (altDe.length) infos.push(h('div', {}, h('p', { class: 'libelle', text: 'Au choix avec' }), h('div', { class: 'infos-val' }, altDe.map((x) => lienQ(x)),
-    h('span', { class: 'obj-lieu', text: 'Ces quêtes s’excluent : faire l’une suffit.' }))));
+    h('span', { class: 'obj-lieu', text: 'Ces quêtes s’excluent : tu n’en feras qu’une, et chacune a sa propre suite. Karl suit celle que tu fais.' }))));
 
   // objectifs à plat, numérotés dans l'ordre du jeu ; les actions répétées qui se suivent
   // (fabriquer…, apporter au même PNJ…, vaincre…) forment une seule carte
