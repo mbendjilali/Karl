@@ -521,3 +521,9 @@ details.a-reunir > summary::before { content: '▸ '; }
 details.a-reunir[open] > summary::before { content: '▾ '; }
 .recompenses { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .recompense { display: inline-flex; align-items: center; gap: 5px; }
+/* mutualiser : les autres quêtes qu'un même combat fait avancer */
+.aussi { margin-top: 8px; padding: 7px 9px; border-radius: 8px; background: rgba(var(--accent-rgb),.08); border: 1px solid rgba(var(--accent-rgb),.22); cursor: default; }
+.aussi-titre { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-txt); margin-bottom: 4px; }
+.aussi-q { display: flex; align-items: flex-start; gap: 8px; margin: 5px 0; }
+.aussi-q .obj-lieu { display: block; }
+.aussi-q .puce { flex: 0 0 auto; }

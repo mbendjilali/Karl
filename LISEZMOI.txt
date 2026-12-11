@@ -53,6 +53,8 @@ PAGE D'UNE QUÊTE
     copier la commande /travel.
   - Objets : recette ou où les trouver (récolte, butin, meilleurs taux d'abord).
   - Boss de donjon : son portrait, le donjon, son entrée et sa clé.
+  - "Fais avancer aussi, dans le même combat" : les autres quêtes qu'un même donjon ou un
+    même monstre fait avancer. Lance-les avant d'y aller (▶) : un seul passage suffit.
   - Sous-étapes ajoutées par les joueurs (par exemple les esclaves à libérer), à cocher
     une par une.
   - "Mon aventure · quête x / y" : ouvre le guide à cette quête.

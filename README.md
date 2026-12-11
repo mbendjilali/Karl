@@ -62,7 +62,8 @@ Une quête cochée l'est partout.
   chaque esclave à libérer, chaque PNJ à retrouver, chaque élément à fouiller.
 - **Les objets à apporter** : leur recette, ou où les trouver (récolte, monstres, meilleurs
   taux d'abord).
-- **Les donjons** : le boss, l'entrée, la clé.
+- **Les donjons** : le boss, l'entrée, la clé, et les **autres quêtes que le même combat fait
+  avancer** : Karl te propose de les lancer avant d'y aller, pour ne faire le donjon qu'une fois.
 - **Les prérequis et les conditions** : métier, objet à posséder, succès.
 
 <p align="center">

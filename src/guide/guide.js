@@ -549,6 +549,7 @@ function prepPage(cle) {
         h('div', { class: 'boss-txt' }, h('div', { class: 'boss-donjon', text: d.nom }), h('div', { class: 'boss-sous', text: `Donjon niv ${d.niv} · ${o.mob}` }),
           d.pos ? h('div', { class: 'boss-sous' }, 'Entrée ', puce(d.pos), d.lieu && d.lieu !== d.nom ? ' · ' + d.lieu : '') : null,
           h('a', { class: 'obj-lieu', onclick: () => go('#/q/' + id), text: 'Pour ' + D.quetes[id].nom }))),
+      blocAussi(cleCible(o), id),
       (d.cles || []).map(([n, nom, ic, kid]) => h('div', { class: 'prep-objet' }, iconeItem(ic, 'ico-mini'), h('b', { text: `${n} × ${nom}` }),
         blocRecette(kid, n, false, true, 2) || blocSources(kid, 2))));
   });
@@ -604,6 +605,65 @@ function carteLancer(d) {
         : q.longue ? `${q.debut[0] ? q.debut[0].npc + ' · ' : ''}Quête longue : commence-la maintenant, tu la termineras vers le niveau ${q.longue[1]}`
         : `${q.debut[0] ? q.debut[0].npc + ' · ' : ''}${q.chasse ? 'Tu vaincras' : 'Tu ramasseras'} ${objetsButin(q).join(', ')} en faisant la suite` })),
     h('div', { class: 'ligne-droite', text: 'niv ' + (q.attente ? q.attente.niv : q.longue ? q.longue[0] : chemin().niv.get(d)) }));
+}
+// ---------- mutualiser : un passage dans un donjon, ou contre un monstre, fait avancer plusieurs quêtes ----------
+// Un combat ne compte que pour les quêtes lancées dont l'étape en cours le demande.
+const cleCible = (o) => o.donjon ? 'd' + o.donjon : o.mid && (o.t === 6 || o.t === 14 || o.t === 16) ? 'm' + o.mid : null;
+let indexCibles = null;
+function quetesDeCible(cle) {
+  if (!indexCibles) {
+    indexCibles = new Map();
+    for (const q of Object.values(D.quetes)) {
+      let n = 0;
+      q.etapes.forEach((e, ei) => e.obj.forEach((o) => {
+        const k = cleCible(o);
+        if (k) { if (!indexCibles.has(k)) indexCibles.set(k, []); indexCibles.get(k).push([q.id, ei, n]); }
+        n++;
+      }));
+    }
+  }
+  return indexCibles.get(cle) || [];
+}
+function etapeEnCours(id) {                       // la première étape qui a un objectif non coché
+  const q = D.quetes[id], faits = new Set(etat(id).obj);
+  let n = 0;
+  for (let ei = 0; ei < q.etapes.length; ei++) {
+    if (q.etapes[ei].obj.some((_, j) => !faits.has(n + j))) return ei;
+    n += q.etapes[ei].obj.length;
+  }
+  return q.etapes.length;
+}
+function aussiPour(cle, sauf) {
+  const c = chemin(), niv = (profil() && profil().niveau) || 200;
+  const maintenant = new Map(), plusTard = new Set();
+  if (!c || !cle) return { maintenant: [], plusTard: 0 };
+  for (const [qid, ei, n] of quetesDeCible(cle)) {
+    if (qid === +sauf || maintenant.has(qid) || estFaite(qid) || !c.niv.has(qid) || horsBranche(qid)) continue;
+    const q = D.quetes[qid], s = etat(qid);
+    if (prog.lances[qid] || s.obj.length) {                                       // déjà commencée
+      if (etapeEnCours(qid) === ei && !s.obj.includes(n)) maintenant.set(qid, 'encours'); else plusTard.add(qid);
+    } else if (ei === 0 && (q.nivMin || 0) <= niv && q.requis.filter((r) => D.quetes[r]).every(faiteChemin)) {
+      maintenant.set(qid, 'lancer');                                               // à lancer avant d'y aller
+    } else plusTard.add(qid);
+  }
+  for (const x of maintenant.keys()) plusTard.delete(x);
+  return { maintenant: [...maintenant], plusTard: plusTard.size };
+}
+function blocAussi(cle, sauf) {
+  const { maintenant, plusTard } = aussiPour(cle, sauf);
+  if (!maintenant.length) return null;                     // rien à faire maintenant : pas de bruit
+  const autres = (n) => `${n} autre${n > 1 ? 's' : ''} quête${n > 1 ? 's' : ''} le demande${n > 1 ? 'nt' : ''} plus tard`;
+  return h('div', { class: 'aussi', onclick: (e) => e.stopPropagation() },
+    h('div', { class: 'aussi-titre', text: 'Fais avancer aussi, dans le même combat' }),
+    maintenant.map(([qid, k]) => {
+      const q = D.quetes[qid], lancee = k === 'encours';
+      return h('div', { class: 'aussi-q' + (lancee ? ' lancee' : '') },
+        lancee ? h('span', { class: 'puce', text: 'en cours' })
+          : h('button', { class: 'bouton-lancer', title: 'Je l’ai lancée', onclick: () => lancer(qid, true) }, '▶'),
+        h('div', {}, lienQ(qid), lancee ? null : h('span', { class: 'obj-lieu' }, 'À lancer avant d’y aller',
+          q.debut[0] ? [' · ', q.debut[0].npc, q.debut[0].pos ? [' ', puce(q.debut[0].pos)] : null] : null)));
+    }),
+    plusTard ? h('div', { class: 'obj-lieu', text: 'Et ' + autres(plusTard) }) : null);
 }
 function lancer(d, oui) {
   if (oui) prog.lances[d] = true; else delete prog.lances[d];
@@ -1003,7 +1063,8 @@ function quete(id) {
         h('div', { class: 'boss-sous', text: `Donjon niv ${d.niv}` }),
         d.pos ? h('div', { class: 'boss-sous' }, 'Entrée ', puce(d.pos)) : null,
         d.lieu && d.lieu !== d.nom ? h('span', { class: 'obj-lieu', text: d.lieu }) : null)),
-      d.cles && d.cles.length ? h('div', { class: 'boss-cle' }, d.cles.map(([n, c, ic]) => h('span', {}, iconeItem(ic, 'ico-mini'), `${n} × ${c}`))) : null];
+      d.cles && d.cles.length ? h('div', { class: 'boss-cle' }, d.cles.map(([n, c, ic]) => h('span', {}, iconeItem(ic, 'ico-mini'), `${n} × ${c}`))) : null,
+      estFaite(id) ? null : blocAussi(cleCible(o), id)];
   };
   const sousLigne = (o) => {
     const it = `${o.n} × ${o.item || o.mob}`;
@@ -1026,7 +1087,7 @@ function quete(id) {
       const boss = estBoss(g);
       const contenu = boss ? carteBoss(o) : g.objs.length === 1
         ? [iconeItem(o.ic, 'ico-mini'), texteObj(o), o.pos && !o.donjon ? [' ', puce(o.pos)] : null, o.lieu && !o.donjon ? h('span', { class: 'obj-lieu', text: o.lieu }) : null, recette(o), ouTrouver(o), carteDonjon(o),
-           o.sous ? sousEtapes(o, idx[0], fait) : null]
+           o.sous ? sousEtapes(o, idx[0], fait) : null, !o.donjon && cleCible(o) && !fait ? blocAussi(cleCible(o), id) : null]
         : [titreGroupe(o), (o.t === 2 || o.t === 3) && o.pos ? [' ', puce(o.pos)] : null, (o.t === 2 || o.t === 3) && o.lieu ? h('span', { class: 'obj-lieu', text: o.lieu }) : null,
            h('div', { class: 'sous-liste' }, g.objs.map(([x]) => (x.t === 2 || x.t === 3) ? h('div', { class: 'sous-obj' }, iconeItem(x.ic, 'ico-mini'), h('b', { text: `${x.n} × ${x.item}` }), recette(x), ouTrouver(x)) : sousLigne(x)))];
       const el = h('div', { class: 'obj' + (boss ? ' obj-boss' : '') + (fait ? ' faite' : ''), 'data-i': idx[0], 'data-is': idx.join(','), onclick: () => cocher(lignes.indexOf(el)) },
