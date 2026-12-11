@@ -553,19 +553,23 @@ body.t-ocre { --sceau: #f7f0dc; --sceau-trait: #9a6c16; --sceau-bord: rgba(120,8
 .nav-quete:active:not([disabled]) { transform: scale(.95); }
 .nav-quete[disabled] { opacity: .2; box-shadow: none; }
 
-/* sceau de validation : un jeton d'or bombé, gravé d'un anneau, qui accroche la lumière */
-:root { --sceau-clair: #fff4bf; --sceau-fonce: #9c6a0b; }
-body.t-ocre { --sceau-clair: #ffffff; --sceau-fonce: #c9b68a; }
+/* sceau de validation : une pièce d'or plate, au métal poli (reflets qui tournent), à la tranche striée,
+   la coche frappée en creux ; un reflet net la traverse de temps en temps. Sur l'Ocre, une pièce d'argent. */
+:root { --piece-1: #fff7d6; --piece-2: #e0b23e; --piece-3: #865709; }
+body.t-ocre { --piece-1: #ffffff; --piece-2: #d6d1c4; --piece-3: #858073; }
 .cloture.pret .cloture-rond, .cloture.deja .cloture-rond { overflow: hidden; border: 0;
-  background: radial-gradient(circle at 33% 27%, var(--sceau-clair) 0 7%, var(--sceau) 45%, var(--sceau-fonce) 100%);
-  box-shadow: inset 0 -3px 6px rgba(0,0,0,.28), inset 0 2px 3px rgba(255,255,255,.45), 0 0 0 1.5px var(--sceau-bord), 0 3px 8px rgba(0,0,0,.35), 0 0 16px rgba(255,205,80,.35); }
-.cloture.pret .cloture-rond::before, .cloture.deja .cloture-rond::before { content: ''; position: absolute; inset: 4px; border-radius: 50%;
-  border: 1.5px solid rgba(255,255,255,.38); border-bottom-color: rgba(0,0,0,.18); border-right-color: rgba(0,0,0,.12); }
-.cloture.pret .cloture-rond::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.8) 50%, transparent 62%);
-  background-size: 300% 100%; animation: eclat-jeton 3.2s ease-in-out infinite; }
-.cloture.pret .cloture-coche, .cloture.deja .cloture-coche { position: relative; z-index: 1; stroke: var(--sceau-trait); stroke-width: 3; filter: drop-shadow(0 1px 0 rgba(255,255,255,.5)); }
-.cloture.deja .cloture-rond { filter: saturate(.75); }
-@keyframes eclat-jeton { 0%, 55% { background-position: 120% 0; } 100% { background-position: -20% 0; } }
+  background: repeating-conic-gradient(rgba(0,0,0,.22) 0 1.5deg, rgba(255,255,255,.18) 1.5deg 3deg),
+    conic-gradient(from 200deg, var(--piece-1), var(--piece-2) 14%, var(--piece-3) 27%, var(--piece-2) 40%, var(--piece-1) 52%, var(--piece-2) 64%, var(--piece-3) 77%, var(--piece-2) 89%, var(--piece-1));
+  box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 2px 5px rgba(0,0,0,.4); }
+.cloture.pret .cloture-rond::before, .cloture.deja .cloture-rond::before { content: ''; position: absolute; inset: 3.5px; border-radius: 50%;
+  background: conic-gradient(from 20deg, var(--piece-1), var(--piece-2) 16%, var(--piece-3) 30%, var(--piece-2) 44%, var(--piece-1) 55%, var(--piece-2) 68%, var(--piece-3) 82%, var(--piece-2) 92%, var(--piece-1));
+  box-shadow: 0 0 0 1px rgba(255,255,255,.55), inset 0 0 0 1px rgba(0,0,0,.18); }
+.cloture.pret .cloture-rond::after { content: ''; position: absolute; inset: 0; border-radius: 50%; z-index: 1;
+  background: linear-gradient(120deg, transparent 44%, rgba(255,255,255,.95) 50%, transparent 56%); background-size: 320% 100%; animation: eclat-jeton 3.6s ease-in-out infinite; }
+.cloture.pret .cloture-coche, .cloture.deja .cloture-coche { position: relative; z-index: 2; stroke: var(--sceau-trait); stroke-width: 3;
+  filter: drop-shadow(0 1px 0 rgba(255,255,255,.7)) drop-shadow(0 -1px 0 rgba(0,0,0,.3)); }
+.cloture.deja .cloture-rond { filter: saturate(.7) brightness(.95); }
+@keyframes eclat-jeton { 0%, 60% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
 /* rond d'une quête faite dans les listes : un petit jeton aux couleurs du thème */
 .faite .rond { background: radial-gradient(circle at 35% 28%, var(--hi), var(--accent) 55%, var(--lo)); border-color: transparent;
   box-shadow: inset 0 -1.5px 2px rgba(0,0,0,.25), inset 0 1px 1px rgba(255,255,255,.4), 0 1px 3px rgba(0,0,0,.3); }
@@ -578,8 +582,7 @@ body.t-ocre { --sceau-clair: #ffffff; --sceau-fonce: #c9b68a; }
 .copie-ok.vu { transform: translate(-50%, 0) scale(1); }
 .copie-ok::before { content: ''; flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%;
   background: radial-gradient(circle at 35% 28%, var(--hi), var(--accent) 55%, var(--lo)); box-shadow: inset 0 -1.5px 2px rgba(0,0,0,.25), 0 0 8px rgba(var(--accent-rgb),.5); }
-.copie-ok::after { content: ''; position: absolute; left: 18px; top: 50%; width: 4px; height: 8px; border: solid var(--sur-accent); border-width: 0 2.2px 2.2px 0;
-  transform: translate(-50%, -62%) rotate(45deg); }
+/* la pastille reste une pastille : pas de coche */
 
 /* bandeau « En cours » : un cadre d'accent, une pastille qui respire, des quêtes en jetons */
 .en-cours { padding: 8px 10px 8px 12px; border: 1px solid rgba(var(--accent-rgb),.3);
@@ -602,3 +605,31 @@ body.t-ocre { --sceau-clair: #ffffff; --sceau-fonce: #c9b68a; }
 .interrupteur.on .interrupteur-pastille { background: radial-gradient(circle at 35% 30%, var(--hi), var(--accent) 60%, var(--lo)); }
 .interrupteur.on .interrupteur-pastille::after { transform: translateX(10px); background: var(--sur-accent); }
 @media (prefers-reduced-motion: reduce) { .cloture.pret .cloture-rond::after, .en-cours .libelle::before { animation: none; } }
+
+/* ---- gabarit : une seule échelle de tailles ----
+   icônes et pastilles 16 / 20 / 24 / 32 / 40 (portraits 56 et 88) ; cases 20 (sous-étapes 16) ;
+   boutons 28 (petits) / 36 (courants) / 44 (principal) ; arrondis 8 / 12 / 16 / pilule */
+:root { --t-xs: 16px; --t-s: 20px; --t-m: 24px; --t-l: 32px; --t-xl: 40px; --h-s: 28px; --h-m: 36px; --h-l: 44px; --r-s: 8px; --r-m: 12px; --r-l: 16px; }
+/* cartes */
+.ligne, .chapitre, .obj, .carte-prog, .jalon, .tuile, .prep-quete, .prep-donjon, .vide { border-radius: var(--r-m); }
+.infos, .session, .en-cours, .cloture, .perso { border-radius: var(--r-l); }
+.pos { border-radius: var(--r-s); }
+/* cases à cocher */
+.rond, .coche, .bouton-lancer { width: var(--t-s); height: var(--t-s); }
+.coche { border-radius: 6px; top: 12px; }
+.sous-etape .coche { width: var(--t-xs); height: var(--t-xs); border-radius: 5px; }
+/* icônes */
+.obj svg.ico, .carte-prog svg.ico, .jalon svg.ico, .donjon-boss svg.ico, .sur-icone svg.ico { width: var(--t-m); height: var(--t-m); }
+.ico-mini, .prep-objet .ico-mini, .bouton.preparer svg.ico, .nav-quete .ico { width: var(--t-s); height: var(--t-s); }
+.ico-succes, .ico-jalon, .perso-avatar.petit { width: var(--t-l); height: var(--t-l); }
+.ico-tuile, .perso-avatar, .cloture-rond { width: var(--t-xl); height: var(--t-xl); }
+.donjon-boss { width: 56px; height: 56px; }
+/* boutons */
+.interrupteur, .en-cours-q { min-height: var(--h-s); }
+.nav-quete { width: var(--h-m); height: var(--h-m); }
+.bouton.preparer, .bouton.discret { min-height: var(--h-m); padding-top: 6px; padding-bottom: 6px; }
+.bouton { min-height: var(--h-l); border-radius: 999px; }
+.bouton.preparer { min-height: var(--h-m); }
+.modale-x { width: var(--h-s); height: var(--h-s); display: inline-grid; place-items: center; padding: 0; border-radius: 50%; font-size: 20px; }
+.modale-x:hover { background: rgba(var(--ink),.1); }
+.bouton.discret:not(.preparer) { display: inline-grid; align-content: center; }
