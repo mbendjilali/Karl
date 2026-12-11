@@ -590,7 +590,7 @@ function prepPage(cle) {
     const d = D.donjons[o.donjon], b = (d.boss || []).find(([n]) => n === o.mob) || (d.boss || [])[0];
     return h('div', { class: 'prep-donjon' },
       h('div', { class: 'boss-tete' }, h('div', { class: 'boss-portrait petit' }, SVG(ICO.donjon), b && b[1] ? img(`karl-img://monstre/${b[1]}.png`, 'portrait', o.mob) : null),
-        h('div', { class: 'boss-txt' }, h('div', { class: 'boss-donjon', text: d.nom }), h('div', { class: 'boss-sous', text: `Donjon niv ${d.niv} · ${o.mob}` }),
+        h('div', { class: 'boss-txt' }, h('div', { class: 'boss-donjon', text: d.nom }), h('div', { class: 'boss-sous', text: `Donjon niv ${d.niv}` + (o.mob ? ` · ${o.mob}` : '') }),
           d.pos ? h('div', { class: 'boss-sous' }, 'Entrée ', puce(d.pos), d.lieu && d.lieu !== d.nom ? ' · ' + d.lieu : '') : null,
           h('a', { class: 'obj-lieu', onclick: () => go('#/q/' + id), text: 'Pour ' + D.quetes[id].nom }))),
       blocAussi(cleCible(o), id),
@@ -1103,17 +1103,20 @@ function quete(id) {
         d.cles && d.cles.length ? h('div', { class: 'donjon-cle' }, d.cles.map(([n, c, ic]) => h('span', {}, iconeItem(ic, 'ico-mini'), `${n} × ${c}`))) : null));
   };
   // objectif « vaincre le boss d'un donjon » : l'étape entière devient la carte du donjon
-  const estBoss = (g) => g.objs.length === 1 && g.objs[0][0].donjon && D.donjons && D.donjons[g.objs[0][0].donjon];
+  // un passage dans un donjon déjà montré plus haut dans la quête (« Sortie du … » après le boss) reste une ligne simple
+  const objsQ = q.etapes.flatMap((e) => e.obj);
+  const dejaMontre = (o) => o.visite && objsQ.slice(0, objsQ.indexOf(o)).some((x) => x.donjon === o.donjon);
+  const estBoss = (g) => g.objs.length === 1 && g.objs[0][0].donjon && D.donjons && D.donjons[g.objs[0][0].donjon] && !dejaMontre(g.objs[0][0]);
   const carteBoss = (o) => {
     const d = D.donjons[o.donjon];
     const b = (d.boss || []).find(([n]) => n === o.mob) || (d.boss || [])[0];
     const portrait = h('div', { class: 'boss-portrait' }, SVG(ICO.donjon), b && b[1] ? img(`karl-img://monstre/${b[1]}.png`, 'portrait', o.mob) : null);
     return [h('div', { class: 'boss-tete' }, portrait,
       h('div', { class: 'boss-txt' },
-        h('span', { class: 'boss-lbl', text: 'Boss' }),
-        h('div', { class: 'boss-nom', text: (o.n > 1 ? `${o.n} × ` : '') + o.mob }),
+        h('span', { class: 'boss-lbl', text: o.visite ? 'Donjon' : 'Boss' }),
+        h('div', { class: 'boss-nom', text: o.visite ? d.nom : (o.n > 1 ? `${o.n} × ` : '') + o.mob }),
         o.t === 14 ? h('div', { class: 'boss-note', text: 'en un seul combat' }) : null,
-        h('div', { class: 'boss-donjon', text: d.nom }),
+        o.visite ? null : h('div', { class: 'boss-donjon', text: d.nom }),
         h('div', { class: 'boss-sous', text: `Donjon niv ${d.niv}` }),
         d.pos ? h('div', { class: 'boss-sous' }, 'Entrée ', puce(d.pos)) : null,
         d.lieu && d.lieu !== d.nom ? h('span', { class: 'obj-lieu', text: d.lieu }) : null)),
@@ -1139,8 +1142,10 @@ function quete(id) {
       const idx = g.objs.map(([, i]) => i), o = g.objs[0][0];
       const fait = idx.every((i) => faits.has(i));
       const boss = estBoss(g);
-      const contenu = boss ? carteBoss(o) : g.objs.length === 1
-        ? [iconeItem(o.ic, 'ico-mini'), texteObj(o), o.pos && !o.donjon ? [' ', puce(o.pos)] : null, o.lieu && !o.donjon ? h('span', { class: 'obj-lieu', text: o.lieu }) : null, recette(o), ouTrouver(o), carteDonjon(o),
+      const consigne = boss && o.visite ? (o.sous ? sousEtapes(o, idx[0], fait)
+        : /^(sortie|fin|sommet)\b|\bsortie\.?$/i.test(o.txt || '') ? null : h('div', { class: 'obj-lieu', text: o.txt })) : null;
+      const contenu = boss ? [carteBoss(o), consigne] : g.objs.length === 1
+        ? [iconeItem(o.ic, 'ico-mini'), texteObj(o), o.pos && !o.donjon ? [' ', puce(o.pos)] : null, o.lieu && !o.donjon ? h('span', { class: 'obj-lieu', text: o.lieu }) : null, recette(o), ouTrouver(o), dejaMontre(o) ? null : carteDonjon(o),
            o.sous ? sousEtapes(o, idx[0], fait) : null, !o.donjon && cleCible(o) && !fait ? blocAussi(cleCible(o), id) : null]
         : [titreGroupe(o), (o.t === 2 || o.t === 3) && o.pos ? [' ', puce(o.pos)] : null, (o.t === 2 || o.t === 3) && o.lieu ? h('span', { class: 'obj-lieu', text: o.lieu }) : null,
            h('div', { class: 'sous-liste' }, g.objs.map(([x]) => (x.t === 2 || x.t === 3) ? h('div', { class: 'sous-obj' }, iconeItem(x.ic, 'ico-mini'), h('b', { text: `${x.n} × ${x.item}` }), recette(x), ouTrouver(x)) : sousLigne(x)))];

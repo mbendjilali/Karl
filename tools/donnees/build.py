@@ -162,6 +162,12 @@ def _libelle(o):
     if o['t'] in (1,9) and o.get('npc'): return 'Parler à '+o['npc']
     if o['t'] in (2,3) and o.get('item'): return f"Apporter {o.get('n',1)} × {o['item']}" + (' à '+o['npc'] if o.get('npc') else '')
     return ''
+def _cibles(q,cle):                         # objectifs de q désignés par cle : « #3 », texte de l'objectif, nom du monstre, de l'objet ou du PNJ
+    objs=[o for e in q['etapes'] for o in e['obj']]
+    if cle.startswith('#') and cle[1:].isdigit(): return [objs[int(cle[1:])-1]] if 0 < int(cle[1:]) <= len(objs) else []
+    noms=lambda o: [_norm(_libelle(o))]+[_norm(o[k]) for k in ('mob','item','npc') if o.get(k)]
+    return [o for o in objs if _norm(_libelle(o))==_norm(cle)] or [o for o in objs if _norm(cle) in noms(o)] \
+           or [o for o in objs if _norm(cle) and any(_norm(cle) in n for n in noms(o))]
 _parnom={}
 for q in quetes.values(): _parnom.setdefault(_norm(q['nom']),[]).append(q)
 _f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'sous-etapes.csv')
@@ -175,12 +181,7 @@ if os.path.exists(_f):
         for q in qq:
             objs=[o for e in q['etapes'] for o in e['obj']]
             cle=(r.get('objectif') or '').strip()
-            if cle.startswith('#') and cle[1:].isdigit():
-                cible=[objs[int(cle[1:])-1]] if 0 < int(cle[1:]) <= len(objs) else []
-            else:
-                noms=lambda o: [_norm(_libelle(o))]+[_norm(o[k]) for k in ('mob','item','npc') if o.get(k)]   # un monstre, un objet, un PNJ : par son nom
-                cible=[o for o in objs if _norm(_libelle(o))==_norm(cle)] or [o for o in objs if _norm(cle) in noms(o)] \
-                      or [o for o in objs if _norm(cle) and any(_norm(cle) in n for n in noms(o))]
+            cible=_cibles(q,cle)
             if len(cible)!=1: err(f"objectif « {cle} » {'introuvable' if not cible else 'ambigu'} dans « {q['nom']} »"); continue
             try: x,y=int(r['x']),int(r['y'])
             except (TypeError,ValueError): x=y=None
@@ -244,14 +245,53 @@ donjons={}
 for q in quetes.values():
     for e in q['etapes']:
         for o in e['obj']:
-            if o.get('mid') in BOSS:
-                d=DONJ[BOSS[o['mid']]]; o['donjon']=d['id']
-                if d['id'] not in donjons:
-                    l=pos(d.get('entranceMapId'))
-                    donjons[d['id']]={'nom':T(d['nameId']),'niv':d.get('optimalPlayerLevel') or d.get('minLevel'),'min':d.get('minLevel'),
-                                      'pos':[l[0],l[1]] if l else None,'lieu':zone_dehors(d.get('entranceMapId')) if l else '',
-                                      'cles':[[x['quantity'],name(IT,x['id']),IT.get(x['id'],{}).get('iconId'),x['id']] for x in d.get('requiredObjects',{}).get('Array',[])],
-                                      'boss':[[T(MON[b]['nameId']),MON[b].get('gfxId')] for b in d.get('bosses',{}).get('Array',[]) if b in MON]}
+            if o.get('mid') in BOSS: o['donjon']=BOSS[o['mid']]
+# objectifs qui se font dans un donjon sans en vaincre le boss (« Sortie du Temple du Grand Ougah », « Trouver la
+# statuette cachée dans le Temple du Grand Ougah ») : reconnus à leur texte, ou listés dans donjons-manuels.csv.
+# Pas ceux qui se font devant ou près du donjon, ni l'entrée seule.
+_dnoms=sorted(((_norm(T(d['nameId'])),d['id']) for d in DONJ.values() if T(d['nameId'])), key=lambda x:-len(x[0]))
+_dedans=re.compile(r'\b(sortie|fin|sommet|debarras|braver les dangers|explorer|fouiller|examiner|salle|dans|interieur|coeur)$')
+_dehors=re.compile(r'\b(devant|proximite|pres|abords|chemin|jusqu a|jusqu au|(a l|au) (ouest|est|nord|sud))\b')
+_article=re.compile(r'(\s*\b(du|de|des|d|la|le|l|les|premier|deuxieme|troisieme)\b)+$')
+def _donjon_du_texte(txt):
+    t=_norm(txt)
+    for n,i in _dnoms:
+        k=(' '+t+' ').find(' '+n+' ')
+        if k<0: continue
+        avant=_article.sub('',t[:k].strip()).strip(); apres=t[k+len(n):].strip()
+        if _dehors.search(t[:k]): return None
+        return i if (_dedans.search(avant) or re.search(r'\bdans\b',avant) or re.fullmatch(r'(\w+ )?(sortie|salle)',apres)) else None
+for q in quetes.values():
+    for e in q['etapes']:
+        for o in e['obj']:
+            if not o.get('donjon') and o.get('txt') and o['t'] in (0,4):
+                i=_donjon_du_texte(o['txt'])
+                if i: o['donjon']=i; o['visite']=1
+_f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'donjons-manuels.csv')
+_dpar={_norm(T(d['nameId'])):d['id'] for d in DONJ.values()}
+for n,r in enumerate(csv.DictReader(open(_f,encoding='utf-8-sig',newline='')) if os.path.exists(_f) else [], start=2):
+    err=lambda m: print(f'DONJONS ligne {n} : {m}', file=sys.stderr)
+    qid=(r.get('quete') or '').strip()
+    qq=[quetes[int(qid)]] if qid.isdigit() and int(qid) in quetes else _parnom.get(_norm(qid),[])
+    dj=(r.get('donjon') or '').strip(); dj=int(dj) if dj.isdigit() else _dpar.get(_norm(dj))
+    if not qq: err(f"quête inconnue « {qid} »"); continue
+    if dj not in DONJ and (r.get('donjon') or '').strip()!='-': err(f"donjon inconnu « {r.get('donjon')} »"); continue
+    for q in qq:
+        cible=_cibles(q,(r.get('objectif') or '').strip())
+        if len(cible)!=1: err(f"objectif « {r.get('objectif')} » {'introuvable' if not cible else 'ambigu'} dans « {q['nom']} »"); continue
+        if dj in DONJ: cible[0]['donjon']=dj; cible[0]['visite']=0 if cible[0].get('mid') in BOSS else 1
+        else: cible[0].pop('donjon',None); cible[0].pop('visite',None)     # « - » : pas un passage dans le donjon
+for q in quetes.values():
+    for e in q['etapes']:
+        for o in e['obj']:
+            if not o.get('visite'): o.pop('visite',None)
+            if o.get('donjon') and o['donjon'] not in donjons:
+                d=DONJ[o['donjon']]; l=pos(d.get('entranceMapId'))
+                donjons[d['id']]={'nom':T(d['nameId']),'niv':d.get('optimalPlayerLevel') or d.get('minLevel'),'min':d.get('minLevel'),
+                                  'pos':[l[0],l[1]] if l else None,'lieu':zone_dehors(d.get('entranceMapId')) if l else '',
+                                  'cles':[[x['quantity'],name(IT,x['id']),IT.get(x['id'],{}).get('iconId'),x['id']] for x in d.get('requiredObjects',{}).get('Array',[])],
+                                  'boss':[[T(MON[b]['nameId']),MON[b].get('gfxId')] for b in d.get('bosses',{}).get('Array',[]) if b in MON]}
+print(f"donjons : {sum(1 for q in quetes.values() for e in q['etapes'] for o in e['obj'] if o.get('visite'))} objectifs faits dans un donjon sans son boss", file=sys.stderr)
 # une quête ne vient pas avant le niveau de ses donjons
 for q in quetes.values():
     nd=[donjons[o['donjon']]['niv'] or 0 for e in q['etapes'] for o in e['obj'] if o.get('donjon') in donjons]

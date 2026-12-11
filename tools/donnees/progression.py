@@ -336,17 +336,23 @@ def construire(camp, classe, ordre_choisi=0, base_ids=None):
     # après la première si ses prérequis sont faits et son niveau proche ; sinon la première attend la seconde, si
     # rien entre les deux n'en dépend et que l'écart de niveau reste faible.
     def regrouper():
+        # les quêtes déjà rapprochées forment un bloc, qui se déplace d'un seul tenant : sans cela, une troisième
+        # quête du même donjon qui ne peut pas avancer attire la deuxième et défait la paire
         bouge = False
         for a in list(ordre):
             if a not in DONJONS_Q: continue
-            for b in [y for y in ordre[ordre.index(a) + 1:] if DONJONS_Q.get(y, set()) & DONJONS_Q[a]]:
-                i, j = ordre.index(a), ordre.index(b)
-                if j == i + 1: continue
-                avant = set(ordre[:i + 1])
+            dj = DONJONS_Q[a]
+            i = ordre.index(a); fin = i
+            while fin + 1 < len(ordre) and DONJONS_Q.get(ordre[fin + 1], set()) & dj: fin += 1
+            for b in [y for y in ordre[fin + 1:] if DONJONS_Q.get(y, set()) & dj]:
+                i = ordre.index(a); bloc = ordre[i:fin + 1]; j = ordre.index(b)
+                if j == fin + 1: fin += 1; continue
+                avant = set(ordre[:fin + 1])
                 if abs(neff[b] - neff[a]) <= 5 and all(r in avant or r not in chemin for r in besoin[b][0]):
-                    ordre.insert(i + 1, ordre.pop(j)); bouge = True
-                elif 0 <= neff[b] - neff[a] <= 10 and not any(a in besoin[y][0] for y in ordre[i + 1:j]):
-                    ordre.insert(j - 1, ordre.pop(i)); bouge = True
+                    ordre.insert(fin + 1, ordre.pop(j)); fin += 1; bouge = True
+                elif all(0 <= neff[b] - neff[x] <= 10 for x in bloc) and not any(x in besoin[y][0] for y in ordre[fin + 1:j] for x in bloc):
+                    del ordre[i:fin + 1]; j = ordre.index(b); ordre[j:j] = bloc
+                    i = ordre.index(a); fin = i + len(bloc); bouge = True     # le bloc, puis b
         return bouge
     for _ in range(3):
         if not regrouper(): break

@@ -59,7 +59,10 @@ de Dofus, il reconstruit les données, monte la version de Karl et lance la publ
    camp et de classe se lisent dans les deux sens (`Ps=1` : Bontarien ; `Ps!1` : pas Bontarien).
 3. **Continuité** des chaînes et proximité des régions.
 4. **Un donjon, un passage** : les quêtes d'un même donjon sont rapprochées quand leurs prérequis et leurs
-   niveaux le permettent (la seconde avance, ou la première attend la seconde, à 10 niveaux au plus).
+   niveaux le permettent (la seconde avance, ou la première attend la seconde, à 10 niveaux au plus). Les quêtes
+   déjà rapprochées se déplacent ensemble. Un donjon compte pour une quête quand elle en demande le boss, ou un
+   objectif qui se fait à l'intérieur : texte comme « Sortie du Temple du Grand Ougah » ou « Trouver la statuette
+   cachée dans le Temple du Grand Ougah » (pas « devant », « près de »…), ou ligne de `donjons-manuels.csv`.
 
 Cas particuliers :
 
@@ -106,6 +109,16 @@ qu'elles rapportent, lancées par un objet rare…). Elles vont dans le guide de
 | raison | pourquoi elle sort de l'aventure |
 
 La construction signale (« À VÉRIFIER ») une quête listée qu'une quête de l'aventure exige quand même.
+
+**`donjons-manuels.csv`** : objectifs qui se font dans un donjon sans que le texte le dise. Le guide affiche
+la carte du donjon à la place de l'objectif, avec ses sous-étapes, et propose les autres quêtes du même donjon.
+
+| colonne | contenu |
+|---|---|
+| quete | nom ou numéro de la quête |
+| objectif | comme dans `sous-etapes.csv` |
+| donjon | nom ou numéro du donjon ; `-` : l'objectif ne se fait pas dans le donjon que son texte nomme |
+| raison | pourquoi |
 
 **`sous-etapes.csv`** : sous-étapes ajoutées à la main, une ligne par sous-étape.
 
