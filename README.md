@@ -112,7 +112,6 @@ chaque session, un résumé de ce que tu as accompli t'attend sur l'accueil.
 - **Clic à travers** : les clics passent au jeu.
 - **Ouvrir avec Dofus** : Karl s'ouvre quand Dofus démarre et se ferme avec lui. Il ne tourne
   pas pour rien : le petit programme qui attend Dofus consomme environ 1 Mo de mémoire.
-- **Flou derrière Karl** (Windows 11), qui s'efface avec le fond.
 - **L'Almanax du jour** sur l'accueil : l'offrande, le bonus, la quête d'offrande.
 - **Ton temps de jeu**, par session et par personnage.
 - **Six thèmes**, aux couleurs des Dofus primordiaux : Ébène, Ivoire, Émeraude, Pourpre,

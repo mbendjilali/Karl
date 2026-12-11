@@ -77,14 +77,12 @@ LA BARRE DU HAUT
   Elle se replie en une fine poignée quand la souris n'est pas dessus, et redescend quand
   la souris arrive en haut de la fenêtre ("Replier la barre" dans le menu ⋯).
   Menu ⋯ : thèmes (Ébène, Ivoire, Émeraude, Pourpre, Turquoise, Ocre), replier la barre,
-  flou derrière Karl, ouvrir avec Dofus, clic à travers, signaler ou suggérer, opacité,
+  ouvrir avec Dofus, clic à travers, signaler ou suggérer, opacité,
   version.
 
 OPACITÉ
   Les cadres suivent ton réglage, le fond entre eux est un peu plus transparent. Quand la
   souris quitte Karl depuis 2 secondes, le fond s'estompe encore un peu.
-  Flou derrière Karl (Windows 11) : le jeu est flouté derrière la fenêtre ; le flou s'en va
-  quand le fond s'estompe.
 
 OUVRIR AVEC DOFUS (menu ⋯)
   Un tout petit programme, KarlVeille.exe (environ 1 Mo de mémoire), démarre avec Windows

@@ -75,6 +75,28 @@
   body.jour .menu hr { border-top-color: rgba(0,0,0,.08); }
   body.jour .menu .check { border-color: rgba(0,0,0,.3); }
   body.jour .menu .on .check { background: #a08c66; border-color: #a08c66; }
+  /* ---- thème E : le vernis sur ce qui est actif, des rails pour les options, une carte pour le menu ---- */
+  @font-face { font-family: 'M PLUS Rounded 1c'; font-weight: 800; src: url('fonts/m-plus-rounded-1c-latin-800-normal.woff2') format('woff2'); }
+  body { --acc-lo: #5f5d58; --vernis: linear-gradient(180deg, color-mix(in srgb, var(--acc), #fff 45%) 0 48%, var(--acc) 52% 100%); }
+  body.jour { --acc: #a08c66; --acc-lo: #7a6a4a; } body.t-emeraude { --acc-lo: #4f8a12; } body.t-pourpre { --acc-lo: #7a2a18; }
+  body.t-turquoise { --acc-lo: #1d5452; } body.t-ocre { --acc-lo: #b07b14; }
+  .brand { font-family: 'M PLUS Rounded 1c', 'Rubik', sans-serif; font-weight: 800; }
+  .brand i, body.jour .brand i { width: 9px; height: 9px; background: var(--vernis); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
+  button.on, body.jour button.on { color: #1a1a18; background: var(--vernis); border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35), 0 2px 0 var(--acc-lo); }
+  .menu { border-radius: 12px; padding: 6px; }
+  .menu button { border-radius: 8px; }
+  .menu button.on, body.jour .menu button.on { color: #cfcfc8; background: transparent; border-radius: 8px; box-shadow: none; }
+  body.jour .menu button.on { color: #4a463d; }
+  .menu .check, body.jour .menu .check { width: 28px; height: 16px; border-radius: 99px; border: 0; background: rgba(255,255,255,.18); }
+  body.jour .menu .check { background: rgba(0,0,0,.16); }
+  .menu .check::after, .menu .on .check::after { content: ''; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border: 0; border-radius: 50%; transform: none;
+    background: linear-gradient(180deg, #fff 0 48%, #dcdcd6 52%); box-shadow: 0 1px 2px rgba(0,0,0,.35); transition: transform .2s; box-sizing: border-box; }
+  .menu .on .check, body.jour .menu .on .check { background: var(--acc); }
+  .menu .on .check::after { transform: translateX(12px); }
+  .menu .themes button.on, body.jour .menu .themes button.on, .menu .row button.on, body.jour .menu .row button.on { color: #1a1a18; background: var(--vernis); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35), 0 2px 0 var(--acc-lo); }
+  .toast { border-radius: 10px; padding: 6px 12px 6px 8px; display: flex; align-items: center; gap: 7px; background: var(--menu-bg); color: #e9e9e4; font-weight: 600; box-shadow: 0 6px 16px rgba(0,0,0,.4); }
+  .toast::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--vernis); flex: 0 0 auto; }
+  body.jour .toast { background: #fff; color: #2b2924; }
   #m-maj { display: none; background: rgba(var(--acc-rgb),.16); color: var(--acc); font-weight: 800; margin-bottom: 4px; }
   body.maj-pret #m-maj { display: flex; }
   #more { position: relative; }
@@ -132,7 +154,6 @@
   <button data-cmd="reload"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Recharger</button>
   <button data-cmd="avecdofus" id="m-dofus" title="L'overlay démarre avec Windows et s'affiche tout seul quand Dofus est lancé"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Ouvrir avec Dofus</span><i class="check"></i></button>
   <button data-cmd="replier" id="m-replier" title="La barre se replie quand la souris n'est pas dessus"><svg viewBox="0 0 24 24"><path d="M4 5h16M8 11l4-4 4 4M12 7v12"/></svg><span>Replier la barre</span><i class="check"></i></button>
-  <button data-cmd="flou" id="m-flou" title="Le jeu est flouté derrière Karl (Windows 11) ; le flou s'en va quand le fond s'estompe"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" stroke-dasharray="2 2.4"/><circle cx="12" cy="12" r="3"/></svg><span>Flou derrière Karl</span><i class="check"></i></button>
   <button data-cmd="contribuer" title="Signaler une erreur, suggérer un ajout, signaler un bug"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v3M12 13.5v.5"/></svg>Signaler ou suggérer</button>
   <button data-cmd="through" id="m-through"><svg viewBox="0 0 24 24"><path d="M5 3l12 6-5 2 4 7-2 1-4-7-4 4z"/></svg>Clic à travers (Ctrl+Alt+T)</button>
   <hr>

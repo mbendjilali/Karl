@@ -448,7 +448,7 @@ body.jour .boss-lbl, body.jour .boss-note { color: #a8661f; }
 .fete-repli { position: absolute; width: 90px; height: 90px; fill: none; stroke: var(--accent-txt); stroke-width: 1.4; }
 .fete-oeuf:has(.fete-icone:not(.sans-image)) .fete-repli { display: none; }
 
-/* ---- transparence en couches : le fond est 5 points plus transparent que les cadres ----
+/* ---- transparence en couches : le fond est 8 points plus transparent que les cadres ----
    Le fond de la page est une couche à part (body::before) dont Karl règle l'opacité (--a-fond) ;
    chaque cadre a un socle opaque (::after, sous son contenu) pour ne pas laisser voir à travers. */
 html, body { background: transparent !important; background-image: none !important; }
@@ -701,3 +701,40 @@ body.jour .copie-ok { background: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.15); 
   background: linear-gradient(180deg, #fff 0 48%, #dcdcd6 52%); box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .2s; }
 .interrupteur.on .interrupteur-pastille { background: var(--accent); }
 .interrupteur.on .interrupteur-pastille::after { transform: translateX(18px); }
+
+/* ---- thème E, deuxième passage : l'accueil, les listes, les fêtes et les cartes restées dans l'ancien style ---- */
+/* les noms des cartes et des quêtes : la police arrondie, comme les titres */
+.ligne-nom, .tuile-nom, .perso-nom, .groupe-succes > summary, .modale-tete { font-family: var(--police-titre); font-weight: 700; }
+/* icônes de carte (Mon aventure, guides thématiques, succès…) : dans une pastille carrée, comme les objectifs */
+.ligne > svg.ico, .carte-prog > svg.ico, .jalon > svg.ico, .sur-icone svg.ico { width: 20px; height: 20px; padding: 6px; box-sizing: content-box; border-radius: 8px;
+  background: rgba(var(--accent-rgb),.18); stroke: var(--accent); stroke-width: 2; }
+/* petites jauges : la gélule rayée de l'en-tête, en plus fin */
+.ligne .mini-jauge, .carte-prog .mini-jauge, .chapitre .mini-jauge, .tuile .mini-jauge { height: 4px; bottom: 5px; border-radius: 99px; background: rgba(var(--ink),.1); }
+.mini-jauge i, .jauge i, .ligne .mini-jauge i, .carte-prog .mini-jauge i, .chapitre .mini-jauge i, .tuile .mini-jauge i { border-radius: 99px;
+  background: repeating-linear-gradient(135deg, rgba(255,255,255,.25) 0 4px, transparent 4px 8px), var(--accent); }
+/* plus de dégradés de surface : des aplats */
+.carte-prog { background: rgba(var(--accent-rgb),.13); border-color: rgba(var(--accent-rgb),.3); }
+.carte-prog:hover { background: rgba(var(--accent-rgb),.18); }
+.chapitre.ouvert { background: rgba(var(--accent-rgb),.12); }
+.puce.dofus, .puce.butin { background: rgba(var(--accent-rgb),.2); }
+.session { background: rgba(var(--accent-rgb),.1); }
+.en-cours { background: rgba(var(--accent-rgb),.1); }
+.donjon { background: rgba(224,163,90,.1); }
+.prep-donjon { background: rgba(224,163,90,.08); }
+.groupe-succes > summary, .perso { border-radius: 10px; box-shadow: var(--ombre-carte); }
+.modale { border-radius: 16px; }
+/* Dofus obtenu : un anneau d'accent sur la tuile */
+.tuile.fini { background: rgba(var(--accent-rgb),.12); box-shadow: inset 0 0 0 2px rgba(var(--accent-rgb),.6), var(--ombre-carte); }
+/* bannière de succès : vernie, comme les boutons */
+.banniere { background: var(--vernis); color: #1a1a18; text-shadow: 0 1px 0 rgba(255,255,255,.45);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.4), 0 4px 0 var(--lo), 0 10px 24px -6px rgba(0,0,0,.5); }
+.bouton.danger { background: linear-gradient(180deg, #ec8a82 0 48%, #c4403a 52% 100%); color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.3); box-shadow: inset 0 0 0 2px rgba(255,255,255,.3), 0 4px 0 #8f2a25; }
+/* champ de recherche : plat, cerclé, l'anneau d'accent au focus */
+.recherche { border: 0; box-shadow: inset 0 0 0 2px rgba(var(--ink),.12); }
+.recherche:focus { box-shadow: 0 0 0 2px var(--fond-uni), 0 0 0 4px var(--accent); }
+/* le rond d'une quête faite dans les listes reste une pastille, aux couleurs du vernis */
+.faite .rond { background: var(--vernis); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.45); border-color: transparent; }
+.faite .rond::after { border-color: #fff; }
+/* surtitres et étiquettes : comme les intitulés, sans capitales espacées */
+.sur { font-family: var(--police-titre); font-weight: 800; font-size: 12px; letter-spacing: .2px; text-transform: none; color: rgba(var(--ink),.55); }
+.sources-lbl { font-family: var(--police-titre); text-transform: none; letter-spacing: .2px; }

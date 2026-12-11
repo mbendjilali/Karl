@@ -58,7 +58,6 @@ window.overlay.onState((s) => {
   $('m-through').classList.toggle('on', s.clickThrough);
   $('m-dofus').classList.toggle('on', !!s.avecDofus);
   $('m-replier').classList.toggle('on', !!s.replier);
-  $('m-flou').classList.toggle('on', !!s.flou);
   // la barre se redéploie : on rejoue la glissade
   if (document.body.classList.contains('repliee') && !s.repliee) { const b = document.querySelector('.bar'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }
   document.body.classList.toggle('repliee', !!s.repliee);
@@ -78,6 +77,6 @@ window.overlay.onState((s) => {
     m.etat === 'pret' ? `${v} · v${m.version} prête` :
     m.etat === 'ajour' ? v + ' · à jour' :
     m.etat === 'erreur' ? v + ' · mise à jour indisponible' : v + ' · vérifier les mises à jour';
-  document.querySelectorAll('#m-theme [data-theme]').forEach((b) => b.classList.toggle('on', b.dataset.theme === (s.theme || 'nuit')));
+  document.querySelectorAll('#m-theme [data-theme]').forEach((b) => b.classList.toggle('on', b.dataset.theme === (s.theme || 'emeraude')));
 });
 send('ready');
