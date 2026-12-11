@@ -64,6 +64,9 @@ Cas particuliers :
   une carte « Lancer » en arrivant dans la région, la quête se rend plus tard.
 - **Quêtes longues** (étapes dont le niveau conseillé monte de 20 niveaux ou plus) : lancées
   tôt, rendues au niveau de leur dernière étape.
+- **Quêtes à attendre** (objets lâchés pendant la quête par des Dopeuls, qu'on ne combat qu'une
+  fois par jour) : lancées au niveau où elles deviennent faisables, rendues un chapitre plus tard
+  (+20 niveaux), et leur suite avec elles.
 - **Quêtes exclusives** (le jeu interdit l'une si l'autre est faite) : le chemin garde l'une et
   propose l'autre en remplacement (`alt`). Les quêtes qui n'existent que par l'une d'elles sont
   rattachées à leur branche (`branche`), et le guide n'affiche que la suite de la branche prise.

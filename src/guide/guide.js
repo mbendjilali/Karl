@@ -587,9 +587,10 @@ function carteLancer(d) {
   const bouton = h('button', { class: 'bouton-lancer', title: 'Je l’ai lancée', onclick: (e) => { e.stopPropagation(); lancer(d, true); } }, '▶');
   return h('div', { class: 'ligne lancer', onclick: () => go('#/q/' + d) }, bouton,
     h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom' }, h('span', { class: 'puce butin', text: 'Lancer' }), q.nom),
-      h('div', { class: 'ligne-sous', text: q.longue ? `${q.debut[0] ? q.debut[0].npc + ' · ' : ''}Quête longue : commence-la maintenant, tu la termineras vers le niveau ${q.longue[1]}`
+      h('div', { class: 'ligne-sous', text: q.attente ? `${q.debut[0] ? q.debut[0].npc + ' · ' : ''}Ses objets tombent sur les Dopeuls, un combat par jour : lance-la maintenant, tu la rendras plus tard`
+        : q.longue ? `${q.debut[0] ? q.debut[0].npc + ' · ' : ''}Quête longue : commence-la maintenant, tu la termineras vers le niveau ${q.longue[1]}`
         : `${q.debut[0] ? q.debut[0].npc + ' · ' : ''}${q.chasse ? 'Tu vaincras' : 'Tu ramasseras'} ${objetsButin(q).join(', ')} en faisant la suite` })),
-    h('div', { class: 'ligne-droite', text: 'niv ' + (q.longue ? q.longue[0] : chemin().niv.get(d)) }));
+    h('div', { class: 'ligne-droite', text: 'niv ' + (q.attente ? q.attente.niv : q.longue ? q.longue[0] : chemin().niv.get(d)) }));
 }
 function lancer(d, oui) {
   if (oui) prog.lances[d] = true; else delete prog.lances[d];
@@ -1056,6 +1057,10 @@ function quete(id) {
       return h('p', { class: 'meta' }, h('a', { title: 'Voir dans le guide', onclick: () => { prog.guideActif = cle; go(lienGuide(cle) + '/' + id); }, text: `${g.nom} · quête ${l.indexOf(id) + 1} / ${l.length}` }),
         (chemin().apres.get(id) || []).length ? h('span', { class: 'ok', text: ' · débloque ' + chemin().apres.get(id).map((j) => j.nom).join(', ') }) : null);
     })(),
+    q.attente && !estFaite(id) ? h('div', { class: 'butin-info' + (prog.lances[id] ? ' lancee' : '') },
+      h('div', {}, h('b', { text: prog.lances[id] ? 'Quête lancée : à rendre plus tard' : 'Quête à lancer tôt' }),
+        h('span', { class: 'obj-lieu', text: `Ses objets tombent sur ${q.attente.monstres} Dopeuls, seulement quand elle est en cours, et chaque Dopeul ne se combat qu’une fois par jour : il faut souvent plusieurs jours. Lance-la tôt, combats les Dopeuls au fil de tes journées, et continue ton aventure en attendant : Karl te la fera rendre un chapitre plus tard, avec sa suite.` })),
+      h('button', { class: 'bouton discret', onclick: () => lancer(id, !prog.lances[id]) }, prog.lances[id] ? 'Pas encore lancée' : 'Marquer comme lancée')) :
     q.longue && !estFaite(id) ? h('div', { class: 'butin-info' + (prog.lances[id] ? ' lancee' : '') },
       h('div', {}, h('b', { text: prog.lances[id] ? 'Quête longue lancée' : 'Quête longue' }),
         h('span', { class: 'obj-lieu', text: `Elle se commence au niveau ${q.longue[0]} et ses dernières étapes demandent le niveau ${q.longue[1]} : avance-la au fil de ta progression.` })),

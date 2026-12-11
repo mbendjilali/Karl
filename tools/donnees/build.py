@@ -175,6 +175,9 @@ if os.path.exists(_f):
             for o in e['obj']:
                 if 'sous' in o: o['sous'].sort(key=lambda z:z.pop('ordre'))
     print(f'sous-étapes : {ok} ajoutées sur {len(lignes)} lignes', file=sys.stderr)
+# quêtes à attendre (objets lâchés par les Dopeuls, un combat par jour) : niveau de départ, monstres
+for qid, ms in PR.ATTENTE.items():
+    if qid in quetes: quetes[qid]['attente'] = {'niv': max(1, quetes[qid]['niv'], quetes[qid]['nivMin']), 'monstres': len(ms)}
 # quêtes longues : niveau de départ et niveau de la dernière étape
 for qid, fin in PR.LONGUES.items():
     if qid in quetes: quetes[qid]['longue'] = [max(1, quetes[qid]['niv'], quetes[qid]['nivMin']), fin]

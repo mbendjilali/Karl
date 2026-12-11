@@ -34,6 +34,15 @@ LONGUES = {}
 for _qid, _q in Q.items():
     _lv = _niveaux_etapes(_q)
     if _lv and len(set(_lv)) > 1 and max(_lv) - max(1, _q['levelMin']) >= 20: LONGUES[_qid] = max(_lv)
+# quêtes à attendre : leurs objets ne tombent que sur des monstres qu'on ne combat qu'une fois par jour
+# (les Dopeuls), pendant la quête. On les lance tôt et on les rend un chapitre plus tard, avec leur suite.
+ATTENTE_NIVEAUX = 20
+ATTENTE = {}                    # quête -> monstres concernés
+for _m in table('monsters').values():
+    if not T(_m['nameId']).startswith('Dopeul'): continue
+    for _d in _m.get('drops', {}).get('Array', []):
+        for _qa in re.findall(r'Qa=(\d+)', _d.get('criterions') or ''):
+            if int(_qa) in Q: ATTENTE.setdefault(int(_qa), set()).add(T(_m['nameId']))
 HORS_GUIDE = {6}                # Avis de recherche : pas un guide, sauf si un Dofus en a besoin
 EXCLUS = SAISON | HORS_GUIDE
 SORTIE_INCARNAM = 2004          # « Destination Astrub » : on quitte Incarnam
@@ -287,7 +296,7 @@ def construire(camp, classe, ordre_choisi=0, base_ids=None):
     def niv_depart(qid):
         q = Q[qid]; return max(1, q['levelMin'], besoin[qid][1])
     def niveau(qid):
-        return max(niv_depart(qid), LONGUES.get(qid, 0))
+        return max(niv_depart(qid), LONGUES.get(qid, 0), min(200, niv_depart(qid) + ATTENTE_NIVEAUX) if qid in ATTENTE else 0)
     # niveau effectif : jamais avant celui de ses prérequis
     neff = {}
     def eff(qid, pile=()):
@@ -334,11 +343,11 @@ def construire(camp, classe, ordre_choisi=0, base_ids=None):
             if y not in BUTIN and pos[y] and pos[y][3] == a and neff[y] >= niveau(d) and all(r in set(ordre[:j]) or r not in chemin for r in req):
                 lancer[d] = y; break
     # quêtes longues : « Lancer » à la première quête du chemin de leur niveau de départ
-    for d in [x for x in ordre if x in LONGUES and x not in lancer]:
+    for d in [x for x in ordre if (x in LONGUES or x in ATTENTE) and x not in lancer]:
         i = ordre.index(d); req = besoin[d][0]
         for j in range(i):
             y = ordre[j]
-            if y not in BUTIN and y not in LONGUES and neff[y] >= niv_depart(d) and all(r in set(ordre[:j]) or r not in chemin for r in req):
+            if y not in BUTIN and y not in LONGUES and y not in ATTENTE and neff[y] >= niv_depart(d) and all(r in set(ordre[:j]) or r not in chemin for r in req):
                 lancer[d] = y; break
     chapitres = [{'de': lo, 'a': hi, 'quetes': [x for x in ordre if lo <= neff[x] <= hi]} for (lo, hi) in TRANCHES]
     reste = [x for x in chemin if x not in places]  # cycles éventuels
