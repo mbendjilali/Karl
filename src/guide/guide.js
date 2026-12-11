@@ -141,6 +141,9 @@ function faireAvecPrerequis(id) {
   if (n > 1) annonce(n === 2 ? '1 prérequis coché aussi' : `${n - 1} prérequis cochés aussi`);
 }
 let tAnnonce = null;
+// interrupteur : libellé fixe, une pastille allumée quand il est actif
+const interrupteur = (txt, on, clic, titre) => h('button', { class: 'interrupteur' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', title: titre || null, onclick: clic },
+  h('i', { class: 'interrupteur-pastille' }), txt);
 function annonce(txt) {
   const t = $('copie-ok'); t.textContent = txt; t.classList.add('vu');
   clearTimeout(tAnnonce); tAnnonce = setTimeout(() => t.classList.remove('vu'), 1600);
@@ -530,9 +533,8 @@ function guidePage(cle, focus) {
       h('button', { class: 'bouton discret preparer', onclick: () => go('#/preparer/' + encodeURIComponent(cle)) }, SVG(SAC), 'Préparer ce chapitre')) : h('div', { class: 'vide', text: 'Toutes les quêtes de ce guide sont faites. Bravo !' }),
     bandeauEnCours(ids),
     h('div', { class: 'filtre' },
-      g.type === 'progression' ? h('button', { class: 'interrupteur', onclick: () => { essentielSeul = !essentielSeul; rendre(); } },
-        essentielSeul ? `Tout le chemin (${tous.length})` : `Seulement les quêtes des Dofus`) : null,
-      h('button', { class: 'interrupteur', onclick: () => { prog.masquerFaites = !prog.masquerFaites; sauver(); rendre(); } }, masquer ? `Afficher les terminées (${faites})` : 'Masquer les terminées')),
+      g.type === 'progression' ? interrupteur('Quêtes des Dofus', essentielSeul, () => { essentielSeul = !essentielSeul; rendre(); }, essentielSeul ? `Le chemin complet compte ${tous.length} quêtes` : 'Ne garder que les quêtes qui mènent aux Dofus') : null,
+      interrupteur('Masquer les terminées', masquer, () => { prog.masquerFaites = !prog.masquerFaites; sauver(); rendre(); }, masquer ? `${faites} quêtes terminées masquées` : null)),
     h('div', { class: 'liste' }, blocs),
     h('p', { class: 'credit', style: 'margin-top:14px;text-align:center', text: 'Ordre calculé par Karl : prérequis du jeu, niveaux, puis proximité. Données © Ankama Games.' })));
   if (focus) {   // le repère sert une fois : l'adresse redevient celle du guide, ses chapitres se replient normalement
@@ -1061,8 +1063,7 @@ function categorie(id) {
     h('div', { class: 'jauge' }, h('i', { style: `width:${(100 * faites / Math.max(1, ids.length)).toFixed(1)}%` }))]);
   const visibles = prog.masquerFaites ? ids.filter((x) => !estFaite(x)) : ids;
   page(h('div', {},
-    h('div', { class: 'filtre' }, h('button', { class: 'interrupteur', onclick: () => { prog.masquerFaites = !prog.masquerFaites; sauver(); rendre(); } },
-      prog.masquerFaites ? `Afficher les terminées (${faites})` : 'Masquer les terminées')),
+    h('div', { class: 'filtre' }, interrupteur('Masquer les terminées', !!prog.masquerFaites, () => { prog.masquerFaites = !prog.masquerFaites; sauver(); rendre(); }, prog.masquerFaites ? `${faites} quêtes terminées masquées` : null)),
     visibles.length ? h('div', { class: 'liste' }, visibles.map((x) => ligneQuete(x, false))) : h('div', { class: 'vide', text: 'Toutes les quêtes de cette catégorie sont terminées.' })));
 }
 
@@ -1077,7 +1078,7 @@ function quete(id) {
   const gNav = [prog.guideActif, ...D.progression.guides.map((g) => g.cle)].find((k) => k && guideDe(k) && idsGuide(k).includes(id));
   const lNav = gNav ? idsGuide(gNav) : [], iNav = lNav.indexOf(id);
   const fleche = (sens, cible) => h('button', { class: 'nav-quete', disabled: cible ? null : 'disabled', title: cible ? (sens < 0 ? 'Quête précédente : ' : 'Quête suivante : ') + D.quetes[cible].nom : '',
-    onclick: () => { if (!cible) return; prog.guideActif = gNav; go('#/q/' + cible, true); } }, sens < 0 ? '‹' : '›');
+    onclick: () => { if (!cible) return; prog.guideActif = gNav; go('#/q/' + cible, true); } }, SVG(sens < 0 ? '<path d="M14.5 5.5L8 12l6.5 6.5"/>' : '<path d="M9.5 5.5L16 12l-6.5 6.5"/>'));
   haut([h('div', { class: 'haut-ligne' }, gNav ? fleche(-1, lNav[iNav - 1]) : null,
     h('div', { class: 'haut-mid' }, h('div', { class: 'haut-titre titre-quete', text: q.nom }), compte),
     gNav ? fleche(1, lNav[iNav + 1]) : null), h('div', { class: 'jauge' }, jauge)]);
@@ -1108,10 +1109,10 @@ function quete(id) {
     const su = D.progression.succes.find((x) => x.id === c.id);
     return h('div', { class: 'cond' }, 'Succès ', su ? h('a', { onclick: () => go('#/succes/' + c.id), text: c.nom }) : h('b', { text: c.nom }));
   }))));
-  // ce qu'il faut réunir : un résumé (recettes et sources sont sous chaque objectif), dès deux objets
+  // ce qu'il faut réunir : un résumé (recettes et sources sont sous chaque objectif), dès le premier objet
   const prep = aReunirQuete(id, 2, true);
-  if (prep.length > 1 && !estFaite(id)) infos.push(h('div', {}, h('details', { class: 'a-reunir', open: 'open', onclick: (e) => e.stopPropagation() },
-    h('summary', { class: 'libelle', text: `À réunir avant de partir · ${prep.length} objets` }), h('div', { class: 'infos-val recompenses' }, prep))));
+  if (prep.length && !estFaite(id)) infos.push(h('div', {}, h('details', { class: 'a-reunir', open: 'open', onclick: (e) => e.stopPropagation() },
+    h('summary', { class: 'libelle', text: `À réunir avant de partir · ${prep.length} objet${prep.length > 1 ? 's' : ''}` }), h('div', { class: 'infos-val recompenses' }, prep))));
   if (q.recompenses && q.recompenses.length) infos.push(h('div', {}, h('p', { class: 'libelle', text: 'Récompenses' }),
     h('div', { class: 'infos-val recompenses' }, q.recompenses.map(([n, nom, ic]) => h('span', { class: 'recompense' }, iconeItem(ic, 'ico-mini'), n > 1 ? `${n} × ${nom}` : nom)))));
   const altDe = chemin() ? (chemin().alt.get(id) || []).filter((x) => D.quetes[x]) : [];
@@ -1127,7 +1128,8 @@ function quete(id) {
   const fabriquesIci = new Set(q.etapes.flatMap((e) => e.obj.filter((o) => o.t === 17).map((o) => o.iid)));
   const recette = (o) => (o.t !== 17 && fabriquesIci.has(o.iid)) ? null : blocRecette(o.iid, o.n);   // déjà détaillée sur « Fabriquer »
   // où trouver un objet à apporter : récolte, puis butin (meilleurs taux d'abord)
-  const ouTrouver = (o) => (fabriquesIci.has(o.iid) || (D.recettes && D.recettes[o.iid])) ? null : blocSources(o.iid);
+  const ouTrouver = (o) => (fabriquesIci.has(o.iid) || (D.recettes && D.recettes[o.iid])) ? null : blocSources(o.iid)
+    || ((o.t === 2 || o.t === 3) && !o.oq && !(q.donnes || []).includes(o.iid) ? h('div', { class: 'sources' }, h('span', { class: 'sources-lbl', text: 'Ailleurs' }), ' Achat, élevage… (pas de source dans les données du jeu)') : null);
   const carteDonjon = (o) => {
     const d = o.donjon && D.donjons && D.donjons[o.donjon];
     if (!d) return null;

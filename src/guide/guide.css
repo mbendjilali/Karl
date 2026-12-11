@@ -541,3 +541,64 @@ body.t-ocre { --sceau: #f7f0dc; --sceau-trait: #9a6c16; --sceau-bord: rgba(120,8
   color: var(--accent-txt); font-size: 20px; font-weight: 800; line-height: 1; display: grid; place-items: center; cursor: pointer; padding: 0 0 2px; }
 .nav-quete:hover:not([disabled]) { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); }
 .nav-quete[disabled] { opacity: .25; cursor: default; }
+
+/* ---- finitions des thèmes ---- */
+/* flèches ‹ › de la page d'une quête : un chevron dessiné, centré, dans un cercle d'accent */
+.nav-quete { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; color: var(--accent-txt);
+  border: 1.5px solid rgba(var(--accent-rgb),.6); background: radial-gradient(circle at 50% 30%, rgba(var(--accent-rgb),.32), rgba(var(--accent-rgb),.08) 75%);
+  box-shadow: 0 0 0 3px rgba(var(--halo-rgb),.10), 0 4px 12px -4px rgba(var(--accent-rgb),.7); transition: transform .15s, background .2s, box-shadow .2s; }
+.nav-quete .ico { width: 20px; height: 20px; display: block; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav-quete:hover:not([disabled]) { transform: scale(1.07); background: radial-gradient(circle at 50% 30%, var(--hi), var(--accent) 60%, var(--lo)); color: var(--sur-accent);
+  box-shadow: 0 0 0 4px rgba(var(--halo-rgb),.16), 0 6px 16px -4px rgba(var(--accent-rgb),.9); }
+.nav-quete:active:not([disabled]) { transform: scale(.95); }
+.nav-quete[disabled] { opacity: .2; box-shadow: none; }
+
+/* sceau de validation : un jeton d'or bombé, gravé d'un anneau, qui accroche la lumière */
+:root { --sceau-clair: #fff4bf; --sceau-fonce: #9c6a0b; }
+body.t-ocre { --sceau-clair: #ffffff; --sceau-fonce: #c9b68a; }
+.cloture.pret .cloture-rond, .cloture.deja .cloture-rond { overflow: hidden; border: 0;
+  background: radial-gradient(circle at 33% 27%, var(--sceau-clair) 0 7%, var(--sceau) 45%, var(--sceau-fonce) 100%);
+  box-shadow: inset 0 -3px 6px rgba(0,0,0,.28), inset 0 2px 3px rgba(255,255,255,.45), 0 0 0 1.5px var(--sceau-bord), 0 3px 8px rgba(0,0,0,.35), 0 0 16px rgba(255,205,80,.35); }
+.cloture.pret .cloture-rond::before, .cloture.deja .cloture-rond::before { content: ''; position: absolute; inset: 4px; border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,.38); border-bottom-color: rgba(0,0,0,.18); border-right-color: rgba(0,0,0,.12); }
+.cloture.pret .cloture-rond::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.8) 50%, transparent 62%);
+  background-size: 300% 100%; animation: eclat-jeton 3.2s ease-in-out infinite; }
+.cloture.pret .cloture-coche, .cloture.deja .cloture-coche { position: relative; z-index: 1; stroke: var(--sceau-trait); stroke-width: 3; filter: drop-shadow(0 1px 0 rgba(255,255,255,.5)); }
+.cloture.deja .cloture-rond { filter: saturate(.75); }
+@keyframes eclat-jeton { 0%, 55% { background-position: 120% 0; } 100% { background-position: -20% 0; } }
+/* rond d'une quête faite dans les listes : un petit jeton aux couleurs du thème */
+.faite .rond { background: radial-gradient(circle at 35% 28%, var(--hi), var(--accent) 55%, var(--lo)); border-color: transparent;
+  box-shadow: inset 0 -1.5px 2px rgba(0,0,0,.25), inset 0 1px 1px rgba(255,255,255,.4), 0 1px 3px rgba(0,0,0,.3); }
+
+/* notification (copie de position, quête lancée…) : une carte qui flotte, une pastille cochée */
+.copie-ok { z-index: 60; bottom: 20px; display: inline-flex; align-items: center; gap: 9px; padding: 7px 15px 7px 8px; border-radius: 14px;
+  background: var(--barre); color: rgb(var(--ink)); font-size: 13px; font-weight: 700;
+  border: 1px solid rgba(var(--accent-rgb),.5); box-shadow: 0 14px 30px -10px rgba(0,0,0,.65), 0 0 0 4px rgba(var(--halo-rgb),.08);
+  backdrop-filter: blur(10px); transform: translate(-50%, 14px) scale(.96); transition: opacity .18s, transform .22s cubic-bezier(.2,.9,.3,1.3); }
+.copie-ok.vu { transform: translate(-50%, 0) scale(1); }
+.copie-ok::before { content: ''; flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, var(--hi), var(--accent) 55%, var(--lo)); box-shadow: inset 0 -1.5px 2px rgba(0,0,0,.25), 0 0 8px rgba(var(--accent-rgb),.5); }
+.copie-ok::after { content: ''; position: absolute; left: 18px; top: 50%; width: 4px; height: 8px; border: solid var(--sur-accent); border-width: 0 2.2px 2.2px 0;
+  transform: translate(-50%, -62%) rotate(45deg); }
+
+/* bandeau « En cours » : un cadre d'accent, une pastille qui respire, des quêtes en jetons */
+.en-cours { padding: 8px 10px 8px 12px; border: 1px solid rgba(var(--accent-rgb),.3);
+  background: linear-gradient(135deg, rgba(var(--accent-rgb),.15), rgba(var(--halo-rgb),.05) 70%); }
+.en-cours .libelle { display: inline-flex; align-items: center; gap: 6px; color: var(--accent-txt); }
+.en-cours .libelle::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 rgba(var(--accent-rgb),.6); animation: respire 2s ease-out infinite; }
+.en-cours-q { background: rgba(var(--ink),.06); border: 1px solid rgba(var(--accent-rgb),.38); transition: background .15s, border-color .15s; }
+.en-cours-q:hover { background: rgba(var(--accent-rgb),.18); border-color: var(--accent); }
+@keyframes respire { 0% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb),.6); } 70%, 100% { box-shadow: 0 0 0 6px rgba(var(--accent-rgb),0); } }
+
+/* interrupteurs (Quêtes des Dofus, Masquer les terminées) : des pastilles à bascule */
+.filtre { justify-content: center; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.interrupteur { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; padding: 5px 12px 5px 7px; border-radius: 99px;
+  border: 1px solid rgba(var(--ink),.14); background: rgba(var(--ink),.05); color: rgba(var(--ink),.72); font-size: 12.5px; transition: background .15s, border-color .15s, color .15s; }
+.interrupteur:hover { color: rgb(var(--ink)); border-color: rgba(var(--accent-rgb),.5); }
+.interrupteur-pastille { position: relative; flex: 0 0 auto; width: 24px; height: 14px; border-radius: 99px; background: rgba(var(--ink),.2); transition: background .2s; }
+.interrupteur-pastille::after { content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: rgba(var(--ink),.75);
+  box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .2s, background .2s; }
+.interrupteur.on { color: var(--accent-txt); border-color: rgba(var(--accent-rgb),.6); background: rgba(var(--accent-rgb),.15); }
+.interrupteur.on .interrupteur-pastille { background: radial-gradient(circle at 35% 30%, var(--hi), var(--accent) 60%, var(--lo)); }
+.interrupteur.on .interrupteur-pastille::after { transform: translateX(10px); background: var(--sur-accent); }
+@media (prefers-reduced-motion: reduce) { .cloture.pret .cloture-rond::after, .en-cours .libelle::before { animation: none; } }
