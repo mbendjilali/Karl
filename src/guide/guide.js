@@ -128,7 +128,8 @@ function carteSession() {
       h('div', {}, h('b', { text: se.quetes.length }), h('small', { text: se.quetes.length > 1 ? 'quêtes' : 'quête' })),
       h('div', {}, h('b', { text: (se.succes || []).length }), h('small', { text: (se.succes || []).length > 1 ? 'succès' : 'succès' })),
       h('div', {}, h('b', { text: dofus.length }), h('small', { text: 'Dofus' })),
-      se.duree ? h('div', {}, h('b', { text: duree(se.duree) }), h('small', { text: 'de jeu' })) : null),
+      se.duree ? h('div', {}, ...(() => { const [n, u] = duree(se.duree).split(/ (?=min$)/);   // « min » va avec « de jeu »
+        return [h('b', { text: n }), h('small', { text: (u ? u + ' ' : '') + 'de jeu' })]; })()) : null),
     dofus.length ? h('p', { class: 'session-dofus', text: 'Dofus réunis : ' + dofus.join(', ') }) : null,
     guidesTouches.map(([g, pc]) => h('div', { class: 'session-guide', onclick: () => go(lienGuide(g.cle)) }, iconeItem(g.icone, 'ico-mini'), h('span', { text: g.nom }),
       h('div', { class: 'mini-jauge' }, h('i', { style: `width:${pc}%` })), h('b', { text: pc + ' %' }))));

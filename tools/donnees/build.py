@@ -193,6 +193,35 @@ if os.path.exists(_f):
             for o in e['obj']:
                 if 'sous' in o: o['sous'].sort(key=lambda z:z.pop('ordre'))
     print(f'sous-étapes : {ok} ajoutées sur {len(lignes)} lignes', file=sys.stderr)
+# PNJ sans position : l'objectif n'a pas de carte dans les données du jeu. On reprend la position du même PNJ
+# ailleurs dans le jeu (début de quête, autre objectif), sinon celle des sous-étapes qui le nomment, seulement
+# si elle est unique. Un objectif qui a déjà des sous-étapes situées garde les siennes (PNJ qui se déplace).
+_vu={}; _sous={}
+for q in quetes.values():
+    for d in q['debut']:
+        if d.get('pos'): _vu.setdefault(d['npc'],set()).add((*d['pos'],d['lieu']))
+    for e in q['etapes']:
+        for o in e['obj']:
+            if o.get('npc') and o.get('pos'): _vu.setdefault(o['npc'],set()).add((*o['pos'],o['lieu']))
+_noms={_norm(n):n for n in _vu.keys()|{o['npc'] for q in quetes.values() for e in q['etapes'] for o in e['obj'] if o.get('npc')} if len(_norm(n))>=4}
+for q in quetes.values():
+    for e in q['etapes']:
+        for o in e['obj']:
+            for se in o.get('sous',[]):
+                if not se.get('pos'): continue
+                t=' '+_norm(se['txt'])+' '
+                cites=[k for k in _noms if ' '+k+' ' in t]
+                cites=[_noms[k] for k in cites if not any(k!=j and ' '+k+' ' in ' '+j+' ' for j in cites)]   # le nom le plus long
+                if len(cites)==1: _sous.setdefault(cites[0],set()).add((*se['pos'],se.get('lieu','')))
+_places=0
+for q in quetes.values():
+    for e in q['etapes']:
+        for o in e['obj']:
+            if not o.get('npc') or o.get('pos') or any(se.get('pos') for se in o.get('sous',[])): continue
+            p=_vu.get(o['npc']) or _sous.get(o['npc'])
+            if p and len({c[:2] for c in p})==1:
+                x,y,l=next(iter(p)); o['pos']=[x,y]; o['lieu']=l or zone_coords(x,y); _places+=1
+print(f'PNJ : {_places} positions reprises d\'ailleurs', file=sys.stderr)
 # quêtes à attendre (objets lâchés par les Dopeuls, un combat par jour) : niveau de départ, monstres
 for qid, ms in PR.ATTENTE.items():
     if qid in quetes: quetes[qid]['attente'] = {'niv': max(1, quetes[qid]['niv'], quetes[qid]['nivMin']), 'monstres': len(ms)}

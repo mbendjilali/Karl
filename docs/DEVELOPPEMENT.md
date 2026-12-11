@@ -120,6 +120,8 @@ La construction signale (« À VÉRIFIER ») une quête listée qu'une quête de
 | source | facultative : d'où vient l'information (« vu en jeu »…) |
 
 La construction signale chaque ligne qu'elle ne comprend pas (« SOUS-ÉTAPES ligne n : … »).
+Un PNJ dont l'objectif n'a pas de carte dans les données du jeu prend la position du même PNJ ailleurs dans
+le jeu, sinon celle d'une sous-étape qui le nomme seul, à condition qu'elle soit unique.
 Dans Karl, chaque sous-étape se coche ; toutes cochées, l'objectif l'est aussi ;
 `Ctrl+Alt+C` copie la position de la prochaine.
 
