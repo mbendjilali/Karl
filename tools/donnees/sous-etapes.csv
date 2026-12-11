@@ -11,11 +11,9 @@ L'amour perdu de Nabur,Trouver Maître Nabur,1,Partir sur la map du dessus,-3,24
 Naissance d'une vocation,Trouver le Dark Vlad,1,Trouver Dark Vlad,-4,-9,
 Comment perdre ses plumes,Entrer dans le laboratoire secret,1,Récupérer un Oeuf Surprenant,9,21,
 Le disparu de Sufokia,Taverne de Sufokia,1,Cliquer sur le tonneau,11,24,
-C'est dans la boîte,Rejoindre l'avant-poste des Voyageurs et se renseigner sur Olivie Frange,1,Savoir ce,1,6,
 Plongeon et dragon,#1,1,Commencer par vaincre le Dragon Cochon dans son donjon,-1,33,Donjon
 On dirait le Sud,Obtenir la bénédiction de Pytch,1,Aller au Sud,1,34,
 Autel du Nord,#6,1,Tourner la planche cloutée de l'automate,-25,-6,
-Autel du Nord,Ramener le premier automate à Nobir,1,Indiquer lui,-26,0,
 Une âme en colère,Capturer un Goémus,1,Essayer de capturer Verak,11,-28,
 Une âme en colère,Capturer une Kelpe,1,Se rendre en,11,-5,
 Une âme en colère,Capturer un Cyanog,1,Se rendre en,-33,-12,
@@ -60,7 +58,6 @@ Le jour des assassins,Parler à Doktari,2,Cliquer sur le trou au pied du tronc d
 L'épée du rocher,Vaincre un craqueleur de verre dans la Montagne des Craqueleurs,1,Parler au Craqueleur de verre et le combattre,-6,-7,
 L'épée du rocher,Vaincre un craqueleur de verre dans la Montagne des Craqueleurs,2,Parler au Craqueleur de verre et le combattre,-18,-46,
 L'épée du rocher,Vaincre un craqueleur de verre dans la Montagne des Craqueleurs,3,Parler au Craqueleur de verre et le combattre,-55,23,
-Le forgeur de légende,#2,1,Entrer dans celle-ci,-23,21,
 Le forgeur de légende,Tremper l'épée dans le lac gelé de Frigost,1,Cliquer sur le trou dans la glace,-68,-50,
 Le forgeur de légende,Tremper l'épée dans un cratère acide de la Désolation,1,Se rendre et plonger l’épée dans l’acidité du cratère,-28,17,
 À la recherche de Crocoburio,#6,1,Entrer dans l’atelier des Bûcherons,-13,-51,
@@ -88,7 +85,6 @@ S'armer contre le destin,Trouver un forgeron expert du Grithril en Amakna,3,Comb
 La fin... ou le commencement,Parler à Ganymède pour conclure la quête des Dofus,1,Se rendre en,-2,-3,
 Le silence est d'Aure,Entrer en Externam,1,Parler au Gardien du Jour sans fin,-71,-78,
 Les animaux fantastiques,Survivre à la fournaise du volcan,1,Rejoindre Volkaragnar dans sa forge,-23,21,Mine
-Les animaux fantastiques,Combler le vide de l'atelier dans la dimension Obscure,1,Entrer dans celle-ci,3,4,
 Rencontres d'un soir,Parler à Ness Gessé,1,Discuter de la plasmogrine gelée,-67,-75,
 Rencontres d'un soir,Parler à Ness Gessé,2,Acheter 6 Kama de glace unité,-67,-75,
 La mère des Dragoeufs,Portail de Crocuzko,1,Utiliser la barque,-84,-15,
@@ -121,8 +117,6 @@ De drôles de témoins,#20,1,Donner les 3 ressources à Ala Raine contre 1 x Jam
 De drôles de témoins,#20,2,Donner le jambon à Jett Marte,-31,-58,
 De drôles de témoins,#20,3,Retourner voir Mente Heur,-36,-60,
 Sram d'Égoutant,Entrée des égouts.,1,Se rendre en,-31,-54,
-Si j'avais un marteau,Parler à Rish Claymore,1,Entrer dans ceux-ci,-21,36,
-"Esprit, es-tu là ?",Désactiver la magie de la dalle Ecaflip,1,Placer sur la dalle notée d’un,-42,-17,
 Ingérence en Amakna,Campement brâkmarien.,1,Parler à Eowïne Fiole,0,5,
 Ingérence en Amakna,Campement brâkmarien.,2,Se renseigner sur la présence de Brâkmariens,-1,5,Mine
 Ingérence en Amakna,Campement brâkmarien.,3,Parler à Bolzano Vieilletrasse,2,5,
@@ -239,8 +233,6 @@ Guewwe et Paix,Trouver des traces de Zoufia Boirbenar,1,Retrouver le chasseur de
 Guewwe et Paix,Trouver des traces de Zoufia Boirbenar,2,Entrer dans les souterrains d'Astrub,6,-6,Souterrains d'Astrub
 Guewwe et Paix,Trouver Prim dans le quartier nord-est d'Astrub,1,Aller voir Prim à Astrub,7,-19,
 À la recherche des instants perdus,Trouver le troisième objet perdu,1,Récupérer le troisième objet,7,16,
-"Bien velu, c'est Kerubim",Xélor Interlope,1,Combattre le,3,1,
-Shushu et Lulu,#5,1,Emmener par aller voir Gilou Aychwesh,4,-15,
 Une vision de glace et de feu,Consulter un document officiel actant la naissance de Zabelle,1,Consulter le livre rouge et doré posé sur la table de droite,-36,-60,
 Une vision de glace et de feu,Explorer les ruines boréales,1,Aller voir Nikos Monote,-36,-10,
 Une vision de glace et de feu,Explorer les ruines boréales,2,Cliquer sur la main squelettique,-38,-76,
@@ -257,7 +249,6 @@ Les bois du couronnement,Trouver le site du bosquet sacré,1,Cliquer sur le vest
 Les bois du couronnement,Chercher le sceptre en os dans la Bibliothèque du Maître Corbac,1,Parler à Virgil,-15,-62,Bibliothèque du Maître Corbac
 Les bois du couronnement,Chercher le sceptre en os dans la Bibliothèque du Maître Corbac,2,Cliquer sur la caisse avec l'os,-13,-60,Salle
 Les bois du couronnement,Chercher le sceptre en os dans la Bibliothèque du Maître Corbac,3,Retourner voir Virgil à l'entrée,-15,-61,
-Les bois du couronnement,Entrer dans le cercle à la lisière de la forêt,1,Cliquer au centre du cercle sur ce,-10,-9,
 "Une terre, une reine",Parcourir un ancien registre agricole,1,Cliquer sur le registre situé entre les deux fours à pain,-26,-41,
 "Une terre, une reine",Visiter une mine bontarienne,1,Entrer dans la mine de Kobalte,-17,-49,Mine de Kobalte
 Open Source,Suivre Joris jusqu'à la prochaine fresque,1,Retrouver Joris au pied de la prochaine fresque,19,65,
@@ -334,9 +325,7 @@ Savez-vous boucher les trous ?,Ramasser une Pierre Ponce,2,Cliquer sur l'arbre �
 Ça manque de sel !,Trouver des Cristaux de Sel Tik,2,Se rendre devant le Bar Akouda,-44,44,
 Souvenirs perdus,Trouver la première partie de la combinaison,1,Parler à Matt Hematik et lui demander la première partie de la combinaison du coffre,-50,44,
 Le Secret de la baie Tarad,#5,1,Acheter 1 Pierre Noire de Vulkania (99 kamas),-48,44,
-Le Secret de la baie Tarad,Utiliser la Fée à la pointe de la baie Tarad,1,Enquêter sur ce,-44,44,
 Divine divinité,Implorer Osamodas sur l'Îlot Zamodasse,1,Parler au L.A.T.P,-55,44,
-Des Kœurs du tonnerre !,Parler à Loopine,1,Aller voir Loopine à,2,17,
 Des Kœurs du tonnerre !,Parler à Loopine,2,Aller tout droit deux fois,13,-7,
 "Tarot, t'es très fort",Parler à Emia Elliesol,1,Chercher dans les fleurs au centre de la map,3,-29,
 Crise sanitaire,Apporter les cinq échantillons contaminés à Nibé Lulle,1,Suivre dans les souterrains,1,-17,Souterrains
@@ -367,7 +356,6 @@ La foire aux gobs,Se débarrasser d'un gobelin superstitieux,1,Retourner voir le
 La foire aux gobs,Se débarrasser d'un gobelin superstitieux,2,Ramener les prédictions au Gobelin Superstitieux,-11,-41,
 La foire aux gobs,Se débarrasser d'un gobelin affamé,1,Donner le repas au Gobelin Affamé,-13,-41,
 La foire aux gobs,Se débarrasser d'un gobelin collectionneur,1,Donner les chouine-gommes au gobelin collectionneur,-11,-38,
-Le poids de son regard,Jeter un rêve d'harmonie dans le puits démoniaque,1,Aventurière Pandawa,40,-56,
 Leçon d'histoire,Retourner dans le cauchemar,1,Aller voir Futhark le Runimancien,0,3,
 Le cauchemar du chemin de l'orme,Parler à Eiwech,1,Se retrouver dans la clairière de l'orme,-5,13,
 Ancré dans nos âmes,Détruire une ancre du cauchemar dans le cimetière de Bonta,1,Cimetière de Bonta,-22,-61,
@@ -386,7 +374,6 @@ Bricole Girl,#3,1,Aller dans la taverne,-77,-38,Taverne
 Chauffage à moindre frais,Parler à Capitaine Gneux,1,Se rendre dans le phare du Capitaine Gneux,-85,-36,
 À la recherche de Dan Lavy,Chercher Dan Lavy dans les larmes d'Ouronigride,1,Trouver des renseignements sur la localisation de Dan Lavy,-71,-87,
 À qui profite le boufmouth,#13,1,Aller voir Quentin Flush dans la taverne,-81,-41,Taverne
-Un ami qui ne vous veut pas que du bien,Parler à Aimé Ryckeno,1,Parter chercher ce,-75,-75,
 "Souvenir, souvenir",Trouver le propriétaire de la vieille peluche Féca,1,Se rendre en,-74,-39,
 Bijoux de famille,Trouver le propriétaire du coffre familial,1,Se rendre en,-76,-33,
 Monstre aux plantes,Trouver le passage dans la forêt pétrifiée,1,Se rendre dans la forêt pétrifiée,-74,-67,
@@ -405,7 +392,6 @@ Manque de re-peau,#1,1,Trouver Ghislaine,-81,-40,
 Star ski et Dutch,#12,1,Aller d'abord voir Ken Tucky,-80,-46,
 Le mal a dit,Récupérer les Racines Hiques et les apporter à Albert Paisse,1,Acheter 5 Friswein et 5 x Frigrowka,-77,-44,
 Un remède à tous les maux,Chercher la créature dans le berceau d'Alma,1,Se rendre à l'entrée du berceau d'Alma,-60,-84,
-Chaud du S.L.I.P.,Récupérer une Plante soufrière après l'Obsidiantre,1,Effectuer celui-ci,-71,-83,Donjon de l'Obsidiantre
 Mer il et foux !,Parler à Baka Laïve,1,Rencontrer la lenalde Salah Connol,-78,-75,
 Monarchie absolue,Royalmouth,1,Faire la Serre du Royalmouth,-84,-49,
 Pour qui sonne le glagla,Obsidiantre,1,Faire l'Hypogée de l'Obsidiantre,-71,-83,Hypogée de l'Obsidiantre
@@ -430,7 +416,6 @@ La bible des rancunes,#13,3,Percer y des trous,-67,-70,
 Lâches de glace,Parler à Lamoria,1,"Franchir la grille, rien à signaler",-63,-70,
 Planche-Neige et les Sept Nimb',Localiser l'un des voleurs de skis souples,1,Répondre que ça ne sert à rien,-64,-69,
 Squelettes et amulette,Vérifier l'alibi de Gros Bob,1,Aller tout de même vérifier l'alibi de Gros Bob auprès du cuisinier Kanniboul en question,30,9,
-Sur les traces des Moonies,Trouver le deuxième parchemin des Moonies,1,Commencer par aller,33,8,
 Sur les traces des Moonies,Trouver le deuxième parchemin des Moonies,2,Cliquer sur le petit tambour,30,10,
 Sur les traces des Moonies,Trouver le troisième parchemin des Moonies,1,Se rendre en,32,4,
 Oranges pressées,Planter le bâton devant Glubrik,1,Trouver Gluxur,-34,-83,
@@ -460,7 +445,6 @@ Présence d'esprits,Répertorier un esprit critique,1,"Suggérer ""parfait""",25
 Présence d'esprits,Répertorier un esprit tordu,1,Acheter 1 Œil de chtigre auprès de Tanuha Ping (1 000 kamas),24,-24,
 Présence d'esprits,Répertorier un esprit tordu,2,Cliquer sur les pierres précieuses,26,-27,
 Présence d'esprits,Répertorier un esprit chagrin,1,Offrir le Petit Pandawa,22,-29,
-Présence d'esprits,Répertorier un esprit chagrin,2,Vider la map des granouilles en leur donnant des kamas jusqu’à leur disparition dans,23,-22,
 Présence d'esprits,Répertorier un esprit de vengeance,1,Vérifier si l'esprit Chochinobake a fait son apparition,14,-34,
 Présence d'esprits,Répertorier un esprit de vengeance,2,Enchainer de cette manière jusqu'à voir apparaitre Chochinobake (alternative),14,-34,
 Présence d'esprits,Répertorier un esprit frappeur,1,Chercher l’esprit,17,-31,
@@ -491,7 +475,6 @@ Ikwa : Voie du guerrier ivre,Se recueillir au sanctuaire du Maître Tiengwai dan
 Sandanwa : Pluralité martiale,Observer une Cygrue voler en Aerdala,1,Regarder la Cygrue,20,-37,
 Sandanwa : Pluralité martiale,Observer une Cygrue pêcher en Akwadala,1,Voir la Cygrue,19,-22,
 Godanwa : Transcendance,Retrouver le caractère signifiant « Moine »,1,Parler au Yokianzhi d’un moine,-2,-5,
-Godanwa : Transcendance,Retrouver le caractère signifiant « Quatre »,1,Tuer,0,-2,
 Godanwa : Transcendance,Retrouver le caractère signifiant « Vent »,1,Se préparer au combat,3,1,
 Sang d'encre,Faire apparaître le Grandapan et boire une chope de Pandazahi ou de Pandaporo pour retourner dans l'Éther,1,Acheter 1 Pandazahi auprès de Chonayu (40 kamas),22,-27,
 Jusqu'à leur dernier soupir,Trouver un samouraï qui pourrait en savoir plus sur le rōnin mentionné dans le conte,1,Parler au Samouraï Khou,22,-29,Salle
@@ -562,7 +545,6 @@ L'eau douce ou l'eau dure,#4,1,Entrer dans la grotte,20,-61,Grotte
 "Taper ou parler, il faut choisir",Parler à Érudit Cactoblongo,1,Commencer par aller voir l’Érudit Cactoblongo,14,-64,
 "Taper ou parler, il faut choisir",Parler à Ancien Cactana,1,Aller voir l’Ancien Cactana,15,-65,
 "Taper ou parler, il faut choisir",Parler à Jeune Pampactus,1,Aller voir le Jeune Pampactus,14,-61,
-Le Quiki de tous les Quikis,Chercher Méteur,1,Chercher Méteur dans celle-ci,13,-61,Mine
 "L'archéologie, c'est facile",Trouver un détonateur,1,Parler à Desmond Truire,10,-68,
 Momies en folie,Parler à Chanisa Yadina,1,Cliquer sur la porte du phare,5,-74,
 Momies en folie,Parler à Ahon,1,Parler à Moum-Ra,8,-76,
