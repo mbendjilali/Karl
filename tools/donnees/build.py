@@ -160,7 +160,9 @@ if os.path.exists(_f):
             if cle.startswith('#') and cle[1:].isdigit():
                 cible=[objs[int(cle[1:])-1]] if 0 < int(cle[1:]) <= len(objs) else []
             else:
-                cible=[o for o in objs if _norm(_libelle(o))==_norm(cle)] or [o for o in objs if _norm(cle) and _norm(cle) in _norm(_libelle(o))]
+                noms=lambda o: [_norm(_libelle(o))]+[_norm(o[k]) for k in ('mob','item','npc') if o.get(k)]   # un monstre, un objet, un PNJ : par son nom
+                cible=[o for o in objs if _norm(_libelle(o))==_norm(cle)] or [o for o in objs if _norm(cle) in noms(o)] \
+                      or [o for o in objs if _norm(cle) and any(_norm(cle) in n for n in noms(o))]
             if len(cible)!=1: err(f"objectif « {cle} » {'introuvable' if not cible else 'ambigu'} dans « {q['nom']} »"); continue
             try: x,y=int(r['x']),int(r['y'])
             except (TypeError,ValueError): x=y=None
