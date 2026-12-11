@@ -531,9 +531,9 @@ details.a-reunir[open] > summary::before { content: '▾ '; }
 .ligne.almanax .ligne-nom { display: flex; align-items: center; gap: 6px; }
 .ligne.almanax .ligne-sous { white-space: normal; }
 /* validation de quête : un sceau doré plutôt que noir (sur l'Ocre, déjà doré : un sceau nacré au trait or) */
-:root { --sceau: radial-gradient(circle at 35% 30%, #fff3c4 0%, #f2cd5c 35%, #c8952a 75%, #9a6c16 100%); --sceau-trait: #3b2706; --sceau-bord: rgba(80,52,6,.55); }
-body.t-ocre { --sceau: radial-gradient(circle at 35% 30%, #ffffff 0%, #f7f0dc 45%, #e1d2a6 100%); --sceau-trait: #9a6c16; --sceau-bord: rgba(120,84,14,.6); }
-.cloture.pret .cloture-rond { background: var(--sceau); box-shadow: 0 0 0 1.5px var(--sceau-bord), 0 2px 10px rgba(0,0,0,.3), inset 0 -2px 3px rgba(0,0,0,.18); }
+:root { --sceau: #e6b93f; --sceau-trait: #3b2706; --sceau-bord: rgba(80,52,6,.45); }
+body.t-ocre { --sceau: #f7f0dc; --sceau-trait: #9a6c16; --sceau-bord: rgba(120,84,14,.5); }
+.cloture.pret .cloture-rond { background: var(--sceau); box-shadow: 0 0 0 1.5px var(--sceau-bord); }   /* plat : aplat doré, un fin liseré */
 .cloture.pret .cloture-coche { stroke: var(--sceau-trait); stroke-width: 3; }
 /* page d'une quête : le nom en avant, et ‹ › pour passer à la quête précédente / suivante du guide */
 .haut-titre.titre-quete { font-size: 17px; font-weight: 800; line-height: 1.2; white-space: normal; }

@@ -229,6 +229,7 @@ function suitesDe(id) {
 }
 const catDe = (q) => D.categories.find((c) => c.id === q.cat);
 function prochaine(id) {
+  if (D.quetes[id] && D.quetes[id].cat === 31) return null;      // Almanax : une offrande par jour, puis retour à l'accueil
   const ch = chemin();
   if (ch && prog.guideActif && idsGuide(prog.guideActif).includes(+id)) return prochaineDuGuide(prog.guideActif, id);
   if (ch && ch.rang.has(+id)) return prochaineDuChemin(id);
@@ -1248,8 +1249,10 @@ function quete(id) {
     if (cloture.classList.contains('fete')) return;
     const deja = dejaFaite;
     faireAvecPrerequis(id);
+    const almanaxQ = q.cat === 31;
+    if (almanaxQ) { prog.almanax = jourLocal(); sauver(); }   // l'offrande du jour est faite
     const p = prochaine(id);
-    const suite = () => go(p ? '#/q/' + p : (c ? '#/cat/' + c.id : '#/'));
+    const suite = () => go(p ? '#/q/' + p : almanaxQ ? '#/' : (c ? '#/cat/' + c.id : '#/'));
     if (deja || matchMedia('(prefers-reduced-motion: reduce)').matches) return transition(suite);
     lignes.forEach((l) => l.classList.add('faite')); jauge.style.width = '100%';
     cloture.className = 'cloture pret fete'; cloture.style.setProperty('--p', 1);

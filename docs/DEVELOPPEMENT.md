@@ -92,7 +92,7 @@ autre quête, un portail…).
 | colonne | contenu |
 |---|---|
 | quete | numéro de la quête |
-| requis | numéro de la quête exigée ; `a\|b` pour l'une ou l'autre |
+| requis | numéro de la quête exigée ; `a\|b` pour l'une ou l'autre ; `donjon:<numéro>` : la quête attend le niveau de ce donjon |
 | raison | pourquoi (« la quête X bloque une étape ») |
 
 Les liens qui formeraient une boucle sont écartés.

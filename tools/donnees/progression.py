@@ -19,8 +19,13 @@ R = table('quest_step_rewards'); AR = table('achievement_rewards')
 
 # Prérequis connus mais absents des données publiées (portails, éléments interactifs…) : requis-manuels.csv
 import csv as _csv
+NIV_MANUEL = {}                 # « donjon:<id> » dans requis-manuels.csv : la quête attend le niveau de ce donjon
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'requis-manuels.csv'), newline='') as _f:
     for _r in _csv.DictReader(_f):
+        if _r['requis'].startswith('donjon:'):
+            _d = table('dungeons').get(int(_r['requis'][7:]), {})
+            NIV_MANUEL[int(_r['quete'])] = max(NIV_MANUEL.get(int(_r['quete']), 0), _d.get('optimalPlayerLevel') or _d.get('minLevel') or 0)
+            continue
         _q = Q.get(int(_r['quete']))
         _req = '(' + '|'.join('Qf=' + x for x in _r['requis'].split('|')) + ')' if '|' in _r['requis'] else 'Qf=' + _r['requis']   # « a|b » : l'une ou l'autre
         if _q: _q['startCriterion'] = ('(' + _q['startCriterion'] + ')&' if _q.get('startCriterion') else '') + _req
@@ -303,7 +308,7 @@ def construire(camp, classe, ordre_choisi=0, base_ids=None):
     def niv_depart(qid):
         q = Q[qid]; return max(1, q['levelMin'], besoin[qid][1])
     def niveau(qid):
-        return max(niv_depart(qid), LONGUES.get(qid, 0), NIV_DONJON.get(qid, 0), min(200, niv_depart(qid) + ATTENTE_NIVEAUX) if qid in ATTENTE else 0)
+        return max(niv_depart(qid), LONGUES.get(qid, 0), NIV_DONJON.get(qid, 0), NIV_MANUEL.get(qid, 0), min(200, niv_depart(qid) + ATTENTE_NIVEAUX) if qid in ATTENTE else 0)
     # niveau effectif : jamais avant celui de ses prérequis
     neff = {}
     def eff(qid, pile=()):
