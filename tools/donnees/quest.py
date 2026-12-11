@@ -20,6 +20,14 @@ def zone_dehors(mapId):
     zs={x['subAreaId'] for x in MAP.values() if x.get('worldMap')==1 and x['posX']==m['posX'] and x['posY']==m['posY']}
     if not zs: return T(SUB.get(m['subAreaId'],{}).get('nameId'))
     return T(SUB.get(max(zs,key=lambda z:_tailles[z]),{}).get('nameId'))
+# zone de la carte du monde à ces coordonnées (la plus grande si plusieurs)
+def zone_coords(x,y):
+    global _tailles
+    if _tailles is None:
+        import collections
+        _tailles=collections.Counter(m['subAreaId'] for m in MAP.values() if m.get('worldMap')==1)
+    zs={m['subAreaId'] for m in MAP.values() if m.get('worldMap')==1 and m['posX']==x and m['posY']==y}
+    return T(SUB.get(max(zs,key=lambda z:_tailles[z]),{}).get('nameId')) if zs else ''
 def name(tbl,i): o=tbl.get(i); return T(o['nameId']) if o else f'#{i}'
 def objtext(o):
     p=o['parameters']; t=o['typeId']; a=[p[f'parameter{k}'] for k in range(5)]

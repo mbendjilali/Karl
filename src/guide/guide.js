@@ -986,7 +986,8 @@ function quete(id) {
       const fait = idx.every((i) => faits.has(i));
       const boss = estBoss(g);
       const contenu = boss ? carteBoss(o) : g.objs.length === 1
-        ? [iconeItem(o.ic, 'ico-mini'), texteObj(o), o.pos && !o.donjon ? [' ', puce(o.pos)] : null, o.lieu && !o.donjon ? h('span', { class: 'obj-lieu', text: o.lieu }) : null, recette(o), ouTrouver(o), carteDonjon(o)]
+        ? [iconeItem(o.ic, 'ico-mini'), texteObj(o), o.pos && !o.donjon ? [' ', puce(o.pos)] : null, o.lieu && !o.donjon ? h('span', { class: 'obj-lieu', text: o.lieu }) : null, recette(o), ouTrouver(o), carteDonjon(o),
+           o.sous ? sousEtapes(o, idx[0], fait) : null]
         : [titreGroupe(o), (o.t === 2 || o.t === 3) && o.pos ? [' ', puce(o.pos)] : null, (o.t === 2 || o.t === 3) && o.lieu ? h('span', { class: 'obj-lieu', text: o.lieu }) : null,
            h('div', { class: 'sous-liste' }, g.objs.map(([x]) => (x.t === 2 || x.t === 3) ? h('div', { class: 'sous-obj' }, iconeItem(x.ic, 'ico-mini'), h('b', { text: `${x.n} × ${x.item}` }), recette(x), ouTrouver(x)) : sousLigne(x)))];
       const el = h('div', { class: 'obj' + (boss ? ' obj-boss' : '') + (fait ? ' faite' : ''), 'data-i': idx[0], 'data-is': idx.join(','), onclick: () => cocher(lignes.indexOf(el)) },
@@ -1060,6 +1061,23 @@ function quete(id) {
       $('defile').scrollTo({ top, behavior: 'smooth' });
     }
   }
+  // sous-étapes ajoutées à la main : chacune se coche ; toutes cochées, l'objectif l'est aussi
+  function sousEtapes(o, i, objFait) {
+    const faites = new Set((prog.sous && prog.sous[id]) || []);
+    return h('div', { class: 'sous-etapes' }, o.sous.map((se, k) => {
+      const cle = `${i}:${k}`, ok = objFait || faites.has(cle);
+      const el = h('div', { class: 'sous-etape' + (ok ? ' faite' : ''), onclick: (e) => {
+        e.stopPropagation();
+        prog.sous = prog.sous || {}; const l = new Set(prog.sous[id] || []);
+        if (l.has(cle)) l.delete(cle); else l.add(cle);
+        prog.sous[id] = [...l]; if (!prog.sous[id].length) delete prog.sous[id];
+        el.classList.toggle('faite', l.has(cle));
+        const ligne = el.closest('.obj'), toutes = o.sous.every((_, j) => l.has(`${i}:${j}`));
+        if (toutes && ligne && !ligne.classList.contains('faite')) cocher(lignes.indexOf(ligne)); else sauver();
+      } }, h('span', { class: 'coche' }), h('span', {}, se.txt, se.pos ? [' ', puce(se.pos)] : null, se.lieu ? h('span', { class: 'obj-lieu', text: se.lieu }) : null));
+      return el;
+    }));
+  }
   function enregistrer() {
     const obj = lignes.filter((l) => l.classList.contains('faite')).flatMap((l) => l.dataset.is.split(',').map(Number));
     setQuete(id, { fait: obj.length === total && total > 0, obj: obj.length === total ? [] : obj });
@@ -1099,6 +1117,12 @@ function prochainTravel(id) {
   if (!q) return null;
   const s = etat(id), faits = new Set(s.fait ? [] : s.obj);
   const objs = q.etapes.flatMap((e) => e.obj);
+  const sf = new Set((prog.sous && prog.sous[id]) || []);
+  for (const [i, x] of objs.entries()) {            // dans l'ordre : la prochaine sous-étape non cochée, sinon l'objectif
+    if (faits.has(i)) continue;
+    if (x.sous) { const k = x.sous.findIndex((z, j) => z.pos && !sf.has(`${i}:${j}`)); if (k >= 0) return x.sous[k].pos; }
+    if (x.pos && !x.donjon) return x.pos;
+  }
   const o = objs.find((x, i) => !faits.has(i) && x.pos && !x.donjon) || objs.find((x, i) => !faits.has(i) && x.donjon && D.donjons[x.donjon] && D.donjons[x.donjon].pos);
   if (o) return o.pos || D.donjons[o.donjon].pos;
   return q.debut[0] && q.debut[0].pos;

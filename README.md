@@ -31,6 +31,24 @@ Prérequis absents des données publiées (une étape bloquée par une autre qu�
 `tools/donnees/requis-manuels.csv`, une ligne par lien. Les liens qui formeraient une boucle
 (quêtes qui s'entremêlent) sont écartés.
 
+Sous-étapes ajoutées à la main (lieux et instructions absents des données, par exemple les
+familiers à soigner dans « Cauchemars prémonitoires ») : `tools/donnees/sous-etapes.csv`, une ligne
+par sous-étape.
+
+| colonne | contenu |
+|---|---|
+| quete | nom de la quête (ou son numéro) |
+| objectif | texte de l'objectif tel que Karl l'affiche, ou `#3` pour le 3e objectif de la quête |
+| ordre | ordre des sous-étapes sous cet objectif |
+| texte | l'instruction (« Soigner … ») |
+| x, y | coordonnées (facultatives) |
+| lieu | zone (facultative : déduite des coordonnées si vide) |
+| source | d'où vient l'information (« vu en jeu »…) |
+
+La construction signale chaque ligne qu'elle ne comprend pas (« SOUS-ÉTAPES ligne n : … »).
+Dans Karl, chaque sous-étape se coche ; toutes cochées, l'objectif l'est aussi ; Ctrl+Alt+C copie
+la prochaine sous-étape.
+
 Quêtes de butin (n'apporter que des objets qui tombent sur des monstres) : une carte
 « Lancer » en arrivant dans la région, la quête se rend après les autres quêtes de la région.
 

@@ -2,9 +2,9 @@
 publiées par dofusdude (github.com/dofusdude/dofus3-main). Données © Ankama.
 Usage : python3 telecharger.py && python3 build.py
 Écrit aussi src/data/progression-fr.json (voir progression.py)."""
-import json, re, sys, os
+import sys, json, re, os
 from gd import *
-from quest import Q, S, O, NPC, MAP, IT, MON, SUB, pos, name, zone_dehors
+from quest import Q, S, O, NPC, MAP, IT, MON, SUB, pos, name, zone_dehors, zone_coords
 C=table('quest_categories')
 def obj(o):
     p=o['parameters']; t=o['typeId']; a=[p[f'parameter{k}'] for k in range(5)]
@@ -136,6 +136,43 @@ for q in Q.values():
         m=re.match(r'OA=(\d+)$',a)
         if m and int(m.group(1)) in ACH: conds.append({'t':'succes','id':int(m.group(1)),'nom':T(ACH[int(m.group(1))]['nameId'])})
     if conds: quetes[q['id']]['conds']=conds
+# sous-étapes ajoutées à la main (sous-etapes.csv) : lieux et instructions absents des données du jeu
+import csv, unicodedata
+def _norm(x): return re.sub(r'[^a-z0-9]+',' ',unicodedata.normalize('NFKD',(x or '').replace('œ','oe').replace('’',"'").lower()).encode('ascii','ignore').decode()).strip()
+def _libelle(o):
+    if o.get('txt'): return o['txt']
+    if o['t'] in (1,9) and o.get('npc'): return 'Parler à '+o['npc']
+    if o['t'] in (2,3) and o.get('item'): return f"Apporter {o.get('n',1)} × {o['item']}" + (' à '+o['npc'] if o.get('npc') else '')
+    return ''
+_parnom={}
+for q in quetes.values(): _parnom.setdefault(_norm(q['nom']),[]).append(q)
+_f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'sous-etapes.csv')
+if os.path.exists(_f):
+    lignes=list(csv.DictReader(open(_f,encoding='utf-8-sig',newline='')))
+    ok=0
+    for n,r in enumerate(lignes, start=2):
+        err=lambda m: print(f'SOUS-ÉTAPES ligne {n} : {m}', file=sys.stderr)
+        qq=[quetes[int(r['quete'])]] if (r.get('quete') or '').strip().isdigit() and int(r['quete']) in quetes else _parnom.get(_norm(r.get('quete')),[])
+        if not qq: err(f"quête inconnue « {r.get('quete')} »"); continue
+        for q in qq:
+            objs=[o for e in q['etapes'] for o in e['obj']]
+            cle=(r.get('objectif') or '').strip()
+            if cle.startswith('#') and cle[1:].isdigit():
+                cible=[objs[int(cle[1:])-1]] if 0 < int(cle[1:]) <= len(objs) else []
+            else:
+                cible=[o for o in objs if _norm(_libelle(o))==_norm(cle)] or [o for o in objs if _norm(cle) and _norm(cle) in _norm(_libelle(o))]
+            if len(cible)!=1: err(f"objectif « {cle} » {'introuvable' if not cible else 'ambigu'} dans « {q['nom']} »"); continue
+            try: x,y=int(r['x']),int(r['y'])
+            except (TypeError,ValueError): x=y=None
+            se={'txt':(r.get('texte') or '').strip(),'ordre':float(r.get('ordre') or 0)}
+            if x is not None: se['pos']=[x,y]; se['lieu']=(r.get('lieu') or '').strip() or zone_coords(x,y)
+            elif (r.get('lieu') or '').strip(): se['lieu']=r['lieu'].strip()
+            cible[0].setdefault('sous',[]).append(se); ok+=1
+    for q in quetes.values():
+        for e in q['etapes']:
+            for o in e['obj']:
+                if 'sous' in o: o['sous'].sort(key=lambda z:z.pop('ordre'))
+    print(f'sous-étapes : {ok} ajoutées sur {len(lignes)} lignes', file=sys.stderr)
 # quêtes longues : niveau de départ et niveau de la dernière étape
 for qid, fin in PR.LONGUES.items():
     if qid in quetes: quetes[qid]['longue'] = [max(1, quetes[qid]['niv'], quetes[qid]['nivMin']), fin]

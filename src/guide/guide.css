@@ -504,3 +504,13 @@ html, body { border-radius: 0 0 9px 9px; overflow: hidden; }
 .cloture.pret { text-shadow: none; }
 .cloture.pret .cloture-txt b { font-size: 16px; }
 .cloture.pret .cloture-txt small, .cloture.pret .cloture-fleche { opacity: 1; font-weight: 700; }
+
+/* sous-étapes ajoutées à la main (tools/donnees/sous-etapes.csv) */
+.sous-etapes { margin-top: 6px; display: grid; gap: 2px; }
+.sous-etape { display: flex; gap: 8px; align-items: flex-start; padding: 4px 6px; border-radius: 9px; font-size: 13px; cursor: pointer; }
+.sous-etape:hover { background: rgba(var(--ink),.06); }
+.sous-etape .coche { position: relative; flex: 0 0 auto; width: 15px; height: 15px; margin-top: 2px; border-radius: 5px; border: 1.5px solid rgba(var(--ink),.35); }
+.sous-etape.faite { opacity: .5; }
+.sous-etape.faite .coche { background: var(--accent); border-color: var(--accent); }
+.sous-etape.faite .coche::after { content: ''; position: absolute; left: 50%; top: 42%; width: 3px; height: 7px; border: solid var(--sur-accent); border-width: 0 2px 2px 0; transform: translate(-50%,-50%) rotate(45deg); }
+.sous-etape .obj-lieu { display: block; }
