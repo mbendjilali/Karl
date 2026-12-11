@@ -148,3 +148,8 @@ gardés dans un cache limité à 50 Mo et 30 jours (`src/images.js`). Aucune ima
 Monter `version` dans `package.json` et pousser sur `main` : le workflow « Publier Karl »
 construit l'installateur et le publie dans Releases (tag `vX.Y.Z` créé automatiquement), où
 l'auto-mise à jour de Karl le trouve. Un push sans changement de version ne publie rien.
+
+Le commit de version s'intitule `Karl X.Y.Z : résumé` : ce sujet devient le titre de la release.
+Les notes reprennent, du plus ancien au plus récent, chaque commit poussé depuis la release
+précédente (son sujet en titre, son texte dessous, sans les lignes `Co-Authored-By`…), puis le
+lien vers la comparaison des deux versions (`.github/scripts/notes-version.sh`).

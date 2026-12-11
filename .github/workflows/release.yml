@@ -2,6 +2,7 @@
 # Déclenché à chaque push sur main : si la version de package.json n'a pas encore
 # de release, elle est construite et publiée (tag vX.Y.Z créé automatiquement).
 # electron-updater lit ensuite latest.yml dans la dernière release.
+# Titre : sujet du commit de version (« Karl X.Y.Z : résumé ») ; notes : les commits depuis la release précédente.
 name: Publier Karl
 on:
   push:
@@ -18,6 +19,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0    # tout l'historique et les tags : les notes reprennent les commits depuis la release précédente
       - name: Version déjà publiée ?
         id: v
         shell: bash
@@ -44,6 +47,16 @@ jobs:
       # (son publieur GitHub crée la release deux fois en parallèle et échoue une fois sur deux)
       - if: steps.v.outputs.publier == 'oui'
         run: npx electron-builder --win nsis --x64 --publish never
+      # titre « Karl X.Y.Z : résumé » (sujet du commit de version) ; notes : les commits depuis la release
+      # précédente, chacun avec son texte (voir .github/scripts/notes-version.sh)
+      - name: Titre et notes
+        if: steps.v.outputs.publier == 'oui'
+        shell: bash
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          bash .github/scripts/notes-version.sh "$VERSION" "$GITHUB_SHA"
+          echo "Titre : $(cat titre.txt)"; cat notes.md
       - name: Publier la release
         if: steps.v.outputs.publier == 'oui'
         shell: bash
@@ -51,11 +64,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.v.outputs.version }}
         run: |
+          TITRE=$(cat titre.txt); NOTES="$PWD/notes.md"
           cd release
           FICHIERS="Karl-Setup-$VERSION.exe Karl-Setup-$VERSION.exe.blockmap latest.yml"
           ls -la $FICHIERS
           if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "v$VERSION" $FICHIERS --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit "v$VERSION" --title "$TITRE" --notes-file "$NOTES" --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "v$VERSION" $FICHIERS --target "$GITHUB_SHA" --title "Karl $VERSION" --notes "Karl $VERSION" --latest --repo "$GITHUB_REPOSITORY"
+            gh release create "v$VERSION" $FICHIERS --target "$GITHUB_SHA" --title "$TITRE" --notes-file "$NOTES" --latest --repo "$GITHUB_REPOSITORY"
           fi
