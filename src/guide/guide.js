@@ -117,7 +117,7 @@ function carteSession() {
   se.quetes = se.quetes || [];
   const c = chemin();
   const guidesTouches = c ? D.progression.guides.filter((g) => g.type === 'dofus' && se.quetes.some((x) => idsGuide(g.cle).includes(x))).map((g) => {
-    const ids = idsGuide(g.cle); return [g, Math.round(100 * ids.filter(faiteChemin).length / Math.max(1, ids.length))];
+    const ids = comptees(idsGuide(g.cle)); return [g, Math.round(100 * ids.filter(faiteChemin).length / Math.max(1, ids.length))];
   }).filter(([, p]) => p < 100).sort((a, b) => b[1] - a[1]).slice(0, 3) : [];
   const quand = new Date(se.debut).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   const dofus = (se.dofus || []).map((x) => (c && c.jalons.find((j) => j.item === x) || {}).nom).filter(Boolean);
@@ -300,7 +300,12 @@ function enAttente(x, memo = new Map()) {
   memo.set(x, v);
   return v;
 }
-const libre = (x) => !faiteChemin(x) && !enAttente(x);
+// quêtes optionnelles : lancées par un objet qui peut ne pas tomber. Dans l'aventure, hors des pourcentages ;
+// tant qu'elles ne sont pas lancées, elles ne sont jamais « la prochaine »
+const optionnelle = (x) => !!(D.quetes[x] && D.quetes[x].optionnel);
+const attendObjet = (x) => optionnelle(x) && !faiteChemin(x) && !prog.lances[x] && !(etat(x).obj || []).length;
+const comptees = (ids) => ids.filter((x) => !optionnelle(x));
+const libre = (x) => !faiteChemin(x) && !enAttente(x) && !attendObjet(x);
 function prochaineDuChemin(apresId) {
   const c = chemin();
   if (!c) return null;
@@ -429,7 +434,7 @@ function carteGuide(g) {
   const titre = g.nom;
   if (!c) return h('div', { class: 'carte-prog', onclick: () => go(lienGuide(g.cle)) }, iconeGuide(g),
     h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom', text: titre }), h('div', { class: 'ligne-sous', text: 'Indique ta classe pour calculer ton chemin' })), h('span', { class: 'fleche', text: '›' }));
-  const ids = idsGuide(g.cle), faites = ids.filter(faiteChemin).length, p = prochaineDuGuide(g.cle);
+  const ids = comptees(idsGuide(g.cle)), faites = ids.filter(faiteChemin).length, p = prochaineDuGuide(g.cle);
   return h('div', { class: g.type === 'progression' ? 'carte-prog' : 'ligne', onclick: () => go(lienGuide(g.cle)) }, iconeGuide(g),
     h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom' }, titre, g.type === 'progression' && prog.nom ? h('span', { class: 'puce', text: prog.nom }) : null),
       h('div', { class: 'ligne-sous', text: p ? `Prochaine : ${D.quetes[p].nom} (niv ${c.niv.get(p)})` : 'Terminé !' })),
@@ -437,7 +442,7 @@ function carteGuide(g) {
     h('div', { class: 'mini-jauge' }, h('i', { style: `width:${(100 * faites / Math.max(1, ids.length)).toFixed(1)}%` })));
 }
 function tuileDofus(g) {
-  const ids = idsGuide(g.cle), faites = ids.filter(faiteChemin).length, fini = ids.length && faites === ids.length;
+  const ids = comptees(idsGuide(g.cle)), faites = ids.filter(faiteChemin).length, fini = ids.length && faites === ids.length;
   const j = jalonDe(g);
   return h('div', { class: 'tuile' + (fini ? ' fini' : ''), title: g.nom, onclick: () => go(lienGuide(g.cle)) },
     iconeItem(g.icone, 'ico-tuile'),
@@ -464,11 +469,11 @@ function guidePage(cle, focus) {
   if (prog.guideActif !== cle) { prog.guideActif = cle; sauver(); }
   const tous = idsGuide(cle);
   let ids = g.type === 'progression' && essentielSeul ? tous.filter((x) => c.essentielles.has(x)) : tous;
-  const faites = ids.filter(faiteChemin).length, p = prochaineDuGuide(cle);
+  const compteIds = comptees(ids), faites = compteIds.filter(faiteChemin).length, p = prochaineDuGuide(cle);
   const titre = g.nom;
   haut([h('div', { class: 'haut-ligne' }, h('div', { class: 'haut-mid' }, h('div', { class: 'haut-titre', text: titre }),
-    h('div', { class: 'haut-compte' }, h('b', { text: faites }), ` / ${ids.length} quêtes`))),
-    h('div', { class: 'jauge' }, h('i', { style: `width:${(100 * faites / Math.max(1, ids.length)).toFixed(1)}%` }))]);
+    h('div', { class: 'haut-compte' }, h('b', { text: faites }), ` / ${compteIds.length} quêtes`))),
+    h('div', { class: 'jauge' }, h('i', { style: `width:${(100 * faites / Math.max(1, compteIds.length)).toFixed(1)}%` }))]);
   const tranches = D.progression.tranches;
   const trancheDe = (x) => { const n = c.niv.get(x); return tranches.findIndex(([lo, hi]) => n >= lo && n <= hi); };
   const monNiv = profil().niveau || 200;
@@ -491,15 +496,15 @@ function guidePage(cle, focus) {
   const blocs = tranches.map(([lo, hi], ti) => {
     const dans = ids.filter((x) => trancheDe(x) === ti);
     if (!dans.length) return null;
-    const nf = dans.filter(faiteChemin).length, fini = nf === dans.length;
+    const dansC = comptees(dans), nf = dansC.filter(faiteChemin).length, fini = nf === dansC.length;
     if (fini && masquer) return null;                       // chapitre terminé : caché avec les quêtes faites
     const ouvert = ouverts.has(ti);
     const tete = h('div', { class: 'chapitre' + (ouvert ? ' ouvert' : '') + (fini ? ' fini' : ''), onclick: () => { ouvert ? ouverts.delete(ti) : ouverts.add(ti); rendre(); } },
       h('span', { class: 'chev', text: ouvert ? '▾' : '▸' }),
       h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom', text: lo === hi ? `Niveau ${lo}` : `Niveaux ${lo} – ${hi}` }),
         g.type === 'progression' ? h('div', { class: 'ligne-sous', text: c.jalons.filter((j) => j.possible && !(j.saison && j.saison.length) && j.niv && j.niv >= lo && j.niv <= hi).map((j) => j.nom).join(' · ') }) : null),
-      h('div', { class: 'ligne-droite' }, nf ? h('b', { text: nf }) : '0', ` / ${dans.length}`),
-      h('div', { class: 'mini-jauge' }, h('i', { style: `width:${(100 * nf / dans.length).toFixed(1)}%` })));
+      h('div', { class: 'ligne-droite' }, nf ? h('b', { text: nf }) : '0', ` / ${dansC.length}`),
+      h('div', { class: 'mini-jauge' }, h('i', { style: `width:${(100 * nf / Math.max(1, dansC.length)).toFixed(1)}%` })));
     if (!ouvert) return tete;
     const lignes = [];
     for (const x of dans) {
@@ -593,7 +598,7 @@ function prepPage(cle) {
         h('div', { class: 'boss-txt' }, h('div', { class: 'boss-donjon', text: d.nom }), h('div', { class: 'boss-sous', text: `Donjon niv ${d.niv}` + (o.mob ? ` · ${o.mob}` : '') }),
           d.pos ? h('div', { class: 'boss-sous' }, 'Entrée ', puce(d.pos), d.lieu && d.lieu !== d.nom ? ' · ' + d.lieu : '') : null,
           h('a', { class: 'obj-lieu', onclick: () => go('#/q/' + id), text: 'Pour ' + D.quetes[id].nom }))),
-      blocAussi(cleCible(o), id),
+      blocAussi(cleCible(o), id), rappelOptionnelles(o),
       (d.cles || []).map(([n, nom, ic, kid]) => h('div', { class: 'prep-objet' }, iconeItem(ic, 'ico-mini'), h('b', { text: `${n} × ${nom}` }),
         blocRecette(kid, n, false, true, 2) || blocSources(kid, 2))));
   });
@@ -709,6 +714,29 @@ function blocAussi(cle, sauf) {
           q.debut[0] ? [' · ', q.debut[0].npc, q.debut[0].pos ? [' ', puce(q.debut[0].pos)] : null] : null)));
     }),
     plusTard ? h('div', { class: 'obj-lieu', text: 'Et ' + autres(plusTard) }) : null);
+}
+// « Peut tomber ici » : sur un monstre ou un donjon, les quêtes optionnelles que son butin peut lancer
+let indexOpt = null;
+function rappelOptionnelles(o) {
+  const c = chemin();
+  if (!c) return null;
+  if (!indexOpt) {
+    indexOpt = new Map();
+    for (const q of Object.values(D.quetes)) for (const [, mid, t] of (q.optionnel && q.optionnel.monstres) || []) {
+      if (!indexOpt.has(mid)) indexOpt.set(mid, []); indexOpt.get(mid).push([q.id, t]);
+    }
+  }
+  const d = o.donjon && D.donjons && D.donjons[o.donjon];
+  const l = (d && d.opt) || (o.mid && (o.t === 6 || o.t === 14 || o.t === 16) ? indexOpt.get(o.mid) : null) || [];
+  const vus = new Set();
+  const qs = l.filter(([qid]) => !vus.has(qid) && vus.add(qid) && D.quetes[qid] && c.niv.has(qid) && !horsBranche(qid) && attendObjet(qid));
+  if (!qs.length) return null;
+  return h('div', { class: 'aussi', onclick: (e) => e.stopPropagation() },
+    h('div', { class: 'aussi-titre', text: 'Peut tomber ici' }),
+    qs.map(([qid, t]) => { const op = D.quetes[qid].optionnel;
+      return h('div', { class: 'aussi-q' }, h('button', { class: 'bouton-lancer', title: 'L’objet est tombé : je l’ai lancée', onclick: () => lancer(qid, true) }, '▶'),
+        h('div', {}, iconeItem(op.ic, 'ico-mini'), h('b', { text: op.objet }), t ? ` · ${String(t).replace('.', ',')} %` : '',
+          h('span', { class: 'obj-lieu' }, 'Lance ', lienQ(qid), ' (optionnelle)'))); }));
 }
 function lancer(d, oui) {
   if (oui) prog.lances[d] = true; else delete prog.lances[d];
@@ -1017,6 +1045,7 @@ function ligneQuete(id, avecCat, nivChemin, avecGuide) {
     rond,
     h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom' }, aRendre ? h('span', { class: 'puce butin', text: 'Rendre' }) : null, q.nom, q.repet && !q.butin ? h('span', { class: 'puce', text: 'répétable' }) : null,
       saisonniere(q) ? h('span', { class: 'puce saison', text: 'saisonnière' }) : null,
+      q.optionnel ? h('span', { class: 'puce', title: 'Se lance avec un objet qui peut ne pas tomber ; ne compte pas dans les pourcentages', text: 'optionnelle' }) : null,
       (D.progression.horsGuide || []).includes(q.cat) ? h('span', { class: 'puce', text: 'avis de recherche' }) : null, chemin() && chemin().essentielles.has(id) && nivChemin ? h('span', { class: 'puce dofus', text: 'Dofus' }) : null),
       sous.length ? h('div', { class: 'ligne-sous', text: sous.join(' · ') }) : null),
     h('div', { class: 'ligne-droite', text: 'niv ' + (nivChemin || q.niv) }));
@@ -1048,7 +1077,7 @@ function quete(id) {
   const gNav = [prog.guideActif, ...D.progression.guides.map((g) => g.cle)].find((k) => k && guideDe(k) && idsGuide(k).includes(id));
   const lNav = gNav ? idsGuide(gNav) : [], iNav = lNav.indexOf(id);
   const fleche = (sens, cible) => h('button', { class: 'nav-quete', disabled: cible ? null : 'disabled', title: cible ? (sens < 0 ? 'Quête précédente : ' : 'Quête suivante : ') + D.quetes[cible].nom : '',
-    onclick: () => { if (!cible) return; prog.guideActif = gNav; go('#/q/' + cible); } }, sens < 0 ? '‹' : '›');
+    onclick: () => { if (!cible) return; prog.guideActif = gNav; go('#/q/' + cible, true); } }, sens < 0 ? '‹' : '›');
   haut([h('div', { class: 'haut-ligne' }, gNav ? fleche(-1, lNav[iNav - 1]) : null,
     h('div', { class: 'haut-mid' }, h('div', { class: 'haut-titre titre-quete', text: q.nom }), compte),
     gNav ? fleche(1, lNav[iNav + 1]) : null), h('div', { class: 'jauge' }, jauge)]);
@@ -1056,6 +1085,15 @@ function quete(id) {
   const infos = [];
   if (q.debut.length) infos.push(h('div', {}, h('p', { class: 'libelle', text: 'Début' }),
     h('div', { class: 'infos-val' }, q.debut.map((d, i) => h('div', {}, h('b', { text: d.npc }), d.pos ? [' ', puce(d.pos)] : '', d.lieu ? h('span', { class: 'obj-lieu', text: d.lieu }) : '')))));
+  if (q.optionnel) {
+    const op = q.optionnel, m = op.monstres || [];
+    infos.push(h('div', {}, h('p', { class: 'libelle', text: 'Optionnelle' }), h('div', { class: 'infos-val' },
+      op.objet ? h('div', { class: 'cond' }, iconeItem(op.ic, 'ico-mini'), 'Se lance avec ', h('b', { text: op.objet }), m.length ? ', qui peut tomber sur ' : '',
+        m.slice(0, 6).map(([nom, , t], i) => [i ? ', ' : '', h('b', { text: nom }), t ? ` (${String(t).replace('.', ',')} %)` : '']), m.length > 6 ? ` et ${m.length - 6} autres` : '')
+        : h('div', { class: 'cond', text: 'Se lance avec un objet qui peut ne pas tomber' }),
+      h('span', { class: 'obj-lieu', text: 'Elle ne compte pas dans les pourcentages, et Karl ne la propose qu’une fois lancée.' }),
+      estFaite(id) ? null : h('button', { class: 'bouton discret', onclick: () => lancer(id, !prog.lances[id]) }, prog.lances[id] ? 'Pas encore lancée' : 'L’objet est tombé : je l’ai lancée'))));
+  }
   const req = q.requis.filter((r) => D.quetes[r]);
   if (req.length) infos.push(h('div', {}, h('p', { class: 'libelle', text: 'Prérequis' }), h('div', { class: 'infos-val' }, req.map((r) => lienQ(r)))));
   if (q.conds && q.conds.length) infos.push(h('div', {}, h('p', { class: 'libelle', text: 'Conditions' }), h('div', { class: 'infos-val' }, q.conds.map((c) => {
@@ -1121,7 +1159,7 @@ function quete(id) {
         d.pos ? h('div', { class: 'boss-sous' }, 'Entrée ', puce(d.pos)) : null,
         d.lieu && d.lieu !== d.nom ? h('span', { class: 'obj-lieu', text: d.lieu }) : null)),
       d.cles && d.cles.length ? h('div', { class: 'boss-cle' }, d.cles.map(([n, c, ic]) => h('span', {}, iconeItem(ic, 'ico-mini'), `${n} × ${c}`))) : null,
-      estFaite(id) ? null : blocAussi(cleCible(o), id)];
+      estFaite(id) ? null : blocAussi(cleCible(o), id), estFaite(id) ? null : rappelOptionnelles(o)];
   };
   const sousLigne = (o) => {
     const it = `${o.n} × ${o.item || o.mob}`;
@@ -1146,7 +1184,8 @@ function quete(id) {
         : /^(sortie|fin|sommet)\b|\bsortie\.?$/i.test(o.txt || '') ? null : h('div', { class: 'obj-lieu', text: o.txt })) : null;
       const contenu = boss ? [carteBoss(o), consigne] : g.objs.length === 1
         ? [iconeItem(o.ic, 'ico-mini'), texteObj(o), o.pos && !o.donjon ? [' ', puce(o.pos)] : null, o.lieu && !o.donjon ? h('span', { class: 'obj-lieu', text: o.lieu }) : null, recette(o), ouTrouver(o), dejaMontre(o) ? null : carteDonjon(o),
-           o.sous ? sousEtapes(o, idx[0], fait) : null, !o.donjon && cleCible(o) && !fait ? blocAussi(cleCible(o), id) : null]
+           o.sous ? sousEtapes(o, idx[0], fait) : null, !o.donjon && cleCible(o) && !fait ? blocAussi(cleCible(o), id) : null,
+           !o.donjon && !fait ? rappelOptionnelles(o) : null]
         : [titreGroupe(o), (o.t === 2 || o.t === 3) && o.pos ? [' ', puce(o.pos)] : null, (o.t === 2 || o.t === 3) && o.lieu ? h('span', { class: 'obj-lieu', text: o.lieu }) : null,
            h('div', { class: 'sous-liste' }, g.objs.map(([x]) => (x.t === 2 || x.t === 3) ? h('div', { class: 'sous-obj' }, iconeItem(x.ic, 'ico-mini'), h('b', { text: `${x.n} × ${x.item}` }), recette(x), ouTrouver(x)) : sousLigne(x)))];
       const el = h('div', { class: 'obj' + (boss ? ' obj-boss' : '') + (fait ? ' faite' : ''), 'data-i': idx[0], 'data-is': idx.join(','), onclick: () => cocher(lignes.indexOf(el)) },
@@ -1321,7 +1360,21 @@ function eclats(el) {
     setTimeout(() => e.remove(), 1100);
   }
 }
-function go(hash) { if (location.hash === hash) rendre(); else location.hash = hash; }
+function go(hash, remplacer) { remplacerPage = !!remplacer; if (location.hash === hash) rendre(); else if (remplacer) location.replace(hash); else location.hash = hash; }
+// bouton retour d'app : il remonte le chemin suivi, et rouvrir une page déjà dans le chemin y revient (la suite
+// est oubliée). Un guide ouvert sur une quête reste le guide ; les flèches ‹ › entre quêtes remplacent la page.
+const clePage = (hsh) => { if (!hsh || hsh === '#' || hsh === '#/') return '#/'; if (hsh === '#/prog') return '#/guide/progression';
+  const m = hsh.match(/^#\/guide\/([^/]+)/); return m ? '#/guide/' + m[1] : hsh; };
+let pile = [], remplacerPage = false;
+function empiler(hsh) {
+  const k = clePage(hsh), i = pile.findIndex((x) => clePage(x) === k);
+  if (i >= 0) { pile.length = i + 1; pile[i] = hsh; }
+  else if (remplacerPage && pile.length > 1) pile[pile.length - 1] = hsh;
+  else pile.push(hsh);
+  if (clePage(pile[0]) !== '#/') pile.unshift('#/');
+  remplacerPage = false;
+}
+function retour() { if (pile.length > 1) go(pile[pile.length - 2]); }
 const defil = new Map(); // position de défilement par page
 let courant = null;
 function rendre() {
@@ -1347,7 +1400,8 @@ function rendre() {
   if (courant !== hsh && m && m[1] === 'q' && !(etat(+m[2]).obj || []).length) $('defile').scrollTop = 0;
   courant = location.hash || '#/';
   if (entree) { entree = false; const pg = $('page'); pg.classList.remove('entree'); void pg.offsetWidth; pg.classList.add('entree'); }
-  K.vue(location.hash || '#/');
+  empiler(location.hash || '#/');
+  K.vue(location.hash || '#/', pile.length > 1);
 }
 window.addEventListener('hashchange', rendre);
 
@@ -1358,6 +1412,7 @@ appliquerTheme(K.initial.theme);
 K.onTheme(appliquerTheme);
 K.onAccueil(() => { requete = ''; go('#/'); });
 K.onPerso(() => basculerPerso());
+K.onRetour(retour);
 // transparence en couches : opacité du fond de la page, réglée par Karl
 K.onFond((v) => document.documentElement.style.setProperty('--a-fond', String(v)));
 for (const a of store.aventures) if (a.session) { if ((a.session.quetes && a.session.quetes.length) || (a.session.duree || 0) >= 600) a.derniereSession = a.session; delete a.session; }

@@ -292,6 +292,35 @@ for q in quetes.values():
                                   'cles':[[x['quantity'],name(IT,x['id']),IT.get(x['id'],{}).get('iconId'),x['id']] for x in d.get('requiredObjects',{}).get('Array',[])],
                                   'boss':[[T(MON[b]['nameId']),MON[b].get('gfxId')] for b in d.get('bosses',{}).get('Array',[]) if b in MON]}
 print(f"donjons : {sum(1 for q in quetes.values() for e in q['etapes'] for o in e['obj'] if o.get('visite'))} objectifs faits dans un donjon sans son boss", file=sys.stderr)
+# quêtes optionnelles : lancées par un objet qui peut ne pas tomber. Le butin du jeu le dit : sa condition
+# « Qc=<quête> » le réserve à qui peut lancer la quête. Elles restent dans l'aventure sans compter dans les
+# pourcentages ; optionnelles.csv en ajoute (oui) ou en retire (non) à la main.
+_opt={}
+for m in MON.values():
+    for d in (m.get('drops') or {}).get('Array',[]):
+        for qid in map(int, re.findall(r'Qc=(\d+)', d.get('criterions') or '')):
+            if qid not in quetes or d['objectId'] not in IT: continue
+            taux=max((d.get('percentDropsForGrades') or {}).get('Array',[]) or [d.get('maxDropPercentage') or 0])
+            o=_opt.setdefault(qid,{}).setdefault(d['objectId'],{'iid':d['objectId'],'objet':name(IT,d['objectId']),'ic':IT[d['objectId']].get('iconId'),'monstres':{}})
+            o['monstres'][m['id']]=max(taux,o['monstres'].get(m['id'],0))
+_f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'optionnelles.csv')
+for n,r in enumerate(csv.DictReader(open(_f,encoding='utf-8-sig',newline='')) if os.path.exists(_f) else [], start=2):
+    qid=(r.get('quete') or '').strip(); qq=[quetes[int(qid)]] if qid.isdigit() and int(qid) in quetes else _parnom.get(_norm(qid),[])
+    if not qq: print(f"OPTIONNELLES ligne {n} : quête inconnue « {qid} »", file=sys.stderr); continue
+    for q in qq:
+        if (r.get('optionnelle') or 'oui').strip().lower()=='non': _opt.pop(q['id'],None)
+        else: _opt.setdefault(q['id'],{})
+for qid in [q for q,objets in _opt.items() if objets and all(max(o['monstres'].values())>=100 for o in objets.values())]: del _opt[qid]   # objet garanti : rien d'optionnel
+for qid,objets in _opt.items():
+    q=quetes[qid]; o=max(objets.values(), key=lambda x:len(x['monstres'])) if objets else None
+    q['optionnel']={'raison':'objet'} if not o else {'iid':o['iid'],'objet':o['objet'],'ic':o['ic'],
+        'monstres':[[T(MON[i]['nameId']),i,round(t,2)] for i,t in sorted(o['monstres'].items(), key=lambda x:-x[1]) if i in MON]}
+    # rappel sur la carte des donjons dont un boss lâche l'objet
+    if o:
+        for dj in donjons:
+            com=set(DONJ[dj].get('bosses',{}).get('Array',[])) & set(o['monstres'])
+            if com: donjons[dj].setdefault('opt',[]).append([qid, round(max(o['monstres'][i] for i in com),2)])
+print(f'optionnelles : {len(_opt)} quêtes lancées par un objet qui peut ne pas tomber', file=sys.stderr)
 # une quête ne vient pas avant le niveau de ses donjons
 for q in quetes.values():
     nd=[donjons[o['donjon']]['niv'] or 0 for e in q['etapes'] for o in e['obj'] if o.get('donjon') in donjons]

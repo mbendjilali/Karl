@@ -73,6 +73,11 @@ Cas particuliers :
 - **Quêtes à attendre** (objets lâchés pendant la quête par des Dopeuls, qu'on ne combat qu'une
   fois par jour) : lancées au niveau où elles deviennent faisables, rendues un chapitre plus tard
   (+20 niveaux), et leur suite avec elles.
+- **Quêtes optionnelles** (lancées par un objet qui peut ne pas tomber) : reconnues au butin du jeu,
+  dont la condition `Qc=<quête>` réserve l'objet à qui peut lancer la quête (un objet garanti ne compte pas).
+  Elles restent dans le chemin mais ne comptent pas dans les pourcentages, et ne sont jamais la prochaine
+  quête tant qu'elles ne sont pas lancées. La carte du donjon ou du monstre rappelle ce qui peut y tomber.
+  `optionnelles.csv` (`quete,optionnelle,raison`, `oui` ou `non`) en ajoute ou en retire.
 - **Quêtes exclusives** (le jeu interdit l'une si l'autre est faite) : le chemin garde l'une et
   propose l'autre en remplacement (`alt`). Les quêtes qui n'existent que par l'une d'elles sont
   rattachées à leur branche (`branche`), et le guide n'affiche que la suite de la branche prise.

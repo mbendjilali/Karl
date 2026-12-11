@@ -92,13 +92,14 @@ setInterval(() => {
   else if (barreOuverte && !tReplier) tReplier = setTimeout(() => { tReplier = null; ouvrirBarre(false); }, 700);
 }, 120);
 
+let peutRetour = false;
 function sendState() {
   if (!bar || bar.webContents.isDestroyed()) return;
   bar.webContents.send('state', {
     opacity: settings.opacity, zoom: settings.zoom, pinned: settings.pinned, clickThrough,
     avecDofus: settings.avecDofus, theme: settings.theme, replier: settings.replier, flou: settings.flou, repliee: !barreOuverte && repliable(),
     version: app.getVersion(), maj,
-    canGoBack: view.webContents.navigationHistory.canGoBack(),
+    canGoBack: peutRetour,
   });
 }
 
@@ -307,7 +308,7 @@ ipcMain.on('guide-prog', (_e, p) => {
   if (!p || typeof p !== 'object') return;
   prog = p; clearTimeout(progTimer); progTimer = setTimeout(saveProgNow, 400);
 });
-ipcMain.on('guide-vue', (_e, hash) => { if (typeof hash === 'string' && /^#\/[\w/%.-]*$/.test(hash)) { settings.vue = hash; saveSettings(); } sendState(); });
+ipcMain.on('guide-vue', (_e, hash, retour) => { peutRetour = !!retour; if (typeof hash === 'string' && /^#\/[\w/%.-]*$/.test(hash)) { settings.vue = hash; saveSettings(); } sendState(); });
 ipcMain.on('guide-theme', (_e, t) => { if (typeof t === 'string') setTheme(t); });
 ipcMain.handle('copy', (_e, text) => { clipboard.writeText(String(text).slice(0, 20000)); return true; });
 
@@ -315,7 +316,7 @@ ipcMain.on('bar', (_e, { cmd, value }) => {
   if (!win) return;
   const wc = view.webContents;
   switch (cmd) {
-    case 'back': if (wc.navigationHistory.canGoBack()) wc.navigationHistory.goBack(); break;
+    case 'back': wc.send('guide-retour'); break;       // le guide tient sa pile de pages (bouton retour d'app)
     case 'home': wc.send('guide-accueil'); break;
     case 'reload': wc.reload(); break;
     case 'zoom': setZoom(settings.zoom + value); break;
