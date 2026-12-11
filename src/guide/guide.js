@@ -71,6 +71,9 @@ function etatRecompenses() {
   return { succes, dofus, faites: new Set(Object.keys(prog.quetes).filter((x) => prog.quetes[x].fait)) };
 }
 function session() { prog.session = prog.session || { debut: Date.now(), quetes: [], succes: [], dofus: [] }; return prog.session; }
+// temps de jeu : Karl s'ouvre et se ferme avec Dofus, on compte les minutes où il est ouvert
+const duree = (s) => { const m = Math.round((s || 0) / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}`; };
+setInterval(() => { if (!prog) return; const se = session(); se.duree = (se.duree || 0) + 60; prog.tempsJeu = (prog.tempsJeu || 0) + 60; sauver(); }, 60000);
 function feter(avant) {
   const apres = etatRecompenses(), se = session();
   for (const x of apres.faites) if (!avant.faites.has(x) && !se.quetes.includes(+x)) se.quetes.push(+x);
@@ -110,7 +113,8 @@ function feteDofus(j) {
 // bilan de la session précédente, sur l'accueil
 function carteSession() {
   const se = prog.derniereSession;
-  if (!se || !se.quetes || !se.quetes.length) return null;
+  if (!se || ((!se.quetes || !se.quetes.length) && !se.duree)) return null;
+  se.quetes = se.quetes || [];
   const c = chemin();
   const guidesTouches = c ? D.progression.guides.filter((g) => g.type === 'dofus' && se.quetes.some((x) => idsGuide(g.cle).includes(x))).map((g) => {
     const ids = idsGuide(g.cle); return [g, Math.round(100 * ids.filter(faiteChemin).length / Math.max(1, ids.length))];
@@ -123,7 +127,8 @@ function carteSession() {
     h('div', { class: 'session-chiffres' },
       h('div', {}, h('b', { text: se.quetes.length }), h('small', { text: se.quetes.length > 1 ? 'quêtes' : 'quête' })),
       h('div', {}, h('b', { text: (se.succes || []).length }), h('small', { text: (se.succes || []).length > 1 ? 'succès' : 'succès' })),
-      h('div', {}, h('b', { text: dofus.length }), h('small', { text: 'Dofus' }))),
+      h('div', {}, h('b', { text: dofus.length }), h('small', { text: 'Dofus' })),
+      se.duree ? h('div', {}, h('b', { text: duree(se.duree) }), h('small', { text: 'de jeu' })) : null),
     dofus.length ? h('p', { class: 'session-dofus', text: 'Dofus réunis : ' + dofus.join(', ') }) : null,
     guidesTouches.map(([g, pc]) => h('div', { class: 'session-guide', onclick: () => go(lienGuide(g.cle)) }, iconeItem(g.icone, 'ico-mini'), h('span', { text: g.nom }),
       h('div', { class: 'mini-jauge' }, h('i', { style: `width:${pc}%` })), h('b', { text: pc + ' %' }))));
@@ -283,13 +288,24 @@ const etatBranches = (c) => [...new Set(c.branche.values())].map((r) => (estFait
 const saisonniere = (q) => D.progression.saison.includes(q.cat);
 // Prochaine quête du chemin : la première non faite que ton niveau permet ;
 // s'il n'y en a plus, la première non faite tout court.
+// une quête à attendre déjà lancée (objets des Dopeuls…) et toute sa suite : on ne les propose pas comme prochaine
+// quête, sinon on resterait bloqué ; elles restent dans le chapitre et reviennent dès qu'on la rend
+function enAttente(x, memo = new Map()) {
+  if (memo.has(x)) return memo.get(x);
+  memo.set(x, false);
+  const q = D.quetes[x];
+  const v = !!q && !estFaite(x) && ((q.attente && prog.lances[x]) || q.requis.some((r) => D.quetes[r] && enAttente(r, memo)));
+  memo.set(x, v);
+  return v;
+}
+const libre = (x) => !faiteChemin(x) && !enAttente(x);
 function prochaineDuChemin(apresId) {
   const c = chemin();
   if (!c) return null;
   const niv = (profil() && profil().niveau) || 200;
   const debut = apresId != null && c.rang.has(+apresId) ? c.rang.get(+apresId) + 1 : 0;
   const ordre = c.ids.slice(debut).concat(c.ids.slice(0, debut)).filter((x) => !horsBranche(x));
-  return ordre.find((x) => !faiteChemin(x) && c.niv.get(x) <= niv) || ordre.find((x) => !faiteChemin(x)) || null;
+  return ordre.find((x) => libre(x) && c.niv.get(x) <= niv) || ordre.find(libre) || ordre.find((x) => !faiteChemin(x)) || null;
 }
 const nomClasse = (id) => (D.progression.classes.find((c) => c.id === id) || {}).nom || '?';
 const nomCamp = (id) => (CAMPS.find((c) => c[0] === id) || [0, '?'])[1];
@@ -314,6 +330,31 @@ function accueil() {
   page(h('div', {}, zone));
   if (requete) { champ.focus(); champ.setSelectionRange(champ.value.length, champ.value.length); }
 }
+// ---------- Almanax du jour : offrande et bonus (publiés par dofusdude), quête d'offrande liée ----------
+const jourLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+let almanax = null;                                   // { jour, donnees }
+function carteAlmanax() {
+  const boite = h('div');
+  const jour = jourLocal();
+  const remplir = (a) => {
+    if (!a) return boite.replaceChildren();
+    const q = Object.values(D.quetes).find((x) => x.cat === 31 && x.etapes.some((e) => e.obj.some((o) => o.iid === a.item)));
+    const o = q && q.etapes.flatMap((e) => e.obj).find((x) => x.iid === a.item);
+    const fait = prog.almanax === jour;
+    const rond = h('span', { class: 'rond', title: fait ? 'Pas encore faite' : 'Offrande faite aujourd’hui', onclick: (e) => {
+      e.stopPropagation(); prog.almanax = fait ? null : jour; sauver(); remplir(a); } });
+    const date = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    boite.replaceChildren(h('p', { class: 'libelle', text: 'Almanax · ' + date }),
+      h('div', { class: 'ligne almanax' + (fait ? ' faite' : ''), onclick: () => q && go('#/q/' + q.id) }, rond,
+        h('div', { class: 'ligne-txt' },
+          h('div', { class: 'ligne-nom' }, o ? iconeItem(o.ic, 'ico-mini') : null, `${a.n || (o && o.n) || '?'} × ${a.nom || (o && o.item) || 'offrande'}`),
+          a.bonus ? h('div', { class: 'ligne-sous', text: (a.type ? a.type + ' : ' : '') + a.bonus }) : null),
+        q ? h('span', { class: 'fleche', text: '›' }) : null));
+  };
+  if (almanax && almanax.jour === jour) remplir(almanax.donnees);
+  else if (K.almanax) K.almanax(jour).then((a) => { almanax = { jour, donnees: a }; remplir(a); }).catch(() => {});
+  return boite;
+}
 function tableau() {
   const out = [];
   const c = chemin();
@@ -323,6 +364,7 @@ function tableau() {
   if (r) out.push(h('button', { class: 'bouton reprendre', onclick: () => go('#/q/' + r.quete) },
     h('span', { text: '▶ Reprendre ma progression' }), h('small', { text: `${guideDe(r.guide).nom} · ${D.quetes[r.quete].nom}` })));
   out.push(carteGuide(D.progression.guides[0]));
+  out.push(carteAlmanax());
   const cours = Object.keys(prog.quetes).filter((id) => enCours(id) && D.quetes[id]);
   if (cours.length) out.push(h('p', { class: 'libelle', text: 'En cours' }), h('div', { class: 'liste' }, cours.slice(0, 8).map((id) => ligneQuete(+id, true))));
   out.push(h('p', { class: 'libelle', text: 'Dofus' }),
@@ -371,7 +413,7 @@ function prochaineDuGuide(cle, apresId) {
   const niv = (profil() && profil().niveau) || 200;
   const i = apresId != null ? ids.indexOf(+apresId) : -1;
   const o = ids.slice(i + 1).concat(ids.slice(0, i + 1));
-  return o.find((x) => !faiteChemin(x) && c.niv.get(x) <= niv) || o.find((x) => !faiteChemin(x)) || null;
+  return o.find((x) => libre(x) && c.niv.get(x) <= niv) || o.find(libre) || o.find((x) => !faiteChemin(x)) || null;
 }
 const img = (src, cls, alt) => { const i = h('img', { src, class: cls, alt: alt || '', loading: 'lazy', draggable: 'false' }); i.onerror = () => i.classList.add('sans-image'); return i; };
 const iconeItem = (ic, cls = 'ico-item') => ic ? img(`karl-img://item/${ic}.png`, cls) : null;
@@ -578,7 +620,7 @@ function prepPage(cle) {
 
 // ce qu'une quête demande d'apporter et qu'on peut réunir avant de partir : tout, sauf ce que la quête donne en route
 // ou ce qui ne tombe que pendant la quête
-function aReunirQuete(id, max = 2) {
+function aReunirQuete(id, max = 2, compact = false) {
   const q = D.quetes[id], objs = q.etapes.flatMap((e) => e.obj), donnes = new Set(q.donnes || []);
   const fab = new Set(objs.filter((o) => o.t === 17).map((o) => o.iid)), vus = new Map();
   for (const o of objs) {
@@ -588,6 +630,7 @@ function aReunirQuete(id, max = 2) {
     if (!rec && !(src && !src.lie) && o.oq) continue;            // objet de quête sans autre source : donné en route
     vus.set(o.iid, vus.has(o.iid) ? { ...o, n: Math.max(o.n, vus.get(o.iid).n) } : o);   // un même objet apporté deux fois : une ligne
   }
+  if (compact) return [...vus.values()].map((o) => h('span', { class: 'reunir-objet' }, iconeItem(o.ic, 'ico-mini'), `${o.n} × ${o.item}`));
   return [...vus.values()].map((o) => h('div', { class: 'prep-objet' }, iconeItem(o.ic, 'ico-mini'), h('b', { text: `${o.n} × ${o.item}` }), o.t === 17 ? h('span', { class: 'puce', text: 'à fabriquer' }) : null,
     D.recettes && D.recettes[o.iid] ? blocRecette(o.iid, o.n, false, true, max)
       : blocSources(o.iid, max) || h('div', { class: 'sources' }, h('span', { class: 'sources-lbl', text: 'Ailleurs' }), ' Achat, élevage… (pas de source dans les données du jeu)')));
@@ -692,7 +735,7 @@ function guidesDe(id) {
 function reprise() {
   const g = prog.guideActif && guideDe(prog.guideActif) ? prog.guideActif : 'progression';
   const ids = idsGuide(g), d = prog.derniereQuete;
-  const q = d && ids.includes(d) && !faiteChemin(d) ? d : prochaineDuGuide(g, d && ids.includes(d) ? d : null);
+  const q = d && ids.includes(d) && libre(d) ? d : prochaineDuGuide(g, d && ids.includes(d) ? d : null);
   return q ? { guide: g, quete: q } : null;
 }
 
@@ -800,7 +843,7 @@ function ouvrirPerso(vue) {
     h('div', { class: 'modale', role: 'dialog' },
       h('div', { class: 'modale-tete' }, h('b', { text: 'Mon personnage' }), h('button', { class: 'modale-x', title: 'Fermer', onclick: fermerPerso, text: '×' })), corps));
   const nomAv = (a) => a.nom || 'Personnage sans nom';
-  const resume = (a) => a.profil && a.profil.classe ? [nomClasse(a.profil.classe), nomCamp(a.profil.camp), 'niv ' + (a.profil.niveau || '?')].join(' · ') : 'pas encore créé';
+  const resume = (a) => a.profil && a.profil.classe ? [nomClasse(a.profil.classe), nomCamp(a.profil.camp), 'niv ' + (a.profil.niveau || '?'), a.tempsJeu >= 60 ? duree(a.tempsJeu) : null].filter(Boolean).join(' · ') : 'pas encore créé';
   const nb = (a) => Object.values(a.quetes || {}).filter((x) => x.fait).length;
   const nouvelle = () => {
     const a = { id: 'a' + Date.now().toString(36), nom: '', quetes: {}, lances: {} };
@@ -818,7 +861,8 @@ function ouvrirPerso(vue) {
       blocs.push(h('div', { class: 'perso' }, avatar(prog),
         h('div', { class: 'ligne-txt' }, h('div', { class: 'perso-nom', text: nomAv(prog) }),
           h('div', { class: 'ligne-sous', text: `${nomClasse(pf.classe)} · niveau ${pf.niveau || '?'}` }),
-          h('div', { class: 'ligne-sous', text: nomCamp(pf.camp) + (chemin() && chemin().ordre ? ' · ' + nomOrdre(chemin().ordre) : '') })),
+          h('div', { class: 'ligne-sous', text: nomCamp(pf.camp) + (chemin() && chemin().ordre ? ' · ' + nomOrdre(chemin().ordre) : '') }),
+          prog.tempsJeu >= 60 ? h('div', { class: 'ligne-sous', text: 'Temps de jeu : ' + duree(prog.tempsJeu) }) : null),
         h('button', { class: 'bouton discret', onclick: () => { vue = 'modifier'; dessiner(); } }, 'Modifier')),
         h('div', { class: 'modale-liens' }, h('a', { onclick: () => { fermerPerso(); go('#/importer'); }, text: 'Réimporter ma progression depuis Duffus' })));
     }
@@ -998,7 +1042,14 @@ function quete(id) {
   const c = catDe(q), total = nbObj(q);
   const compte = h('div', { class: 'haut-compte' });
   const jauge = h('i');
-  haut([h('div', { class: 'haut-ligne' }, h('div', { class: 'haut-mid' }, h('div', { class: 'haut-titre', text: q.nom }), compte)), h('div', { class: 'jauge' }, jauge)]);
+  // ‹ › : quête précédente / suivante du guide suivi (ou du premier guide qui la contient)
+  const gNav = [prog.guideActif, ...D.progression.guides.map((g) => g.cle)].find((k) => k && guideDe(k) && idsGuide(k).includes(id));
+  const lNav = gNav ? idsGuide(gNav) : [], iNav = lNav.indexOf(id);
+  const fleche = (sens, cible) => h('button', { class: 'nav-quete', disabled: cible ? null : 'disabled', title: cible ? (sens < 0 ? 'Quête précédente : ' : 'Quête suivante : ') + D.quetes[cible].nom : '',
+    onclick: () => { if (!cible) return; prog.guideActif = gNav; go('#/q/' + cible); } }, sens < 0 ? '‹' : '›');
+  haut([h('div', { class: 'haut-ligne' }, gNav ? fleche(-1, lNav[iNav - 1]) : null,
+    h('div', { class: 'haut-mid' }, h('div', { class: 'haut-titre titre-quete', text: q.nom }), compte),
+    gNav ? fleche(1, lNav[iNav + 1]) : null), h('div', { class: 'jauge' }, jauge)]);
 
   const infos = [];
   if (q.debut.length) infos.push(h('div', {}, h('p', { class: 'libelle', text: 'Début' }),
@@ -1017,9 +1068,10 @@ function quete(id) {
     const su = D.progression.succes.find((x) => x.id === c.id);
     return h('div', { class: 'cond' }, 'Succès ', su ? h('a', { onclick: () => go('#/succes/' + c.id), text: c.nom }) : h('b', { text: c.nom }));
   }))));
-  const prep = aReunirQuete(id);
-  if (prep.length && !estFaite(id)) infos.push(h('div', {}, h('details', { class: 'a-reunir', onclick: (e) => e.stopPropagation() },
-    h('summary', { class: 'libelle', text: `À réunir avant de partir · ${prep.length} objet${prep.length > 1 ? 's' : ''}` }), h('div', { class: 'infos-val' }, prep))));
+  // ce qu'il faut réunir : un résumé (recettes et sources sont sous chaque objectif), dès deux objets
+  const prep = aReunirQuete(id, 2, true);
+  if (prep.length > 1 && !estFaite(id)) infos.push(h('div', {}, h('details', { class: 'a-reunir', open: 'open', onclick: (e) => e.stopPropagation() },
+    h('summary', { class: 'libelle', text: `À réunir avant de partir · ${prep.length} objets` }), h('div', { class: 'infos-val recompenses' }, prep))));
   if (q.recompenses && q.recompenses.length) infos.push(h('div', {}, h('p', { class: 'libelle', text: 'Récompenses' }),
     h('div', { class: 'infos-val recompenses' }, q.recompenses.map(([n, nom, ic]) => h('span', { class: 'recompense' }, iconeItem(ic, 'ico-mini'), n > 1 ? `${n} × ${nom}` : nom)))));
   const altDe = chemin() ? (chemin().alt.get(id) || []).filter((x) => D.quetes[x]) : [];
@@ -1299,7 +1351,7 @@ K.onAccueil(() => { requete = ''; go('#/'); });
 K.onPerso(() => basculerPerso());
 // transparence en couches : opacité du fond de la page, réglée par Karl
 K.onFond((v) => document.documentElement.style.setProperty('--a-fond', String(v)));
-for (const a of store.aventures) if (a.session) { if (a.session.quetes && a.session.quetes.length) a.derniereSession = a.session; delete a.session; }
+for (const a of store.aventures) if (a.session) { if ((a.session.quetes && a.session.quetes.length) || (a.session.duree || 0) >= 600) a.derniereSession = a.session; delete a.session; }
 activer(store.active);
 K.donnees().then((d) => {
   D = d;

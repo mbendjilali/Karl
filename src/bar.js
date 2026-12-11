@@ -58,6 +58,7 @@ window.overlay.onState((s) => {
   $('m-through').classList.toggle('on', s.clickThrough);
   $('m-dofus').classList.toggle('on', !!s.avecDofus);
   $('m-replier').classList.toggle('on', !!s.replier);
+  $('m-flou').classList.toggle('on', !!s.flou);
   // la barre se redéploie : on rejoue la glissade
   if (document.body.classList.contains('repliee') && !s.repliee) { const b = document.querySelector('.bar'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }
   document.body.classList.toggle('repliee', !!s.repliee);

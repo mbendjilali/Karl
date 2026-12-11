@@ -1,7 +1,7 @@
 // Karl — overlay toujours au premier plan avec son propre guide de quêtes,
 // construit à partir des données du jeu (© Ankama, extraites par dofusdude).
 
-const { app, BaseWindow, WebContentsView, ipcMain, globalShortcut, shell, screen, clipboard, session, Tray, Menu, nativeImage } = require('electron');
+const { app, BaseWindow, WebContentsView, ipcMain, globalShortcut, shell, screen, clipboard, session, Tray, Menu, nativeImage, net } = require('electron');
 const { execFile, spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -24,7 +24,7 @@ if (process.platform === 'win32') app.setAppUserModelId(APP);
 
 // ---------- réglages persistants ----------
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
-let settings = { bounds: null, opacity: 1, zoom: 0.9, pinned: true, vue: '', avecDofus: false, theme: 'nuit', replier: true };
+let settings = { bounds: null, opacity: 1, zoom: 0.9, pinned: true, vue: '', avecDofus: false, theme: 'nuit', replier: true, flou: true };
 function loadSettings() {
   try { settings = { ...settings, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) }; } catch {}
 }
@@ -96,7 +96,7 @@ function sendState() {
   if (!bar || bar.webContents.isDestroyed()) return;
   bar.webContents.send('state', {
     opacity: settings.opacity, zoom: settings.zoom, pinned: settings.pinned, clickThrough,
-    avecDofus: settings.avecDofus, theme: settings.theme, replier: settings.replier, repliee: !barreOuverte && repliable(),
+    avecDofus: settings.avecDofus, theme: settings.theme, replier: settings.replier, flou: settings.flou, repliee: !barreOuverte && repliable(),
     version: app.getVersion(), maj,
     canGoBack: view.webContents.navigationHistory.canGoBack(),
   });
@@ -110,7 +110,17 @@ function appliquerOpacite() {
   // estompé : seul le fond de la page baisse (10 points de plus), en douceur ; cadres et barres ne bougent pas
   const op = settings.opacity, fond = op - 0.05 - (estompe ? 0.10 : 0);
   win.setOpacity(op);
+  appliquerFlou();
   if (view && !view.webContents.isDestroyed()) view.webContents.send('guide-fond', Math.max(0, Math.min(1, fond / op)));
+}
+// flou derrière Karl (Windows 11 22H2 et plus : matériau « acrylique » ; son intensité est fixée par Windows).
+// Il s'en va quand le fond s'estompe, pour laisser voir le jeu.
+let flouActuel = null;
+function appliquerFlou() {
+  if (!WIN || !win || typeof win.setBackgroundMaterial !== 'function') return;
+  const m = settings.flou && !estompe ? 'acrylic' : 'none';
+  if (m === flouActuel) return;
+  try { win.setBackgroundMaterial(m); flouActuel = m; } catch {}
 }
 function setOpacity(v) { settings.opacity = Math.min(1, Math.max(0.25, v)); appliquerOpacite(); saveSettings(); sendState(); }
 function setZoom(v) { settings.zoom = Math.min(1.5, Math.max(0.5, Math.round(v * 100) / 100)); view && view.webContents.setZoomFactor(settings.zoom); saveSettings(); sendState(); }
@@ -276,6 +286,22 @@ ipcMain.handle('guide-donnees', async () => {
   const [q, p] = await Promise.all([DONNEES, CHEMIN].map((f) => fs.promises.readFile(f, 'utf8')));
   return { ...JSON.parse(q), progression: JSON.parse(p) };
 });
+// Almanax du jour (offrande, bonus) : publié par dofusdude, gardé pour la journée
+ipcMain.handle('guide-almanax', async (_e, jour) => {
+  if (typeof jour !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(jour)) return null;
+  const f = path.join(app.getPath('userData'), 'almanax.json');
+  try { const c = JSON.parse(fs.readFileSync(f, 'utf8')); if (c.jour === jour) return c.donnees; } catch {}
+  try {
+    const r = await net.fetch(`https://api.dofusdu.de/dofus3/v1/fr/almanax/${jour}`);
+    if (!r.ok) return null;
+    const a = await r.json(), t = a.tribute || {}, it = t.item || {}, b = a.bonus || {};
+    const donnees = { item: it.ankama_id ?? it.id ?? null, nom: it.name || null, n: t.quantity ?? t.amount ?? null,
+      bonus: b.description || b.text || null, type: (b.type && b.type.name) || null, kamas: a.reward_kamas ?? null };
+    if (!donnees.item && !donnees.nom) return null;
+    fs.writeFileSync(f, JSON.stringify({ jour, donnees }));
+    return donnees;
+  } catch { return null; }
+});
 ipcMain.handle('guide-code-import', () => fs.promises.readFile(path.join(__dirname, 'guide', 'import-duffus.js'), 'utf8'));
 ipcMain.on('guide-prog', (_e, p) => {
   if (!p || typeof p !== 'object') return;
@@ -298,6 +324,7 @@ ipcMain.on('bar', (_e, { cmd, value }) => {
     case 'through': setClickThrough(!clickThrough); break;
     case 'contribuer': shell.openExternal('https://github.com/mbendjilali/karl/issues/new/choose'); break;
     case 'avecdofus': setAvecDofus(!settings.avecDofus); break;
+    case 'flou': settings.flou = !settings.flou; saveSettings(); appliquerFlou(); sendState(); break;
     case 'replier': settings.replier = !settings.replier; saveSettings(); barreOuverte = true; layout(); sendState(); break;
     case 'theme': setTheme(value || (settings.theme === 'jour' ? 'nuit' : 'jour')); break;
     case 'perso': wc.send('guide-perso'); break;

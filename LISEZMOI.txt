@@ -27,7 +27,9 @@ PREMIER LANCEMENT
 ACCUEIL
   - "Reprendre ma progression" : la dernière quête ouverte, ou la suivante, dans le dernier
     guide utilisé.
-  - "Dernière session" : quêtes, succès et Dofus de ta session précédente (× pour masquer).
+  - "Dernière session" : quêtes, succès, Dofus et temps de jeu de ta session précédente.
+  - Almanax du jour : l'offrande, le bonus, la quête d'offrande ; le rond la marque faite.
+    (Il faut internet : l'Almanax est publié par dofusdude.)
   - Mon aventure : ton chemin principal, du niveau 1 au niveau 200.
   - Un guide par Dofus : les quêtes qu'il demande, dans l'ordre où elles se débloquent.
   - Des guides thématiques : Krosmoz, îles saisonnières, événements, avis de recherche,
@@ -57,13 +59,16 @@ PAGE D'UNE QUÊTE
     même monstre fait avancer. Lance-les avant d'y aller (▶) : un seul passage suffit.
   - Sous-étapes ajoutées par les joueurs (par exemple les esclaves à libérer), à cocher
     une par une.
+  - ‹ › de chaque côté du nom : quête précédente / suivante du guide.
+  - "À réunir avant de partir" : les objets à apporter, d'un coup d'œil.
+  - Récompenses : les objets que la quête rapporte.
   - "Mon aventure · quête x / y" : ouvre le guide à cette quête.
   - Le bouton de fin se remplit avec les objectifs ; clique dessus pour valider la quête et
     passer à la suivante.
   Quand toutes les quêtes d'un succès ou d'un Dofus sont faites, Karl le fête.
 
 TON PERSONNAGE (bouton en haut, à côté de ⋯)
-  Nom, classe, niveau, alignement, à modifier ; réimporter depuis Duffus ; tes autres
+  Nom, classe, niveau, alignement, temps de jeu ; à modifier ; réimporter depuis Duffus ; tes autres
   aventures (un personnage chacune) et "Nouvelle aventure". Zone de danger : supprimer une
   aventure (tape son nom pour confirmer). La dernière aventure supprimée reste au cimetière
   et peut revenir.
@@ -72,11 +77,14 @@ LA BARRE DU HAUT
   Elle se replie en une fine poignée quand la souris n'est pas dessus, et redescend quand
   la souris arrive en haut de la fenêtre ("Replier la barre" dans le menu ⋯).
   Menu ⋯ : thèmes (Ébène, Ivoire, Émeraude, Pourpre, Turquoise, Ocre), replier la barre,
-  ouvrir avec Dofus, clic à travers, signaler ou suggérer, zoom, opacité, version.
+  flou derrière Karl, ouvrir avec Dofus, clic à travers, signaler ou suggérer, opacité,
+  version.
 
 OPACITÉ
   Les cadres suivent ton réglage, le fond entre eux est un peu plus transparent. Quand la
   souris quitte Karl depuis 2 secondes, le fond s'estompe encore un peu.
+  Flou derrière Karl (Windows 11) : le jeu est flouté derrière la fenêtre ; le flou s'en va
+  quand le fond s'estompe.
 
 OUVRIR AVEC DOFUS (menu ⋯)
   Un tout petit programme, KarlVeille.exe (environ 1 Mo de mémoire), démarre avec Windows

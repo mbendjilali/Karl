@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('karl', {
   vue: (hash) => ipcRenderer.send('guide-vue', hash),
   copier: (texte) => ipcRenderer.invoke('copy', texte),
   codeImport: () => ipcRenderer.invoke('guide-code-import'),
+  almanax: (jour) => ipcRenderer.invoke('guide-almanax', jour),
   onTheme: (cb) => ipcRenderer.on('theme', (_e, t) => cb(t)),
   onAccueil: (cb) => ipcRenderer.on('guide-accueil', () => cb()),
   theme: (t) => ipcRenderer.send('guide-theme', t),

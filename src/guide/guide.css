@@ -437,7 +437,7 @@ body.jour .boss-lbl, body.jour .boss-note { color: #a8661f; }
   background: linear-gradient(135deg, rgba(var(--accent-rgb),.12), rgba(var(--halo-rgb),.05)); }
 .session-tete { display: flex; align-items: center; justify-content: space-between; }
 .session-tete .libelle { margin: 0; }
-.session-chiffres { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; margin: 6px 0; }
+.session-chiffres { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; text-align: center; margin: 6px 0; }
 .session-chiffres b { display: block; font-size: 24px; font-weight: 800; color: var(--accent-txt); line-height: 1.1; }
 .session-chiffres small { font-size: 11.5px; color: rgba(var(--ink),.6); }
 .session-dofus { margin: 4px 0; font-size: 13px; font-weight: 700; text-align: center; }
@@ -527,3 +527,17 @@ details.a-reunir[open] > summary::before { content: '▾ '; }
 .aussi-q { display: flex; align-items: flex-start; gap: 8px; margin: 5px 0; }
 .aussi-q .obj-lieu { display: block; }
 .aussi-q .puce { flex: 0 0 auto; }
+.reunir-objet { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+.ligne.almanax .ligne-nom { display: flex; align-items: center; gap: 6px; }
+.ligne.almanax .ligne-sous { white-space: normal; }
+/* validation de quête : un sceau doré plutôt que noir (sur l'Ocre, déjà doré : un sceau nacré au trait or) */
+:root { --sceau: radial-gradient(circle at 35% 30%, #fff3c4 0%, #f2cd5c 35%, #c8952a 75%, #9a6c16 100%); --sceau-trait: #3b2706; --sceau-bord: rgba(80,52,6,.55); }
+body.t-ocre { --sceau: radial-gradient(circle at 35% 30%, #ffffff 0%, #f7f0dc 45%, #e1d2a6 100%); --sceau-trait: #9a6c16; --sceau-bord: rgba(120,84,14,.6); }
+.cloture.pret .cloture-rond { background: var(--sceau); box-shadow: 0 0 0 1.5px var(--sceau-bord), 0 2px 10px rgba(0,0,0,.3), inset 0 -2px 3px rgba(0,0,0,.18); }
+.cloture.pret .cloture-coche { stroke: var(--sceau-trait); stroke-width: 3; }
+/* page d'une quête : le nom en avant, et ‹ › pour passer à la quête précédente / suivante du guide */
+.haut-titre.titre-quete { font-size: 17px; font-weight: 800; line-height: 1.2; white-space: normal; }
+.nav-quete { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(var(--ink),.14); background: rgba(var(--ink),.05);
+  color: var(--accent-txt); font-size: 20px; font-weight: 800; line-height: 1; display: grid; place-items: center; cursor: pointer; padding: 0 0 2px; }
+.nav-quete:hover:not([disabled]) { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); }
+.nav-quete[disabled] { opacity: .25; cursor: default; }
