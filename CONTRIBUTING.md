@@ -31,7 +31,7 @@ vérifiée en jeu, ne pose pas de problème. Indiquez la source dans la colonne 
 | `requis-manuels.csv` | prérequis absents des données du jeu : `quete,requis,raison` (numéros de quêtes ; `a\|b` = l'une ou l'autre) |
 | `guides.csv` | dans quel guide va chaque succès ou catégorie de quêtes |
 
-Le format des sous-étapes est détaillé dans le README.
+Le format de chaque fichier est détaillé dans [docs/DEVELOPPEMENT.md](docs/DEVELOPPEMENT.md).
 
 ## Proposer une modification (pull request)
 

@@ -1,0 +1,119 @@
+# Développer Karl
+
+Ce document décrit le fonctionnement interne de Karl : l'application, la construction des
+données et la publication. Pour contribuer, voir aussi [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## Lancer Karl depuis les sources
+
+```
+npm install
+npm start
+```
+
+Karl est une application Electron pour Windows. Elle se lance aussi ailleurs pour le
+développement, sans « Ouvrir avec Dofus ».
+
+## Organisation
+
+| chemin | rôle |
+|---|---|
+| `src/main.js` | processus principal : fenêtre, barre repliable, opacité, raccourcis globaux, mises à jour |
+| `src/bar.html`, `src/bar.js` | la barre du haut et son menu ⋯ |
+| `src/guide/` | le guide : `guide.html`, `guide.js` (pages, progression, aventures), `guide.css` (thèmes) |
+| `src/guide/import-duffus.js` | le code à coller dans la console de Duffus, qui lit les quêtes cochées sans rien modifier |
+| `src/images.js` | icônes téléchargées à la demande, servies par `karl-img://` |
+| `src/data/` | les données construites : `quetes-fr.json`, `progression-fr.json` |
+| `veille/` | KarlVeille, le petit programme C qui lance Karl quand Dofus démarre |
+| `build/` | icône et scripts de l'installateur |
+| `tools/donnees/` | construction des données (Python) et fichiers CSV des contributeurs |
+
+La fenêtre est un `BaseWindow` transparent qui contient deux vues : la barre (`bar.html`) et le
+guide (`guide.html`). La progression est enregistrée dans le dossier de données de
+l'utilisateur (`%APPDATA%\Karl`).
+
+## Les données
+
+Les quêtes (étapes, objectifs, PNJ, objets, monstres, positions, prérequis) viennent des
+données du jeu DOFUS, © Ankama Games, extraites du client Dofus 3 et publiées par
+[dofusdude](https://github.com/dofusdude/dofus3-main).
+
+Reconstruire après un patch du jeu :
+
+```
+cd tools/donnees
+python3 telecharger.py      # dernière version publiée par dofusdude
+python3 build.py            # écrit src/data/quetes-fr.json et progression-fr.json
+```
+
+Le workflow « Données du jeu » le fait chaque jour : si dofusdude a publié une nouvelle version
+de Dofus, il reconstruit les données, monte la version de Karl et lance la publication.
+
+### Le chemin de progression
+
+`tools/donnees/progression.py` calcule un chemin pour chaque combinaison camp × classe × ordre
+(140 variantes), sans s'inspirer d'aucun guide existant :
+
+1. **Prérequis du jeu**, alternatives comprises (« l'une de ces quêtes »), plus les prérequis
+   manuels de `requis-manuels.csv`. Un objet à posséder fait passer avant la quête qui le donne.
+2. **Niveau** où la quête devient faisable.
+3. **Continuité** des chaînes et proximité des régions.
+
+Cas particuliers :
+
+- **Quêtes de butin et de chasse** (objets qui tombent sur des monstres, monstres à vaincre) :
+  une carte « Lancer » en arrivant dans la région, la quête se rend plus tard.
+- **Quêtes longues** (étapes dont le niveau conseillé monte de 20 niveaux ou plus) : lancées
+  tôt, rendues au niveau de leur dernière étape.
+- **Quêtes exclusives** (le jeu interdit l'une si l'autre est faite) : le chemin garde l'une et
+  propose l'autre en remplacement (`alt`). Les quêtes qui n'existent que par l'une d'elles sont
+  rattachées à leur branche (`branche`), et le guide n'affiche que la suite de la branche prise.
+
+### Les guides
+
+`tools/donnees/guides.csv` range chaque succès de quêtes, chaque catégorie de quêtes hors succès,
+ou une quête précise (`quete:<id>`), dans un guide : Mon aventure, un Dofus ou un thème. Une quête
+qu'un guide exige est toujours dans ce guide (`guides.py`).
+
+Les quêtes répétables comptent une fois, sauf l'Almanax, les événements, les chasses aux
+Dopeuls et les chasses au trésor. La construction signale (« À VÉRIFIER ») un succès rangé dans
+Mon aventure alors que sa région a son propre guide.
+
+### Les fichiers des contributeurs
+
+**`requis-manuels.csv`** : prérequis absents des données publiées (une étape bloquée par une
+autre quête, un portail…).
+
+| colonne | contenu |
+|---|---|
+| quete | numéro de la quête |
+| requis | numéro de la quête exigée ; `a\|b` pour l'une ou l'autre |
+| raison | pourquoi (« la quête X bloque une étape ») |
+
+Les liens qui formeraient une boucle sont écartés.
+
+**`sous-etapes.csv`** : sous-étapes ajoutées à la main, une ligne par sous-étape.
+
+| colonne | contenu |
+|---|---|
+| quete | nom de la quête, ou son numéro (utile quand deux quêtes portent le même nom) |
+| objectif | texte de l'objectif tel que Karl l'affiche, nom du monstre, de l'objet ou du PNJ, ou `#3` pour le 3e objectif |
+| ordre | rang parmi les sous-étapes du même objectif (décimales permises) ; vide : ordre du fichier |
+| texte | l'instruction affichée |
+| x, y | position (facultative) ; Karl affiche `[x,y]` juste après le texte |
+| lieu | zone (facultative) ; déduite de la position si vide |
+| source | facultative : d'où vient l'information (« vu en jeu »…) |
+
+La construction signale chaque ligne qu'elle ne comprend pas (« SOUS-ÉTAPES ligne n : … »).
+Dans Karl, chaque sous-étape se coche ; toutes cochées, l'objectif l'est aussi ;
+`Ctrl+Alt+C` copie la position de la prochaine.
+
+### Les images
+
+Icônes d'objets, de succès, portraits de boss et de classes : téléchargés à la demande et
+gardés dans un cache limité à 50 Mo et 30 jours (`src/images.js`). Aucune image du jeu n'est dans le dépôt.
+
+## Publier une version
+
+Monter `version` dans `package.json` et pousser sur `main` : le workflow « Publier Karl »
+construit l'installateur et le publie dans Releases (tag `vX.Y.Z` créé automatiquement), où
+l'auto-mise à jour de Karl le trouve. Un push sans changement de version ne publie rien.

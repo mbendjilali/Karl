@@ -2,6 +2,7 @@ KARL
 ====
 
 Un guide de quêtes Dofus en overlay, par-dessus le jeu.
+Présentation et téléchargement : https://github.com/mbendjilali/Karl
 Karl est un outil libre et indépendant, sans lien avec Ankama. Les quêtes viennent des
 données du jeu DOFUS (© Ankama Games), extraites par le projet dofusdude, complétées par
 ce que les joueurs constatent en jeu.
@@ -33,6 +34,8 @@ ACCUEIL
     Justiciers, Almanax, métiers…
   - Les succès de quêtes, et la recherche dans tout le livre de quêtes.
   Une quête cochée l'est partout.
+  Quêtes exclusives (rester loyal ou trahir, Pomy ou Lys…) : en jeu, tu n'en feras qu'une.
+  Karl suit la branche que tu as prise et ne te propose pas la suite de l'autre.
 
 DANS UN GUIDE
   - "Prochaine quête" et "Préparer ce chapitre".
@@ -50,7 +53,7 @@ PAGE D'UNE QUÊTE
     copier la commande /travel.
   - Objets : recette ou où les trouver (récolte, butin, meilleurs taux d'abord).
   - Boss de donjon : son portrait, le donjon, son entrée et sa clé.
-  - Sous-étapes ajoutées par les joueurs (par exemple les familiers à soigner), à cocher
+  - Sous-étapes ajoutées par les joueurs (par exemple les esclaves à libérer), à cocher
     une par une.
   - "Mon aventure · quête x / y" : ouvre le guide à cette quête.
   - Le bouton de fin se remplit avec les objectifs ; clique dessus pour valider la quête et

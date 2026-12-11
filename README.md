@@ -1,86 +1,169 @@
-# Karl
+<p align="center">
+  <img src="src/icon.png" alt="Karl" width="140">
+</p>
 
-Guide de quêtes Dofus en overlay Windows, par-dessus le jeu : livre de quêtes,
-objectifs à cocher, positions copiables en `/travel`, suite des quêtes, progression locale.
+<h1 align="center">Karl</h1>
 
-Mode d'emploi : [LISEZMOI.txt](LISEZMOI.txt).
+<p align="center">
+  <strong>Ton guide de quêtes Dofus, posé par-dessus le jeu.</strong><br>
+  Libre, gratuit, sans publicité, et il calcule ton chemin pour ta classe et ton alignement.
+</p>
 
-## Données
+<p align="center">
+  <a href="https://github.com/mbendjilali/Karl/releases/latest"><strong>⬇ Télécharger Karl pour Windows</strong></a>
+  ·
+  <a href="https://github.com/mbendjilali/Karl/issues/new/choose">Signaler ou suggérer</a>
+</p>
 
-Les quêtes (étapes, objectifs, PNJ, objets, monstres, positions, prérequis) viennent
-des **données du jeu DOFUS, © Ankama Games**, extraites du client Dofus 3 et publiées par
-[dofusdude](https://github.com/dofusdude/dofus3-main). Karl n'utilise le contenu d'aucun
-site de guides. Karl est un outil indépendant, sans lien avec Ankama.
+<p align="center">
+  <img src="docs/images/mon-aventure.png" alt="Mon aventure, chapitre par chapitre" width="400">
+  <img src="docs/images/quete.png" alt="Une quête, ses objectifs et ses sous-étapes" width="400">
+</p>
 
-Mettre à jour la base après un patch du jeu :
+---
 
-```
-cd tools/donnees
-python3 telecharger.py      # dernière version publiée par dofusdude
-python3 build.py            # écrit src/data/quetes-fr.json et progression-fr.json
-```
+Karl est une petite fenêtre qui reste au-dessus de Dofus. Il te dit quelle quête faire
+ensuite, où aller, quoi apporter et quoi préparer, et coche avec toi au fil de ta partie.
+Tu n'as plus besoin d'alterner entre le jeu et un navigateur.
 
-Les guides viennent de `tools/donnees/guides.csv` : un guide (Progression, un Dofus ou un
-thème) pour chaque succès de quêtes, chaque catégorie de quêtes hors succès, ou une quête
-précise (`quete:<id>`). Une quête qu'un guide exige est toujours dans ce guide
-(`tools/donnees/guides.py`). Les quêtes répétables comptent une fois, sauf l'Almanax, les
-événements, les chasses aux Dopeuls et les chasses au trésor. La construction signale
-(« À VÉRIFIER ») un succès rangé dans Mon aventure alors que sa région a son propre guide.
+## Mon aventure : ton chemin, du niveau 1 au niveau 200
 
-Prérequis absents des données publiées (une étape bloquée par une autre quête, un portail…) :
-`tools/donnees/requis-manuels.csv`, une ligne par lien. Les liens qui formeraient une boucle
-(quêtes qui s'entremêlent) sont écartés.
+Crée ton personnage (classe, alignement, ordre, niveau) et Karl calcule **ton** chemin parmi
+les quelque 2 000 quêtes du jeu, pour ta combinaison de classe et d'alignement :
 
-Sous-étapes ajoutées à la main (lieux et instructions absents des données, par exemple les
-familiers à soigner dans « Cauchemars prémonitoires ») : `tools/donnees/sous-etapes.csv`, une ligne
-par sous-étape.
+- chaque quête arrive **après ses prérequis**, au niveau où elle devient faisable ;
+- les chaînes restent groupées, et les quêtes d'une même région s'enchaînent ;
+- les quêtes **à lancer tôt** (objets à ramasser, monstres à vaincre, quêtes longues qui
+  durent sur des dizaines de niveaux) ont leur carte « Lancer », et se rendent plus tard ;
+- les **choix exclusifs** (rester loyal ou trahir, Pomy ou Lys…) : Karl suit la branche que
+  tu as prise et ne te propose jamais une quête qui t'est fermée.
 
-| colonne | contenu |
+<p align="center">
+  <img src="docs/images/accueil.png" alt="L'accueil : reprendre sa progression" width="400">
+</p>
+
+Le bouton **Reprendre ma progression** te ramène à la dernière quête ouverte, ou à la
+suivante. Le chemin se découpe en chapitres de 20 niveaux, que tu peux masquer une fois finis.
+
+## Un guide pour chaque Dofus, et bien plus
+
+- **Un guide par Dofus** : toutes les quêtes qu'il demande, dans l'ordre où elles se débloquent.
+- **Des guides thématiques** : Krosmoz, îles saisonnières, événements, avis de recherche,
+  Justiciers, Almanax, métiers…
+- **Les succès de quêtes**, et une **recherche** dans tout le livre de quêtes (quête, PNJ, objet).
+
+Une quête cochée l'est partout.
+
+## Chaque quête, sans chercher
+
+- **Les objectifs à cocher**, avec la position et la zone. Un clic sur `[x,y]` copie la
+  commande `/travel`.
+- **Les sous-étapes ajoutées par les joueurs**, là où le jeu reste vague : où trouver
+  chaque esclave à libérer, chaque PNJ à retrouver, chaque élément à fouiller.
+- **Les objets à apporter** : leur recette, ou où les trouver (récolte, monstres, meilleurs
+  taux d'abord).
+- **Les donjons** : le boss, l'entrée, la clé.
+- **Les prérequis et les conditions** : métier, objet à posséder, succès.
+
+<p align="center">
+  <img src="docs/images/donjon.png" alt="Une quête de donjon et son boss" width="400">
+</p>
+
+Le bouton de fin se remplit avec les objectifs : un clic valide la quête et passe à la
+suivante.
+
+## Préparer avant de partir
+
+**Préparer ce chapitre** rassemble tout ce qu'il faut pour les prochains niveaux : les objets
+à réunir et où les trouver, les donjons et leurs clés, les métiers, objets et succès demandés.
+Un passage à l'hôtel des ventes, et c'est parti.
+
+<p align="center">
+  <img src="docs/images/preparer.png" alt="Préparer un chapitre" width="400">
+</p>
+
+## Tes personnages
+
+Chaque personnage a son **aventure**, avec sa propre progression. Passe de l'un à l'autre en un
+clic. Tu peux récupérer ta progression **Duffus** à la création (le code fourni ne fait que
+lire tes quêtes cochées), ou coller une liste de quêtes.
+
+Une aventure supprimée par erreur ? Elle t'attend au **cimetière**.
+
+<p align="center">
+  <img src="docs/images/personnage.png" alt="La fenêtre du personnage" width="400">
+</p>
+
+## Un peu de fête
+
+Quand toutes les quêtes d'un succès ou d'un Dofus sont faites, Karl le célèbre. Et à la fin de
+chaque session, un résumé de ce que tu as accompli t'attend sur l'accueil.
+
+<p align="center">
+  <img src="docs/images/fete.png" alt="Toutes les quêtes du Dofus Émeraude sont faites" width="400">
+</p>
+
+## Discret par-dessus le jeu
+
+- **La barre se replie** quand la souris n'est pas dessus, et revient quand tu t'en approches.
+- **L'opacité se règle**, et le fond s'estompe quand la souris quitte Karl.
+- **Clic à travers** : les clics passent au jeu.
+- **Ouvrir avec Dofus** : Karl s'ouvre quand Dofus démarre et se ferme avec lui. Il ne tourne
+  pas pour rien : le petit programme qui attend Dofus consomme environ 1 Mo de mémoire.
+- **Six thèmes**, aux couleurs des Dofus primordiaux : Ébène, Ivoire, Émeraude, Pourpre,
+  Turquoise, Ocre.
+
+<p align="center">
+  <img src="docs/images/menu.png" alt="Le menu de Karl" width="230">
+  &nbsp;
+  <img src="docs/images/themes.png" alt="Les six thèmes" width="560">
+</p>
+
+### Raccourcis, même quand Dofus a le focus
+
+| Raccourci | Action |
 |---|---|
-| quete | nom de la quête (ou son numéro) |
-| objectif | texte de l'objectif tel que Karl l'affiche, ou `#3` pour le 3e objectif de la quête |
-| ordre | ordre des sous-étapes sous cet objectif |
-| texte | l'instruction (« Soigner … ») |
-| x, y | coordonnées (facultatives) |
-| lieu | zone (facultative : déduite des coordonnées si vide) |
-| source | d'où vient l'information (« vu en jeu »…) |
+| `Ctrl+Alt+D` | Afficher ou masquer Karl |
+| `Ctrl+Alt+Espace` | Cocher l'objectif en cours (depuis l'accueil : ouvrir la quête à reprendre) |
+| `Ctrl+Alt+C` | Copier le prochain `/travel` |
+| `Ctrl+Alt+T` | Clic à travers |
+| `Ctrl+Alt+Haut` / `Bas` | Opacité |
 
-La construction signale chaque ligne qu'elle ne comprend pas (« SOUS-ÉTAPES ligne n : … »).
-Dans Karl, chaque sous-étape se coche ; toutes cochées, l'objectif l'est aussi ; Ctrl+Alt+C copie
-la prochaine sous-étape.
+## Installer
 
-Quêtes de butin (n'apporter que des objets qui tombent sur des monstres) : une carte
-« Lancer » en arrivant dans la région, la quête se rend après les autres quêtes de la région.
+1. Télécharge `Karl-Setup-<version>.exe` depuis la
+   [dernière version](https://github.com/mbendjilali/Karl/releases/latest).
+2. Lance-le : Karl s'installe pour ton compte Windows, sans droits d'administrateur.
+   Windows SmartScreen peut prévenir que l'app n'est pas signée : « Informations
+   complémentaires », puis « Exécuter quand même ».
+3. Mets Dofus en **fenêtré** ou **plein écran fenêtré** : en plein écran exclusif, aucune
+   fenêtre ne peut passer devant le jeu.
 
-Icônes : téléchargées à la demande (API dofusdude pour les objets, archive des données pour
-les succès) et gardées dans un cache limité à 50 Mo et 30 jours (`src/images.js`).
+Karl se met à jour tout seul. Les données du jeu sont vérifiées chaque jour : après un patch,
+une nouvelle version arrive d'elle-même.
 
-Le chemin de progression (`tools/donnees/progression.py`) est calculé pour chaque
-combinaison camp × classe par trois règles : prérequis du jeu (alternatives comprises),
-niveau où la quête devient faisable, puis continuité de la chaîne et proximité.
-Aucun guide existant ne sert de modèle.
+Le mode d'emploi complet est dans [LISEZMOI.txt](LISEZMOI.txt).
 
-Les données se mettent à jour seules : le workflow « Données du jeu » regarde chaque jour si
-dofusdude a publié une nouvelle version de Dofus, reconstruit les guides, monte la version de
-Karl et lance la publication.
+## D'où viennent les informations
 
-## Raccourcis
+Les quêtes, objectifs, PNJ, objets, monstres et positions viennent des **données du jeu
+DOFUS**, extraites du client par le projet [dofusdude](https://github.com/dofusdude/dofus3-main).
+Les sous-étapes et les prérequis absents de ces données sont ajoutés par les joueurs, à
+partir de ce qu'ils constatent en jeu. Karl ne reprend le contenu d'aucun site de guides.
 
-- Ctrl+Alt+D : afficher ou masquer Karl
-- Ctrl+Alt+Espace : cocher l'objectif en cours (sur l'accueil : ouvre la quête à reprendre)
-- Ctrl+Alt+C : copier le prochain /travel
-- Ctrl+Alt+T : clic à travers · Ctrl+Alt+Haut/Bas : opacité
+Karl est un outil indépendant, sans lien avec Ankama Games.
 
-## Publier une version
+## Contribuer
 
-Monter `version` dans `package.json` et pousser sur `main` : GitHub Actions construit
-l'installateur et le publie dans Releases (tag `vX.Y.Z` créé automatiquement).
-Un push sans changement de version ne publie rien.
+Une quête mal placée, un prérequis manquant, une sous-étape à ajouter, un bug ?
+**[Ouvre un ticket](https://github.com/mbendjilali/Karl/issues/new/choose)**, ou passe par
+le menu ⋯ de Karl, « Signaler ou suggérer ». Les pull requests sont bienvenues :
+voir [CONTRIBUTING.md](CONTRIBUTING.md), et [docs/DEVELOPPEMENT.md](docs/DEVELOPPEMENT.md)
+pour le fonctionnement interne.
 
-## Licences et contributions
+## Licence
 
-- Code : MIT-0 (`LICENSE`), sans obligation de citer.
-- Données ajoutées par les contributeurs (`tools/donnees/*.csv`) : domaine public, CC0 1.0
-  (`tools/donnees/LICENCE-DONNEES.md`). Les données du jeu restent la propriété d'Ankama Games.
-- Signaler une erreur, suggérer un ajout, signaler un bug, proposer une pull request :
-  voir `CONTRIBUTING.md`.
+- **Code** : [MIT-0](LICENSE). Fais-en ce que tu veux, sans obligation de citer.
+- **Données ajoutées par les contributeurs** (`tools/donnees/*.csv`) : domaine public,
+  [CC0 1.0](tools/donnees/LICENCE-DONNEES.md).
+- **Données du jeu** : DOFUS © Ankama Games. Elles restent la propriété d'Ankama.
