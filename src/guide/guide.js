@@ -642,7 +642,7 @@ function aReunirQuete(id, max = 2, compact = false) {
   if (compact) return [...vus.values()].map((o) => h('span', { class: 'reunir-objet' }, iconeItem(o.ic, 'ico-mini'), `${o.n} × ${o.item}`));
   return [...vus.values()].map((o) => h('div', { class: 'prep-objet' }, iconeItem(o.ic, 'ico-mini'), h('b', { text: `${o.n} × ${o.item}` }), o.t === 17 ? h('span', { class: 'puce', text: 'à fabriquer' }) : null,
     D.recettes && D.recettes[o.iid] ? blocRecette(o.iid, o.n, false, true, max)
-      : blocSources(o.iid, max) || h('div', { class: 'sources' }, h('span', { class: 'sources-lbl', text: 'Ailleurs' }), ' Achat, élevage… (pas de source dans les données du jeu)')));
+      : blocSources(o.iid, max)));      // source inconnue : rien à afficher
 }
 
 // ---------- quêtes de butin : « Lancer » puis « Rendre » ----------
@@ -1128,8 +1128,7 @@ function quete(id) {
   const fabriquesIci = new Set(q.etapes.flatMap((e) => e.obj.filter((o) => o.t === 17).map((o) => o.iid)));
   const recette = (o) => (o.t !== 17 && fabriquesIci.has(o.iid)) ? null : blocRecette(o.iid, o.n);   // déjà détaillée sur « Fabriquer »
   // où trouver un objet à apporter : récolte, puis butin (meilleurs taux d'abord)
-  const ouTrouver = (o) => (fabriquesIci.has(o.iid) || (D.recettes && D.recettes[o.iid])) ? null : blocSources(o.iid)
-    || ((o.t === 2 || o.t === 3) && !o.oq && !(q.donnes || []).includes(o.iid) ? h('div', { class: 'sources' }, h('span', { class: 'sources-lbl', text: 'Ailleurs' }), ' Achat, élevage… (pas de source dans les données du jeu)') : null);
+  const ouTrouver = (o) => (fabriquesIci.has(o.iid) || (D.recettes && D.recettes[o.iid])) ? null : blocSources(o.iid);
   const carteDonjon = (o) => {
     const d = o.donjon && D.donjons && D.donjons[o.donjon];
     if (!d) return null;
