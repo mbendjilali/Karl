@@ -128,4 +128,4 @@ function installer(dossier, fichier) {
 }
 
 
-module.exports = { enregistrer, installer, nettoyerCache, image, _cache: () => cacheDir() };
+module.exports = { enregistrer, installer };

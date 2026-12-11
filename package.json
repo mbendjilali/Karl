@@ -10,11 +10,9 @@
   "license": "MIT-0",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis --x64",
-    "release": "electron-builder --win nsis --x64 --publish always"
+    "dist": "electron-builder --win nsis --x64"
   },
   "devDependencies": {
-    "@electron/packager": "20.3.1",
     "electron": "45.7.0",
     "electron-builder": "^26.18.0",
     "resedit": "^2.0.3"

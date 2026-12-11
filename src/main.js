@@ -12,13 +12,14 @@ const GUIDE = path.join(__dirname, 'guide', 'guide.html');
 const DONNEES = path.join(__dirname, 'data', 'quetes-fr.json');
 const CHEMIN = path.join(__dirname, 'data', 'progression-fr.json');
 
-// ---------- nom et données ----------
-// L'app s'appelait "Duffus Overlay" : on garde son dossier de données (connexion Duffus, étapes cochées, réglages).
+// ---------- nom et dossier de données ----------
 app.setName(APP);
 if (process.platform === 'win32') app.setAppUserModelId(APP);
 {
-  const ancien = path.join(app.getPath('appData'), 'Duffus Overlay');
-  app.setPath('userData', fs.existsSync(ancien) ? ancien : path.join(app.getPath('appData'), APP));
+  // le dossier de données des toutes premières versions (« Duffus Overlay ») est renommé une fois en « Karl »
+  const dossier = path.join(app.getPath('appData'), APP), ancien = path.join(app.getPath('appData'), 'Duffus Overlay');
+  if (fs.existsSync(ancien) && !fs.existsSync(dossier)) try { fs.renameSync(ancien, dossier); } catch {}
+  app.setPath('userData', fs.existsSync(dossier) || !fs.existsSync(ancien) ? dossier : ancien);
 }
 
 // ---------- réglages persistants ----------
@@ -43,10 +44,7 @@ const progFile = () => path.join(app.getPath('userData'), 'progression.json');
 let prog = null;
 function loadProg() {
   if (prog) return prog;
-  try { prog = JSON.parse(fs.readFileSync(progFile(), 'utf8')); } catch { prog = { quetes: {} }; }
-  // 1.1 : la progression devient une liste d'aventures ; on garde une copie de l'ancien fichier
-  const copie = path.join(app.getPath('userData'), 'progression-avant-1.1.json');
-  if (!prog.aventures && fs.existsSync(progFile()) && !fs.existsSync(copie)) try { fs.copyFileSync(progFile(), copie); } catch {}
+  try { prog = JSON.parse(fs.readFileSync(progFile(), 'utf8')); } catch { prog = {}; }
   return prog;
 }
 let progTimer = null;
@@ -54,8 +52,6 @@ function saveProgNow() { clearTimeout(progTimer); if (prog) try { fs.writeFileSy
 
 let win = null, bar = null, view = null, tray = null;
 let quitting = false, clickThrough = false, menuOpen = false;
-// ancienne entrée de démarrage (avant KarlVeille) : Karl lancé à l'ouverture de session
-const startHidden = process.argv.includes('--avec-dofus');
 // Sous Windows, l'attente de Dofus est confiée à KarlVeille.exe (petit programme natif, ~1 Mo) :
 // Karl lui-même ne tourne que pendant que Dofus est ouvert.
 const WIN = process.platform === 'win32';
@@ -123,7 +119,6 @@ function setClickThrough(on) { clickThrough = on; win && win.setIgnoreMouseEvent
 const FOND = { nuit: '#1b1b1b', jour: '#e8e1d1', emeraude: '#161c0b', pourpre: '#1a100e', turquoise: '#0e1a19', ocre: '#201b0c' };
 function setTheme(t) {
   settings.theme = FOND[t] ? t : 'nuit';
-
   view && view.webContents.send('theme', settings.theme);
   saveSettings(); sendState();
 }
@@ -165,8 +160,6 @@ function createWindow(show = true) {
   view.webContents.on('did-finish-load', () => view && view.webContents.setZoomFactor(settings.zoom));
   bar.webContents.once('did-finish-load', () => { if (show && win) win.show(); });
 
-  // avec "Ouvrir avec Dofus", le ✕ met l'overlay en veille au lieu de quitter (il revient au prochain lancement de Dofus)
-  win.on('close', (e) => { if (settings.avecDofus && !quitting && !WIN) { e.preventDefault(); setImmediate(dormir); } });
   win.on('closed', () => { win = bar = view = null; menuOpen = false; });
   win.on('blur', () => { if (menuOpen) { menuOpen = false; layout(); bar.webContents.send('menu-close'); } });
   win.on('resize', () => { layout(); remember(); });
@@ -197,13 +190,12 @@ function reveiller() {
 }
 const afficherMasquer = () => { if (win && win.isVisible() && !win.isMinimized()) { settings.avecDofus ? dormir() : win.hide(); } else reveiller(); };
 
-// ---------- "Ouvrir avec Dofus" ----------
-// Karl démarre avec Windows (en veille) et regarde toutes les 4 s si Dofus tourne : Dofus s'ouvre -> l'overlay
-// apparaît ; Dofus se ferme -> veille. Seuls les changements comptent : fermer l'overlay pendant une session
-// ne le fait pas revenir avant le prochain lancement de Dofus.
+// ---------- « Ouvrir avec Dofus » ----------
+// KarlVeille.exe démarre avec Windows et lance Karl quand Dofus s'ouvre. Pendant que Karl tourne, il regarde
+// toutes les 4 s si Dofus tourne encore, et se ferme avec lui.
 let watcher = null, dofusAvant = null;
 function dofusLance(cb) {
-  if (process.platform !== 'win32') return cb(process.env.QD_FAKE_DOFUS ? fs.existsSync(process.env.QD_FAKE_DOFUS) : false);
+  if (!WIN) return cb(false);
   execFile('tasklist', ['/FI', 'IMAGENAME eq Dofus*', '/FO', 'CSV', '/NH'], { windowsHide: true }, (err, out) => {
     if (err) return cb(null);
     cb(/^"dofus[^"]*\.exe"/im.test(out));
@@ -213,23 +205,16 @@ function surveille() {
   dofusLance((lance) => {
     if (lance === null) return;
     if (lance && dofusAvant !== true) reveiller();
-    else if (!lance && dofusAvant === true) { if (WIN) { quitting = true; app.quit(); } else dormir(); }
+    else if (!lance && dofusAvant === true) { quitting = true; app.quit(); }
     dofusAvant = lance;
   });
 }
 function setAvecDofus(on) {
   settings.avecDofus = on;
-  try {
-    // anciennes entrées de démarrage ("Duffus Overlay", puis Karl lui-même)
-    app.setLoginItemSettings({ openAtLogin: false, name: 'electron.app.Duffus Overlay' });
-    app.setLoginItemSettings({ openAtLogin: false, path: process.execPath, args: ['--avec-dofus'] });
-    if (WIN && fs.existsSync(VEILLE)) {
-      app.setLoginItemSettings({ openAtLogin: on, path: VEILLE, args: [], name: 'KarlVeille' });
-      if (on) spawn(VEILLE, [], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); // ne démarre qu'une fois (verrou)
-      else execFile('taskkill', ['/IM', 'KarlVeille.exe', '/F'], { windowsHide: true }, () => {});
-    } else {
-      app.setLoginItemSettings({ openAtLogin: on, path: process.execPath, args: ['--avec-dofus'] });
-    }
+  if (WIN && fs.existsSync(VEILLE)) try {
+    app.setLoginItemSettings({ openAtLogin: on, path: VEILLE, args: [], name: 'KarlVeille' });
+    if (on) spawn(VEILLE, [], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); // ne démarre qu'une fois (verrou)
+    else execFile('taskkill', ['/IM', 'KarlVeille.exe', '/F'], { windowsHide: true }, () => {});
   } catch {}
   clearInterval(watcher); watcher = null; dofusAvant = null;
   if (on) { watcher = setInterval(surveille, 4000); surveille(); }
@@ -299,7 +284,6 @@ ipcMain.on('guide-prog', (_e, p) => {
 ipcMain.on('guide-vue', (_e, hash) => { if (typeof hash === 'string' && /^#\/[\w/%.-]*$/.test(hash)) { settings.vue = hash; saveSettings(); } sendState(); });
 ipcMain.on('guide-theme', (_e, t) => { if (typeof t === 'string') setTheme(t); });
 ipcMain.handle('copy', (_e, text) => { clipboard.writeText(String(text).slice(0, 20000)); return true; });
-ipcMain.on('open-external', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 
 ipcMain.on('bar', (_e, { cmd, value }) => {
   if (!win) return;
@@ -333,10 +317,7 @@ app.on('second-instance', reveiller);
 app.whenReady().then(() => {
   loadSettings();
   images.installer(() => app.getPath('userData'), CHEMIN);
-  // ancienne entrée de démarrage : sous Windows on passe la main à KarlVeille et on quitte
-  if (startHidden && settings.avecDofus && WIN && fs.existsSync(VEILLE)) { setAvecDofus(true); quitting = true; app.quit(); return; }
-  // sinon (hors Windows) : pas de fenêtre au démarrage de session, Karl attend Dofus en veille
-  if (!(startHidden && settings.avecDofus)) createWindow(true);
+  createWindow(true);
   creeTray();
   if (settings.avecDofus) setAvecDofus(true);
   initMisesAJour();
@@ -351,16 +332,6 @@ app.whenReady().then(() => {
   globalShortcut.register('Control+Alt+Space', () => raccourci('cocher'));
   globalShortcut.register('Control+Alt+C', () => raccourci('travel'));
 });
-
-// Diagnostic mémoire : QD_METRICS=<ms> affiche la mémoire par processus puis quitte
-if (process.env.QD_METRICS) {
-  app.whenReady().then(() => setTimeout(() => {
-    let total = 0;
-    for (const p of app.getAppMetrics()) { total += p.memory.workingSetSize; console.log('PROC', p.type.padEnd(12), Math.round(p.memory.workingSetSize / 1024), 'Mo'); }
-    console.log('TOTAL', Math.round(total / 1024), 'Mo');
-    quitting = true; app.quit();
-  }, +process.env.QD_METRICS || 8000));
-}
 
 app.on('before-quit', () => { quitting = true; saveNow(); saveProgNow(); });
 app.on('will-quit', () => { globalShortcut.unregisterAll(); saveNow(); });

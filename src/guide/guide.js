@@ -8,9 +8,9 @@ let D = null;                 // { categories, quetes, source, version }
 // store = { aventures: [aventure], active, cimetiere } ; une aventure = un personnage et sa progression :
 // { id, nom, profil, quetes: { id: { fait, obj } }, lances: { id: true }, guideActif, derniereQuete, masquerFaites, livreOuvert }
 let store = JSON.parse(JSON.stringify(K.initial.prog || {}));
-if (!Array.isArray(store.aventures)) {          // progression d'avant la 1.1 : elle devient la première aventure
-  const a = { ...store, id: 'a' + Date.now().toString(36), nom: '' };
-  store = { aventures: [a], active: a.id, cimetiere: null };
+if (!Array.isArray(store.aventures)) {          // progression sans aventures (premières versions) : elle devient la première
+  const a = store.quetes ? { ...store, id: 'a' + Date.now().toString(36), nom: '' } : null;
+  store = { aventures: a ? [a] : [], active: a ? a.id : null, cimetiere: null };
 }
 let prog = null;
 function activer(id) {

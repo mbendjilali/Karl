@@ -56,9 +56,6 @@
   .themes i { width: 13px; height: 13px; border-radius: 50%; border: 3px solid; flex: 0 0 auto; }
   .menu .themes button.on { background: rgba(var(--acc-rgb),.16); color: var(--acc); }
   body.jour .menu .themes button.on { background: #fff; color: #6c5a39; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-  .menu .bascule { background: rgba(255,255,255,.05); border-radius: 8px; padding: 2px; }
-  .menu .bascule button { gap: 6px; font-size: 12px; }
-  .menu .bascule button.on { background: rgba(var(--acc-rgb),.18); color: var(--acc); }
   .toast { position: fixed; z-index: 4; top: 5px; left: 50%; transform: translate(-50%, -6px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
     padding: 5px 12px; border-radius: 99px; background: var(--acc); color: #1b1c19; font-size: 12px; font-weight: 800; white-space: nowrap; }
   .toast.vu { opacity: 1; transform: translate(-50%, 0); }
@@ -76,8 +73,6 @@
   body.jour .menu hr { border-top-color: rgba(0,0,0,.08); }
   body.jour .menu .check { border-color: rgba(0,0,0,.3); }
   body.jour .menu .on .check { background: #a08c66; border-color: #a08c66; }
-  body.jour .menu .bascule { background: rgba(0,0,0,.05); }
-  body.jour .menu .bascule button.on { background: #fff; color: #6c5a39; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   #m-maj { display: none; background: rgba(var(--acc-rgb),.16); color: var(--acc); font-weight: 800; margin-bottom: 4px; }
   body.maj-pret #m-maj { display: flex; }
   #more { position: relative; }

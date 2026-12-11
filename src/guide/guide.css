@@ -197,9 +197,6 @@ body.jour .jalon-saison { color: #a5621b; }
 .ico-guide, .ico-jalon { flex: 0 0 auto; width: 30px; height: 30px; object-fit: contain; }
 .ico-succes { flex: 0 0 auto; width: 30px; height: 30px; object-fit: contain; }
 .ligne > svg.ico { flex: 0 0 auto; width: 24px; height: 24px; fill: none; stroke: var(--ico); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.titre-guide { display: flex; align-items: center; gap: 10px; }
-.titre-guide .titre { margin-bottom: 8px; }
-.ico-titre { width: 44px; height: 44px; object-fit: contain; margin-bottom: 8px; }
 .ico-mini { width: 20px; height: 20px; object-fit: contain; vertical-align: -5px; margin-right: 4px; }
 .ico-ing { width: 16px; height: 16px; object-fit: contain; vertical-align: -3px; margin-right: 3px; }
 img.sans-image { visibility: hidden; width: 0 !important; margin: 0 !important; }
@@ -226,7 +223,7 @@ body.t-turquoise { --fond: radial-gradient(120% 60% at 50% 0%, #142321 0%, #0e1a
 body.t-ocre { --fond: radial-gradient(120% 60% at 50% 0%, #2c2612 0%, #201b0c 55%, #171308 100%); --fond-uni: #201b0c; --barre: rgba(23,19,8,.95);
   --accent: #e3be2e; --accent-txt: #efcd4c; --sur-accent: #171308; --ico: rgba(227,190,46,.9); --accent-rgb: 227,190,46; }
 
-/* ---- 1.1 : reprendre, quêtes de butin, repère, fenêtre personnage ---- */
+/* ---- reprendre, quêtes de butin, repère, fenêtre personnage ---- */
 .bouton.reprendre { width: 100%; display: grid; gap: 1px; justify-items: center; margin: 0 0 12px; padding: 11px 18px; }
 .bouton.reprendre small { max-width: 100%; }
 .puce.butin { margin: 0 6px 0 0; background: rgba(var(--accent-rgb),.18); color: var(--accent-txt); text-transform: uppercase; letter-spacing: .4px; }
