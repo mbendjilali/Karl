@@ -24,7 +24,7 @@ if (process.platform === 'win32') app.setAppUserModelId(APP);
 
 // ---------- réglages persistants ----------
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
-let settings = { bounds: null, opacity: 1, zoom: 0.9, pinned: true, vue: '', avecDofus: false, theme: 'nuit', replier: true, flou: true };
+let settings = { bounds: null, opacity: 1, zoom: 0.9, pinned: true, vue: '', avecDofus: false, theme: 'emeraude', replier: true };
 function loadSettings() {
   try { settings = { ...settings, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) }; } catch {}
 }
@@ -97,31 +97,21 @@ function sendState() {
   if (!bar || bar.webContents.isDestroyed()) return;
   bar.webContents.send('state', {
     opacity: settings.opacity, zoom: settings.zoom, pinned: settings.pinned, clickThrough,
-    avecDofus: settings.avecDofus, theme: settings.theme, replier: settings.replier, flou: settings.flou, repliee: !barreOuverte && repliable(),
+    avecDofus: settings.avecDofus, theme: settings.theme, replier: settings.replier, repliee: !barreOuverte && repliable(),
     version: app.getVersion(), maj,
     canGoBack: peutRetour,
   });
 }
 
-// Opacité : la fenêtre entière suit le réglage (cadres et texte) ; le fond de la page est 5 points plus
+// Opacité : la fenêtre entière suit le réglage (cadres et texte) ; le fond de la page est 8 points plus
 // transparent. Sans la souris depuis 2 s, le fond seul baisse encore de 10 points (« estompé »).
 let estompe = false, dernierSurvol = Date.now();
 function appliquerOpacite() {
   if (!win) return;
   // estompé : seul le fond de la page baisse (10 points de plus), en douceur ; cadres et barres ne bougent pas
-  const op = settings.opacity, fond = op - 0.05 - (estompe ? 0.10 : 0);
+  const op = settings.opacity, fond = op - 0.08 - (estompe ? 0.10 : 0);
   win.setOpacity(op);
-  appliquerFlou();
   if (view && !view.webContents.isDestroyed()) view.webContents.send('guide-fond', Math.max(0, Math.min(1, fond / op)));
-}
-// flou derrière Karl (Windows 11 22H2 et plus : matériau « acrylique » ; son intensité est fixée par Windows).
-// Il s'en va quand le fond s'estompe, pour laisser voir le jeu.
-let flouActuel = null;
-function appliquerFlou() {
-  if (!WIN || !win || typeof win.setBackgroundMaterial !== 'function') return;
-  const m = settings.flou && !estompe ? 'acrylic' : 'none';
-  if (m === flouActuel) return;
-  try { win.setBackgroundMaterial(m); flouActuel = m; } catch {}
 }
 function setOpacity(v) { settings.opacity = Math.min(1, Math.max(0.25, v)); appliquerOpacite(); saveSettings(); sendState(); }
 function setZoom(v) { settings.zoom = Math.min(1.5, Math.max(0.5, Math.round(v * 100) / 100)); view && view.webContents.setZoomFactor(settings.zoom); saveSettings(); sendState(); }
@@ -129,7 +119,7 @@ function setPinned(p) { settings.pinned = p; win && win.setAlwaysOnTop(p, 'scree
 function setClickThrough(on) { clickThrough = on; win && win.setIgnoreMouseEvents(on, { forward: true }); sendState(); }
 const FOND = { nuit: '#1b1b1b', jour: '#e8e1d1', emeraude: '#161c0b', pourpre: '#1a100e', turquoise: '#0e1a19', ocre: '#201b0c' };
 function setTheme(t) {
-  settings.theme = FOND[t] ? t : 'nuit';
+  settings.theme = FOND[t] ? t : 'emeraude';
   view && view.webContents.send('theme', settings.theme);
   saveSettings(); sendState();
 }
@@ -325,7 +315,6 @@ ipcMain.on('bar', (_e, { cmd, value }) => {
     case 'through': setClickThrough(!clickThrough); break;
     case 'contribuer': shell.openExternal('https://github.com/mbendjilali/karl/issues/new/choose'); break;
     case 'avecdofus': setAvecDofus(!settings.avecDofus); break;
-    case 'flou': settings.flou = !settings.flou; saveSettings(); appliquerFlou(); sendState(); break;
     case 'replier': settings.replier = !settings.replier; saveSettings(); barreOuverte = true; layout(); sendState(); break;
     case 'theme': setTheme(value || (settings.theme === 'jour' ? 'nuit' : 'jour')); break;
     case 'perso': wc.send('guide-perso'); break;
