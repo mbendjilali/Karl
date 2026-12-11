@@ -226,7 +226,7 @@ for q in quetes.values():
 # une quête ne vient pas avant le niveau de ses donjons
 for q in quetes.values():
     nd=[donjons[o['donjon']]['niv'] or 0 for e in q['etapes'] for o in e['obj'] if o.get('donjon') in donjons]
-    if nd: progression.NIV_DONJON[q['id']]=max(nd)
+    if nd: progression.NIV_DONJON[q['id']]=max(nd); progression.DONJONS_Q[q['id']]={o['donjon'] for e in q['etapes'] for o in e['obj'] if o.get('donjon') in donjons}
 for d in donjons.values():
     for c in d['cles']:
         recette_de(c[3]); source_de(c[3])

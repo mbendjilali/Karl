@@ -58,6 +58,8 @@ de Dofus, il reconstruit les données, monte la version de Karl et lance la publ
 2. **Niveau** où la quête devient faisable, et jamais avant le niveau de ses donjons. Les conditions de
    camp et de classe se lisent dans les deux sens (`Ps=1` : Bontarien ; `Ps!1` : pas Bontarien).
 3. **Continuité** des chaînes et proximité des régions.
+4. **Un donjon, un passage** : les quêtes d'un même donjon sont rapprochées quand leurs prérequis et leurs
+   niveaux le permettent (la seconde avance, ou la première attend la seconde, à 10 niveaux au plus).
 
 Cas particuliers :
 

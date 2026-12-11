@@ -27,6 +27,7 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'requis-manue
 SAISON = {31, 28, 47, 26, 29}  # Almanax, Événements, Temporis, îles saisonnières (Nowel, Vulkania)
 BUTIN = set()                   # quêtes de butin, fournies par build.py
 NIV_DONJON = {}                 # niveau du donjon le plus haut de chaque quête, fourni par build.py
+DONJONS_Q = {}                  # donjons de chaque quête, fournis par build.py
 # quêtes longues : leurs étapes montent en niveau (ex. L'éternelle moisson, 40 → 200).
 # On les lance à leur niveau de départ et on les termine au niveau de leur dernière étape.
 def _niveaux_etapes(q):
@@ -326,6 +327,24 @@ def construire(camp, classe, ordre_choisi=0, base_ids=None):
                 return (c, neff[y], y)
             x = min(dispo, key=cout)
             places.add(x); ordre.append(x); ici = pos[x] or ici; derniere = x
+    # un même donjon pour plusieurs quêtes : on les rapproche, pour n'y passer qu'une fois. La seconde avance juste
+    # après la première si ses prérequis sont faits et son niveau proche ; sinon la première attend la seconde, si
+    # rien entre les deux n'en dépend et que l'écart de niveau reste faible.
+    def regrouper():
+        bouge = False
+        for a in list(ordre):
+            if a not in DONJONS_Q: continue
+            for b in [y for y in ordre[ordre.index(a) + 1:] if DONJONS_Q.get(y, set()) & DONJONS_Q[a]]:
+                i, j = ordre.index(a), ordre.index(b)
+                if j == i + 1: continue
+                avant = set(ordre[:i + 1])
+                if abs(neff[b] - neff[a]) <= 5 and all(r in avant or r not in chemin for r in besoin[b][0]):
+                    ordre.insert(i + 1, ordre.pop(j)); bouge = True
+                elif 0 <= neff[b] - neff[a] <= 10 and not any(a in besoin[y][0] for y in ordre[i + 1:j]):
+                    ordre.insert(j - 1, ordre.pop(i)); bouge = True
+        return bouge
+    for _ in range(3):
+        if not regrouper(): break
     # quêtes de butin (« apporte N × objet ») : on la lance en arrivant dans sa région,
     # on la rend après les autres quêtes de la région dans la même tranche
     lancer = {}

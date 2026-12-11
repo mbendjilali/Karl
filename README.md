@@ -33,6 +33,7 @@ les quelque 2 000 quêtes du jeu, pour ta combinaison de classe et d'alignement 
 
 - chaque quête arrive **après ses prérequis**, au niveau où elle devient faisable ;
 - les chaînes restent groupées, et les quêtes d'une même région s'enchaînent ;
+- les quêtes d'un **même donjon** se suivent quand c'est possible : un passage pour plusieurs quêtes ;
 - les quêtes **à lancer tôt** (objets à ramasser, monstres à vaincre, quêtes longues qui
   durent sur des dizaines de niveaux) ont leur carte « Lancer », et se rendent plus tard ;
 - les **choix exclusifs** (rester loyal ou trahir, Pomy ou Lys…) : Karl suit la branche que
