@@ -29,6 +29,7 @@ vérifiée en jeu, ne pose pas de problème. Indiquez la source dans la colonne 
 |---|---|
 | `sous-etapes.csv` | sous-étapes ajoutées à la main : `quete,objectif,ordre,texte,x,y,lieu,source` |
 | `requis-manuels.csv` | prérequis absents des données du jeu : `quete,requis,raison` (numéros de quêtes ; `a\|b` = l'une ou l'autre) |
+| `hors-aventure.csv` | quêtes à sortir de Mon aventure : `quete,raison` |
 | `guides.csv` | dans quel guide va chaque succès ou catégorie de quêtes |
 
 Le format de chaque fichier est détaillé dans [docs/DEVELOPPEMENT.md](docs/DEVELOPPEMENT.md).

@@ -25,6 +25,11 @@ def requis_de(crit):
     # prérequis réels : alternatives résolues (la moins chère), camp et classe ignorés
     r=besoins(parse(crit), None, None)
     return sorted(r[0]) if r else sorted({int(x) for x in re.findall(r'Qf=(\d+)',crit)})
+TYPES=table('item_types')
+def objet_de_quete(iid):                    # catégorie « Quête » : obtenu pendant une quête, pas dans le commerce
+    return TYPES.get(IT.get(iid,{}).get('typeId'),{}).get('superTypeId')==14
+RECOMP={}                                   # récompenses par étape de quête
+for r_ in table('quest_step_rewards').values(): RECOMP.setdefault(r_['stepId'],[]).append(r_)
 quetes={}
 for q in Q.values():
     nom=T(q['nameId'])
@@ -33,18 +38,31 @@ for q in Q.values():
     for sid in q['stepIds']['Array']:
         st=S.get(sid)
         if not st: continue
-        etapes.append({'nom':T(st['nameId']), 'desc':T(st['descriptionId']),
-                       'obj':[obj(O[i]) for i in st['objectiveIds']['Array'] if i in O]})
+        objs_=[obj(O[i]) for i in st['objectiveIds']['Array'] if i in O]
+        for o_ in objs_:
+            if o_.get('iid') and objet_de_quete(o_['iid']): o_['oq']=1
+        etapes.append({'nom':T(st['nameId']), 'desc':T(st['descriptionId']), 'obj':objs_})
     debut=[]
     for s in q.get('startPosition',{}).get('Array',[]):
         c=pos(s['mapId']); d={'npc':name(NPC,s['npcId'])}
         if c: d['pos']=[c[0],c[1]]; d['lieu']=c[2]
         debut.append(d)
+    # objets reçus aux étapes : ceux que la quête redemande ensuite sont « donnés en route », les autres sont des récompenses
+    recus={}
+    for sid in q['stepIds']['Array']:
+        for r_ in RECOMP.get(sid, []):
+            for v in r_.get('itemsReward',{}).get('Array',[]):
+                iid_, n_ = v['values']['Array'][0], v['values']['Array'][1]
+                if iid_ in IT: recus[iid_]=recus.get(iid_,0)+(n_ or 1)
+    demandes={o.get('iid') for e in etapes for o in e['obj'] if o.get('iid')}
     crit=q.get('startCriterion','')
     quetes[q['id']]={'id':q['id'],'nom':nom,'niv':q['levelMin'],'cat':q['categoryId'],
         'debut':debut,'requis':requis_de(crit),
         'nivMin':max([int(x)+1 for x in re.findall(r'PL>(\d+)',crit)]+[0]),
         'repet':q['repeatType']!=0,'etapes':etapes}
+    if recus.keys() & demandes: quetes[q['id']]['donnes']=sorted(recus.keys() & demandes)
+    recomp=[[n_,name(IT,i_),IT[i_].get('iconId'),i_] for i_,n_ in recus.items() if i_ not in demandes]
+    if recomp: quetes[q['id']]['recompenses']=recomp
     # quête réservée à une classe ou à un camp (condition obligatoire, hors alternatives)
     if '|' not in crit:
         m=re.search(r'PG=(\d+)',crit); s_=re.search(r'Ps=(\d)',crit)
@@ -185,8 +203,9 @@ for qid, fin in PR.LONGUES.items():
 import progression
 for q in quetes.values():
     objs=[o for e in q['etapes'] for o in e['obj']]
-    # objets à apporter : aucun ne se fabrique, au moins un tombe sur des monstres
-    if objs and all(o['t']==3 and o.get('iid') and o['iid'] not in REC for o in objs) and any('butin' in sources.get(o['iid'],{}) for o in objs):
+    # objets à apporter : aucun ne se fabrique, au moins un ne tombe que pendant la quête (sinon on peut les réunir
+    # avant, et la quête se fait d'une traite)
+    if objs and all(o['t']==3 and o.get('iid') and o['iid'] not in REC for o in objs) and any(sources.get(o['iid'],{}).get('lie') for o in objs):
         q['butin']=True; progression.BUTIN.add(q['id'])
     # monstres à vaincre en nombre (pas de boss) : les combats ne comptent qu'une fois la quête lancée
     elif objs and all(o['t'] in (6,14,16) and o.get('mid') not in BOSS for o in objs) and sum(o.get('n',1) for o in objs)>=10:
@@ -204,6 +223,10 @@ for q in quetes.values():
                                       'pos':[l[0],l[1]] if l else None,'lieu':zone_dehors(d.get('entranceMapId')) if l else '',
                                       'cles':[[x['quantity'],name(IT,x['id']),IT.get(x['id'],{}).get('iconId'),x['id']] for x in d.get('requiredObjects',{}).get('Array',[])],
                                       'boss':[[T(MON[b]['nameId']),MON[b].get('gfxId')] for b in d.get('bosses',{}).get('Array',[]) if b in MON]}
+# une quête ne vient pas avant le niveau de ses donjons
+for q in quetes.values():
+    nd=[donjons[o['donjon']]['niv'] or 0 for e in q['etapes'] for o in e['obj'] if o.get('donjon') in donjons]
+    if nd: progression.NIV_DONJON[q['id']]=max(nd)
 for d in donjons.values():
     for c in d['cles']:
         recette_de(c[3]); source_de(c[3])

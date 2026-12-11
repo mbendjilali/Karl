@@ -26,6 +26,7 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'requis-manue
         if _q: _q['startCriterion'] = ('(' + _q['startCriterion'] + ')&' if _q.get('startCriterion') else '') + _req
 SAISON = {31, 28, 47, 26, 29}  # Almanax, Événements, Temporis, îles saisonnières (Nowel, Vulkania)
 BUTIN = set()                   # quêtes de butin, fournies par build.py
+NIV_DONJON = {}                 # niveau du donjon le plus haut de chaque quête, fourni par build.py
 # quêtes longues : leurs étapes montent en niveau (ex. L'éternelle moisson, 40 → 200).
 # On les lance à leur niveau de départ et on les termine au niveau de leur dernière étape.
 def _niveaux_etapes(q):
@@ -98,10 +99,14 @@ def besoins(node, camp, classe=0, ok=None):
             for g in DONNEUR()[int(m.group(1))]:
                 if ok is None or ok(g): return ({g}, 0)
             return (set(), 0)
-        m = re.match(r'Ps=(\d)$', a)
-        if m: return (set(), 0) if camp is None or (camp and int(m.group(1)) == camp) else None
-        m = re.match(r'PG=(\d+)$', a)
-        if m: return (set(), 0) if classe is None or (classe and int(m.group(1)) == classe) else None
+        m = re.match(r'Ps([=!])(\d)$', a)                            # camp : être (=) ou ne pas être (!) de ce camp
+        if m:
+            meme = bool(camp) and int(m.group(2)) == camp
+            return (set(), 0) if camp is None or (meme if m.group(1) == '=' else not meme) else None
+        m = re.match(r'PG([=!])(\d+)$', a)                           # classe, de même
+        if m:
+            meme = bool(classe) and int(m.group(2)) == classe
+            return (set(), 0) if classe is None or (meme if m.group(1) == '=' else not meme) else None
         m = re.match(r'PL>(\d+)$', a)
         if m: return (set(), int(m.group(1)) + 1)
         return (set(), 0)                                           # autres conditions : ignorées
@@ -264,13 +269,14 @@ def construire(camp, classe, ordre_choisi=0, base_ids=None):
     else:
         base = {qid for qid, q in Q.items() if T(q['nameId']) and q['categoryId'] not in EXCLUS and q['repeatType'] == 0 and faisable(qid)}
     chemin = fermeture(base | essentielles, set())
-    # quêtes exclusives : on en garde une (celle d'un Dofus, puis celle dont d'autres dépendent, puis la plus ancienne)
+    # quêtes exclusives : on en garde une (celle d'un Dofus, puis celle qui se lance auprès d'un PNJ — pas avec un objet
+    # rare ou réservé —, puis celle dont d'autres dépendent, puis la plus ancienne)
     alt = collections.defaultdict(list)
     dep = collections.Counter(r for x in chemin for r in besoin[x][0])
     for a in sorted(chemin):
         for b in EXCLUSIONS.get(a, ()):
             if a in chemin and b in chemin and a != b:
-                garde, retire = sorted((a, b), key=lambda x: (x not in essentielles, -dep[x], x))
+                garde, retire = sorted((a, b), key=lambda x: (x not in essentielles, not Q[x]['startPosition']['Array'], -dep[x], x))
                 chemin.discard(retire); alt[garde].append(retire)
     # branches : une quête qui exige (même de loin) une quête d'un choix exclusif n'est possible
     # que si ce choix-là est fait ; le guide ne montre que la suite de la branche prise
@@ -296,7 +302,7 @@ def construire(camp, classe, ordre_choisi=0, base_ids=None):
     def niv_depart(qid):
         q = Q[qid]; return max(1, q['levelMin'], besoin[qid][1])
     def niveau(qid):
-        return max(niv_depart(qid), LONGUES.get(qid, 0), min(200, niv_depart(qid) + ATTENTE_NIVEAUX) if qid in ATTENTE else 0)
+        return max(niv_depart(qid), LONGUES.get(qid, 0), NIV_DONJON.get(qid, 0), min(200, niv_depart(qid) + ATTENTE_NIVEAUX) if qid in ATTENTE else 0)
     # niveau effectif : jamais avant celui de ses prérequis
     neff = {}
     def eff(qid, pile=()):

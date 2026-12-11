@@ -100,6 +100,13 @@ def derives(foyers, succes_info, foyer):
     return out
 
 
+# quêtes qu'on ne fait pas en suivant l'aventure : réservées (coffre premium), trop longues pour ce qu'elles
+# rapportent, ou lancées par un objet rare
+HORS_AVENTURE = {}
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hors-aventure.csv'), encoding='utf-8-sig', newline='') as _f:
+    for _r in csv.DictReader(_f): HORS_AVENTURE[int(_r['quete'])] = _r['raison']
+
+
 def requis_global(qid):
     r = besoins(parse(Q[qid].get('startCriterion', '')), None, None)
     return r[0] if r else set()
@@ -134,6 +141,12 @@ def calculer():
     for qid, g in list(foyer.items()):
         if g == 'progression' and f'quete:{qid}' not in foyers and 'PJ>' in (Q[qid].get('startCriterion') or ''):
             foyer[qid] = 'theme:Métiers'
+    # quêtes à ne pas faire en suivant l'aventure (hors-aventure.csv) : dans le guide de leur catégorie s'il y en a un
+    for qid in HORS_AVENTURE:
+        if foyer.get(qid) == 'progression':
+            g = foyers.get(f"categorie:{Q[qid]['categoryId']}")
+            if g and g != 'progression': foyer[qid] = g
+            else: del foyer[qid]
     for c in sorted({q['categoryId'] for qid, q in Q.items() if T(q['nameId']) and qid not in foyer and (q['repeatType'] == 0 or repetable_gardee(q))}):
         if f'categorie:{c}' not in foyers and any(Q[x]['categoryId'] == c and x not in par_quete for x in Q if T(Q[x]['nameId'])):
             print('À VÉRIFIER : catégorie', c, 'sans guide dans guides.csv', file=__import__('sys').stderr)
@@ -148,6 +161,9 @@ def calculer():
             x = pile.pop()
             for r in requis_global(x):
                 if r in Q and r not in qs: qs.add(r); pile.append(r)
+    for qid in HORS_AVENTURE:
+        if qid in membres['progression']:
+            print('À VÉRIFIER : quête', qid, T(Q[qid]['nameId']), 'listée hors aventure mais exigée par une quête de Mon aventure', file=__import__('sys').stderr)
     # donjons exigés par les succès de chaque guide (Dofus : tout l'arbre de son succès)
     donjons_guide = collections.defaultdict(set)
     for s in succes_info:

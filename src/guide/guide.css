@@ -487,8 +487,8 @@ html, body { border-radius: 0 0 9px 9px; overflow: hidden; }
 .prep-donjon .prep-objet { margin-top: 4px; padding-top: 4px; }
 
 /* bouton « Lancer » : distinct des ronds de quête ; × pour retirer une quête du bandeau « En cours » */
-.bouton-lancer { flex: 0 0 auto; width: 30px; height: 22px; border-radius: 7px; border: 1px solid rgba(var(--accent-rgb),.6); cursor: pointer;
-  background: rgba(var(--accent-rgb),.14); color: var(--accent-txt); font-size: 10px; display: grid; place-items: center; }
+.bouton-lancer { flex: 0 0 auto; width: 20px; height: 20px; padding: 0; border-radius: 6px; border: 1.5px solid rgba(var(--accent-rgb),.6); cursor: pointer;
+  background: rgba(var(--accent-rgb),.14); color: var(--accent-txt); font-size: 8px; line-height: 1; display: grid; place-items: center; }  /* même place que les ronds */
 .bouton-lancer:hover { background: var(--accent); color: var(--sur-accent); }
 .en-cours-q { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px 2px 9px; }
 .en-cours-q a { border: 0; color: inherit; }
@@ -511,3 +511,13 @@ html, body { border-radius: 0 0 9px 9px; overflow: hidden; }
 .sous-etape.faite .coche { background: var(--accent); border-color: var(--accent); }
 .sous-etape.faite .coche::after { content: ''; position: absolute; left: 50%; top: 42%; width: 3px; height: 7px; border: solid var(--sur-accent); border-width: 0 2px 2px 0; transform: translate(-50%,-50%) rotate(45deg); }
 .sous-etape .obj-lieu { display: block; }
+
+/* butin : un groupe de monstres par ligne, regroupés par zones */
+.butin-groupes .butin-groupe { margin-top: 2px; }
+.butin-groupes .butin-groupe:first-of-type { display: inline; margin-left: 4px; }
+/* page d'une quête : ce qu'il faut réunir (replié) et les récompenses */
+details.a-reunir > summary { cursor: pointer; list-style: none; }
+details.a-reunir > summary::before { content: '▸ '; }
+details.a-reunir[open] > summary::before { content: '▾ '; }
+.recompenses { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.recompense { display: inline-flex; align-items: center; gap: 5px; }

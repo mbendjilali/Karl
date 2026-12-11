@@ -55,12 +55,13 @@ de Dofus, il reconstruit les données, monte la version de Karl et lance la publ
 
 1. **Prérequis du jeu**, alternatives comprises (« l'une de ces quêtes »), plus les prérequis
    manuels de `requis-manuels.csv`. Un objet à posséder fait passer avant la quête qui le donne.
-2. **Niveau** où la quête devient faisable.
+2. **Niveau** où la quête devient faisable, et jamais avant le niveau de ses donjons. Les conditions de
+   camp et de classe se lisent dans les deux sens (`Ps=1` : Bontarien ; `Ps!1` : pas Bontarien).
 3. **Continuité** des chaînes et proximité des régions.
 
 Cas particuliers :
 
-- **Quêtes de butin et de chasse** (objets qui tombent sur des monstres, monstres à vaincre) :
+- **Quêtes de butin et de chasse** (objets qui ne tombent que pendant la quête, monstres à vaincre) :
   une carte « Lancer » en arrivant dans la région, la quête se rend plus tard.
 - **Quêtes longues** (étapes dont le niveau conseillé monte de 20 niveaux ou plus) : lancées
   tôt, rendues au niveau de leur dernière étape.
@@ -93,6 +94,16 @@ autre quête, un portail…).
 | raison | pourquoi (« la quête X bloque une étape ») |
 
 Les liens qui formeraient une boucle sont écartés.
+
+**`hors-aventure.csv`** : quêtes à ne pas faire en suivant Mon aventure (réservées, trop longues pour ce
+qu'elles rapportent, lancées par un objet rare…). Elles vont dans le guide de leur catégorie s'il y en a un.
+
+| colonne | contenu |
+|---|---|
+| quete | numéro de la quête |
+| raison | pourquoi elle sort de l'aventure |
+
+La construction signale (« À VÉRIFIER ») une quête listée qu'une quête de l'aventure exige quand même.
 
 **`sous-etapes.csv`** : sous-étapes ajoutées à la main, une ligne par sous-étape.
 

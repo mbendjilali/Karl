@@ -453,7 +453,7 @@ function guidePage(cle, focus) {
     const tete = h('div', { class: 'chapitre' + (ouvert ? ' ouvert' : '') + (fini ? ' fini' : ''), onclick: () => { ouvert ? ouverts.delete(ti) : ouverts.add(ti); rendre(); } },
       h('span', { class: 'chev', text: ouvert ? '▾' : '▸' }),
       h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom', text: lo === hi ? `Niveau ${lo}` : `Niveaux ${lo} – ${hi}` }),
-        g.type === 'progression' ? h('div', { class: 'ligne-sous', text: c.jalons.filter((j) => j.possible && j.niv && j.niv >= lo && j.niv <= hi).map((j) => j.nom).join(' · ') }) : null),
+        g.type === 'progression' ? h('div', { class: 'ligne-sous', text: c.jalons.filter((j) => j.possible && !(j.saison && j.saison.length) && j.niv && j.niv >= lo && j.niv <= hi).map((j) => j.nom).join(' · ') }) : null),
       h('div', { class: 'ligne-droite' }, nf ? h('b', { text: nf }) : '0', ` / ${dans.length}`),
       h('div', { class: 'mini-jauge' }, h('i', { style: `width:${(100 * nf / dans.length).toFixed(1)}%` })));
     if (!ouvert) return tete;
@@ -497,16 +497,18 @@ function blocSources(iid, max = 3) {
   if (!s) return null;
   return h('div', { class: 'sources' },
     s.recolte ? h('div', {}, h('span', { class: 'sources-lbl', text: 'Récolte' }), ' ' + s.recolte.slice(0, max).join(' · ')) : null,
-    s.butin ? h('div', {}, h('span', { class: 'sources-lbl', text: 'Butin' }), ' ', groupesButin(s.butin).slice(0, max).map(([noms, pct, zs, dj], k) => h('span', { class: 'source' },
-      k ? ' · ' : '', h('b', { text: noms.join(', ') }), ` ${pct} %`, zs && zs.length ? h('span', { class: 'obj-lieu', style: 'display:inline', text: ' ' + zs.join(', ') }) : null, dj ? h('span', { class: 'obj-lieu', style: 'display:inline', text: ` (donjon ${dj})` }) : null))) : null);
+    s.butin ? h('div', { class: 'butin-groupes' }, h('span', { class: 'sources-lbl', text: 'Butin' }), groupesButin(s.butin).slice(0, max).map(([mons, zs, dj]) => h('div', { class: 'butin-groupe' },
+      h('b', { text: mons.every(([, p]) => p === mons[0][1]) ? `${mons.map(([m]) => m).join(', ')} ${taux(mons[0][1])}` : mons.map(([m, p]) => `${m} ${taux(p)}`).join(', ') }),
+      zs && zs.length ? h('span', { class: 'obj-lieu', style: 'display:inline', text: ' · ' + zs.join(', ') }) : null, dj ? h('span', { class: 'obj-lieu', style: 'display:inline', text: ` (donjon ${dj})` }) : null))) : null);
 }
-// les monstres d'un même taux, dans les mêmes zones, sur une seule ligne
+const taux = (p) => `${String(Math.round(p * 10) / 10).replace('.', ',')} %`;
+// les monstres des mêmes zones sur une seule ligne : les zones ne s'écrivent qu'une fois
 function groupesButin(butin) {
   const g = new Map();
   for (const [m, pct, zs, dj] of butin) {
-    const k = JSON.stringify([pct, zs || [], dj || '']);
-    if (!g.has(k)) g.set(k, [[], pct, zs, dj]);
-    g.get(k)[0].push(m);
+    const k = JSON.stringify([zs || [], dj || '']);
+    if (!g.has(k)) g.set(k, [[], zs, dj]);
+    g.get(k)[0].push([m, pct]);
   }
   return [...g.values()];
 }
@@ -534,13 +536,7 @@ function prepPage(cle) {
   // objets à réunir, quête par quête
   const aReunir = [];
   for (const id of quetes) {
-    const q = D.quetes[id], objs = q.etapes.flatMap((e) => e.obj);
-    const fab = new Set(objs.filter((o) => o.t === 17).map((o) => o.iid));
-    const lignes = objs.filter((o) => o.iid && (o.t === 17 || ((o.t === 2 || o.t === 3) && !fab.has(o.iid))))
-      // ce qu'on ne peut pas réunir à l'avance (donné en route, ou lâché seulement pendant la quête) : rien à préparer
-      .filter((o) => (D.recettes && D.recettes[o.iid]) || (D.sources && D.sources[o.iid] && !D.sources[o.iid].lie))
-      .map((o) => h('div', { class: 'prep-objet' }, iconeItem(o.ic, 'ico-mini'), h('b', { text: `${o.n} × ${o.item}` }), o.t === 17 ? h('span', { class: 'puce', text: 'à fabriquer' }) : null,
-        D.recettes && D.recettes[o.iid] ? blocRecette(o.iid, o.n, false, true, 2) : blocSources(o.iid, 2)));
+    const q = D.quetes[id], lignes = aReunirQuete(id);
     if (lignes.length) aReunir.push(h('div', { class: 'prep-quete' }, h('a', { class: 'prep-titre', onclick: () => go('#/q/' + id) }, q.nom, h('span', { class: 'obj-lieu', style: 'display:inline;margin-left:6px', text: 'niv ' + c.niv.get(id) })), lignes));
   }
   // donjons de ces quêtes, avec leurs clés
@@ -577,6 +573,23 @@ function prepPage(cle) {
       section('À rassembler', null, aReunir, 'Rien à rassembler : ces quêtes donnent ce qu’il faut en route.'),
       section('Donjons', null, donjons, 'Aucun donjon dans ce chapitre.'),
       section('Conditions', null, conditions.length ? [h('div', { class: 'infos' }, conditions)] : [], 'Aucune condition particulière.')]));
+}
+
+// ce qu'une quête demande d'apporter et qu'on peut réunir avant de partir : tout, sauf ce que la quête donne en route
+// ou ce qui ne tombe que pendant la quête
+function aReunirQuete(id, max = 2) {
+  const q = D.quetes[id], objs = q.etapes.flatMap((e) => e.obj), donnes = new Set(q.donnes || []);
+  const fab = new Set(objs.filter((o) => o.t === 17).map((o) => o.iid)), vus = new Map();
+  for (const o of objs) {
+    if (!o.iid || donnes.has(o.iid) || !(o.t === 17 || ((o.t === 2 || o.t === 3) && !fab.has(o.iid)))) continue;
+    const rec = D.recettes && D.recettes[o.iid], src = D.sources && D.sources[o.iid];
+    if (!rec && src && src.lie) continue;                        // ne tombe que pendant la quête
+    if (!rec && !(src && !src.lie) && o.oq) continue;            // objet de quête sans autre source : donné en route
+    vus.set(o.iid, vus.has(o.iid) ? { ...o, n: Math.max(o.n, vus.get(o.iid).n) } : o);   // un même objet apporté deux fois : une ligne
+  }
+  return [...vus.values()].map((o) => h('div', { class: 'prep-objet' }, iconeItem(o.ic, 'ico-mini'), h('b', { text: `${o.n} × ${o.item}` }), o.t === 17 ? h('span', { class: 'puce', text: 'à fabriquer' }) : null,
+    D.recettes && D.recettes[o.iid] ? blocRecette(o.iid, o.n, false, true, max)
+      : blocSources(o.iid, max) || h('div', { class: 'sources' }, h('span', { class: 'sources-lbl', text: 'Ailleurs' }), ' Achat, élevage… (pas de source dans les données du jeu)')));
 }
 
 // ---------- quêtes de butin : « Lancer » puis « Rendre » ----------
@@ -944,6 +957,11 @@ function quete(id) {
     const su = D.progression.succes.find((x) => x.id === c.id);
     return h('div', { class: 'cond' }, 'Succès ', su ? h('a', { onclick: () => go('#/succes/' + c.id), text: c.nom }) : h('b', { text: c.nom }));
   }))));
+  const prep = aReunirQuete(id);
+  if (prep.length && !estFaite(id)) infos.push(h('div', {}, h('details', { class: 'a-reunir', onclick: (e) => e.stopPropagation() },
+    h('summary', { class: 'libelle', text: `À réunir avant de partir · ${prep.length} objet${prep.length > 1 ? 's' : ''}` }), h('div', { class: 'infos-val' }, prep))));
+  if (q.recompenses && q.recompenses.length) infos.push(h('div', {}, h('p', { class: 'libelle', text: 'Récompenses' }),
+    h('div', { class: 'infos-val recompenses' }, q.recompenses.map(([n, nom, ic]) => h('span', { class: 'recompense' }, iconeItem(ic, 'ico-mini'), n > 1 ? `${n} × ${nom}` : nom)))));
   const altDe = chemin() ? (chemin().alt.get(id) || []).filter((x) => D.quetes[x]) : [];
   if (altDe.length) infos.push(h('div', {}, h('p', { class: 'libelle', text: 'Au choix avec' }), h('div', { class: 'infos-val' }, altDe.map((x) => lienQ(x)),
     h('span', { class: 'obj-lieu', text: 'Ces quêtes s’excluent : tu n’en feras qu’une, et chacune a sa propre suite. Karl suit celle que tu fais.' }))));
