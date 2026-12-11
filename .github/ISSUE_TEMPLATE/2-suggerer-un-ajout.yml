@@ -1,0 +1,35 @@
+name: Suggérer un ajout
+description: Des sous-étapes (emplacements de PNJ, de familiers…), un prérequis, une idée pour Karl.
+title: "[Ajout] "
+labels: ["ajout"]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type d'ajout
+      options:
+        - Sous-étapes d'une quête (lieux, instructions)
+        - Prérequis manquant
+        - Idée de fonctionnalité
+        - Autre
+    validations:
+      required: true
+  - type: textarea
+    id: contenu
+    attributes:
+      label: L'ajout
+      description: Pour des sous-étapes, vous pouvez coller des lignes au format de tools/donnees/sous-etapes.csv (quete,objectif,ordre,texte,x,y,lieu,source).
+      placeholder: |
+        quete,objectif,ordre,texte,x,y,lieu,source
+        Cauchemars prémonitoires,Soigner les familiers malades,1,Soigner …,-27,-34,,vu en jeu
+    validations:
+      required: true
+  - type: checkboxes
+    id: origine
+    attributes:
+      label: Origine et licence
+      options:
+        - label: Je l'ai constaté en jeu (ou dans les données du jeu), je ne l'ai pas recopié en masse d'un site de guides.
+          required: true
+        - label: J'accepte que ma contribution soit versée au domaine public (CC0).
+          required: true

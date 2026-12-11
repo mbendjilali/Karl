@@ -76,3 +76,11 @@ Karl et lance la publication.
 Monter `version` dans `package.json` et pousser sur `main` : GitHub Actions construit
 l'installateur et le publie dans Releases (tag `vX.Y.Z` créé automatiquement).
 Un push sans changement de version ne publie rien.
+
+## Licences et contributions
+
+- Code : MIT-0 (`LICENSE`), sans obligation de citer.
+- Données ajoutées par les contributeurs (`tools/donnees/*.csv`) : domaine public, CC0 1.0
+  (`tools/donnees/LICENCE-DONNEES.md`). Les données du jeu restent la propriété d'Ankama Games.
+- Signaler une erreur, suggérer un ajout, signaler un bug, proposer une pull request :
+  voir `CONTRIBUTING.md`.

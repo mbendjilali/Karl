@@ -1,0 +1,35 @@
+name: Signaler un bug
+description: Karl plante, s'affiche mal, une fonction ne marche pas.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version de Karl
+      description: Dans le menu ⋯ de Karl.
+      placeholder: 1.4.1
+    validations:
+      required: true
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Ce qui se passe
+    validations:
+      required: true
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Comment le reproduire
+      placeholder: |
+        1. Ouvrir…
+        2. Cliquer sur…
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Ce qui devrait se passer
+  - type: textarea
+    id: captures
+    attributes:
+      label: Captures d'écran
+      description: Glissez vos images ici.

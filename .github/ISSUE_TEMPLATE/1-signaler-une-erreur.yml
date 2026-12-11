@@ -1,0 +1,44 @@
+name: Signaler une erreur
+description: Une quête mal placée, un prérequis faux ou manquant, un mauvais niveau, un lieu absent…
+title: "[Erreur] "
+labels: ["erreur"]
+body:
+  - type: input
+    id: quete
+    attributes:
+      label: Quête concernée
+      placeholder: Aux frontières du réel
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type d'erreur
+      options:
+        - Prérequis manquant ou faux
+        - Mauvais niveau ou mauvaise place dans un guide
+        - Quête dans le mauvais guide
+        - Lieu ou instruction manquant
+        - Butin, recette ou source d'objet
+        - Autre
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Ce qui ne va pas, et ce qui serait juste
+      placeholder: "« Barnabé dans l'espace » bloque l'étape « Traverser le portail expérimental »."
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: D'où vient l'information ?
+      placeholder: Vu en jeu le 11/12/2026
+  - type: checkboxes
+    id: origine
+    attributes:
+      label: Origine
+      options:
+        - label: Je l'ai constaté en jeu (ou dans les données du jeu), je ne l'ai pas recopié en masse d'un site de guides.
+          required: true

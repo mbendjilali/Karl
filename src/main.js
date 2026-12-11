@@ -61,7 +61,7 @@ const startHidden = process.argv.includes('--avec-dofus');
 const WIN = process.platform === 'win32';
 const VEILLE = path.join(path.dirname(process.execPath), 'KarlVeille.exe');
 const ICON = path.join(__dirname, process.platform === 'win32' ? 'icon.ico' : 'icon.png');
-const MENU_H = 490; // hauteur du menu "⋯" (la barre s'agrandit par-dessus la page le temps qu'il est ouvert)
+const MENU_H = 520; // hauteur du menu "⋯" (la barre s'agrandit par-dessus la page le temps qu'il est ouvert)
 
 // Barre repliée : une fine poignée de POIGNEE px ; elle se déplie par-dessus la page quand la souris
 // arrive en haut de la fenêtre, et se replie quand la souris s'en va (réglage « Replier la barre »).
@@ -312,6 +312,7 @@ ipcMain.on('bar', (_e, { cmd, value }) => {
     case 'opacity': setOpacity(value); break;
     case 'pin': setPinned(!settings.pinned); break;
     case 'through': setClickThrough(!clickThrough); break;
+    case 'contribuer': shell.openExternal('https://github.com/mbendjilali/karl/issues/new/choose'); break;
     case 'avecdofus': setAvecDofus(!settings.avecDofus); break;
     case 'replier': settings.replier = !settings.replier; saveSettings(); barreOuverte = true; layout(); sendState(); break;
     case 'theme': setTheme(value || (settings.theme === 'jour' ? 'nuit' : 'jour')); break;
