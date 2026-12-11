@@ -27,6 +27,10 @@ précise (`quete:<id>`). Une quête qu'un guide exige est toujours dans ce guide
 événements, les chasses aux Dopeuls et les chasses au trésor. La construction signale
 (« À VÉRIFIER ») un succès rangé dans Mon aventure alors que sa région a son propre guide.
 
+Prérequis absents des données publiées (une étape bloquée par une autre quête, un portail…) :
+`tools/donnees/requis-manuels.csv`, une ligne par lien. Les liens qui formeraient une boucle
+(quêtes qui s'entremêlent) sont écartés.
+
 Quêtes de butin (n'apporter que des objets qui tombent sur des monstres) : une carte
 « Lancer » en arrivant dans la région, la quête se rend après les autres quêtes de la région.
 

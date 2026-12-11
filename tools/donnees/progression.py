@@ -22,7 +22,8 @@ import csv as _csv
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'requis-manuels.csv'), newline='') as _f:
     for _r in _csv.DictReader(_f):
         _q = Q.get(int(_r['quete']))
-        if _q: _q['startCriterion'] = ('(' + _q['startCriterion'] + ')&' if _q.get('startCriterion') else '') + 'Qf=' + _r['requis']
+        _req = '(' + '|'.join('Qf=' + x for x in _r['requis'].split('|')) + ')' if '|' in _r['requis'] else 'Qf=' + _r['requis']   # « a|b » : l'une ou l'autre
+        if _q: _q['startCriterion'] = ('(' + _q['startCriterion'] + ')&' if _q.get('startCriterion') else '') + _req
 SAISON = {31, 28, 47, 26, 29}  # Almanax, Événements, Temporis, îles saisonnières (Nowel, Vulkania)
 BUTIN = set()                   # quêtes de butin, fournies par build.py
 # quêtes longues : leurs étapes montent en niveau (ex. L'éternelle moisson, 40 → 200).
