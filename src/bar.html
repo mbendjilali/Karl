@@ -9,7 +9,9 @@
   body.t-turquoise { --acc: #3e9f8e; --acc-rgb: 62,159,142; --bar-bg: #0b1514; --menu-bg: #111e1c; }
   body.t-ocre { --acc: #e3be2e; --acc-rgb: 227,190,46; --bar-bg: #18140a; --menu-bg: #231d0e; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: transparent; color: #e9e9e4; font: 600 12px 'Barlow', 'Segoe UI', sans-serif; overflow: hidden; user-select: none; }
+  @font-face { font-family: 'Rubik'; font-weight: 500; src: url('fonts/rubik-latin-500-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Rubik'; font-weight: 600; src: url('fonts/rubik-latin-600-normal.woff2') format('woff2'); }
+  html, body { margin: 0; height: 100%; background: transparent; color: #e9e9e4; font: 600 12px 'Rubik', 'Segoe UI', sans-serif; overflow: hidden; user-select: none; }
   .bar { position: relative; z-index: 2; display: flex; align-items: center; height: 34px; padding: 0 4px; gap: 1px; background: var(--bar-bg); border-radius: 9px 9px 0 0;
     -webkit-app-region: drag; border-bottom: 1px solid rgba(255,255,255,.06); }
   .brand { display: flex; align-items: center; gap: 6px; padding: 0 6px 0 4px; white-space: nowrap; letter-spacing: .3px; }

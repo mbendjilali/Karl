@@ -22,7 +22,7 @@ body.jour {
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body { display: flex; flex-direction: column; background: var(--fond-uni); background-image: var(--fond); color: rgb(var(--ink));
-  font: 15px/1.5 Barlow, 'Segoe UI', system-ui, sans-serif; overflow: hidden; }
+  font: 15px/1.5 Rubik, 'Segoe UI', system-ui, sans-serif; overflow: hidden; }
 button { font: inherit; color: inherit; }
 a { color: var(--accent-txt); text-decoration: none; border-bottom: 1px solid rgba(var(--accent-rgb),.35); cursor: pointer; }
 a:hover { border-bottom-color: var(--accent); }
@@ -104,19 +104,19 @@ b { font-weight: 700; }
 
 .obj.courante { background: rgba(var(--accent-rgb),.16); box-shadow: 0 0 0 2px var(--accent), 0 0 22px rgba(var(--accent-rgb),.28); margin-top: 8px; }
 .obj.courante::before { content: 'EN COURS'; position: absolute; top: -9px; left: 12px; padding: 1px 7px; border-radius: 99px;
-  background: var(--accent); color: var(--sur-accent); font: 800 9.5px Barlow, 'Segoe UI', sans-serif; letter-spacing: 1px; }
+  background: var(--accent); color: var(--sur-accent); font: 800 9.5px Rubik, 'Segoe UI', sans-serif; letter-spacing: 1px; }
 body.jour .obj.courante { background: rgba(var(--accent-rgb),.16); box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(var(--accent-rgb),.25); }
 
 /* Positions copiables */
 .pos { display: inline-flex; align-items: center; margin: 0 1px; padding: 0 7px; vertical-align: 1px; border-radius: 7px; cursor: copy;
-  font: 600 13px Barlow, 'Segoe UI', sans-serif; color: rgba(var(--ink),.88); background: rgba(var(--ink),.08); border: 1px solid rgba(var(--ink),.1); }
+  font: 600 13px Rubik, 'Segoe UI', sans-serif; color: rgba(var(--ink),.88); background: rgba(var(--ink),.08); border: 1px solid rgba(var(--ink),.1); }
 .pos:hover { background: rgba(var(--accent-rgb),.16); border-color: rgba(var(--accent-rgb),.4); color: rgb(var(--ink)); }
 .copie-ok { position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 20px); padding: 4px 12px; border-radius: 99px; background: var(--accent); color: var(--sur-accent);
   font-size: 12.5px; font-weight: 800; white-space: nowrap; opacity: 0; transition: opacity .15s, transform .15s; pointer-events: none; }
 .copie-ok.vu { opacity: 1; transform: translate(-50%, 0); }
 
 .fin { margin-top: 22px; display: grid; gap: 10px; justify-items: center; text-align: center; }
-.bouton { font: 800 14px Barlow, 'Segoe UI', sans-serif; cursor: pointer; border: 0; border-radius: 999px; padding: 10px 22px; background: var(--accent); color: var(--sur-accent);
+.bouton { font: 800 14px Rubik, 'Segoe UI', sans-serif; cursor: pointer; border: 0; border-radius: 999px; padding: 10px 22px; background: var(--accent); color: var(--sur-accent);
   display: grid; gap: 2px; max-width: 100%; }
 .bouton:hover { filter: brightness(1.08); }
 .bouton small { font-size: 12px; font-weight: 700; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -164,7 +164,7 @@ body.jour .jalon-saison { color: #a5621b; }
 .ligne.trop-haut { opacity: .5; }
 .ligne.trop-haut .ligne-droite { color: #e0a35a; }
 .import-zone { width: 100%; min-height: 150px; margin: 4px 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(var(--ink),.15);
-  background: rgba(var(--ink),.05); color: rgb(var(--ink)); font: 13px/1.45 Barlow, 'Segoe UI', sans-serif; resize: vertical; outline: none; }
+  background: rgba(var(--ink),.05); color: rgb(var(--ink)); font: 13px/1.45 Rubik, 'Segoe UI', sans-serif; resize: vertical; outline: none; }
 .import-zone:focus { border-color: rgba(var(--accent-rgb),.55); }
 .etapes-import { margin: 0; padding-left: 20px; font-size: 13.5px; color: rgba(var(--ink),.85); display: grid; gap: 6px; }
 .etapes-import .bouton { display: inline-flex; padding: 4px 12px; font-size: 12.5px; vertical-align: 1px; }
@@ -553,24 +553,6 @@ body.t-ocre { --sceau: #f7f0dc; --sceau-trait: #9a6c16; --sceau-bord: rgba(120,8
 .nav-quete:active:not([disabled]) { transform: scale(.95); }
 .nav-quete[disabled] { opacity: .2; box-shadow: none; }
 
-/* sceau de validation : une pièce d'or à vingt pans (icosagone), plate, au métal poli dont les reflets
-   tournent, la coche frappée en creux ; un reflet net la traverse de temps en temps. Sur l'Ocre, de l'argent. */
-:root { --piece-1: #fff7d6; --piece-2: #e0b23e; --piece-3: #865709; --piece-forme: polygon(57.82% 0.62%, 72.70% 5.45%, 85.36% 14.64%, 94.55% 27.30%, 99.38% 42.18%, 99.38% 57.82%, 94.55% 72.70%, 85.36% 85.36%, 72.70% 94.55%, 57.82% 99.38%, 42.18% 99.38%, 27.30% 94.55%, 14.64% 85.36%, 5.45% 72.70%, 0.62% 57.82%, 0.62% 42.18%, 5.45% 27.30%, 14.64% 14.64%, 27.30% 5.45%, 42.18% 0.62%); }
-body.t-ocre { --piece-1: #ffffff; --piece-2: #d6d1c4; --piece-3: #858073; }
-.cloture.pret .cloture-rond, .cloture.deja .cloture-rond { border: 0; background: none; box-shadow: none;
-  filter: drop-shadow(0 0 .6px rgba(0,0,0,.7)) drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
-/* le listel : le bord de la pièce */
-.cloture.pret .cloture-rond::before, .cloture.deja .cloture-rond::before { content: ''; position: absolute; inset: 0; clip-path: var(--piece-forme);
-  background: conic-gradient(from 200deg, var(--piece-1), var(--piece-2) 14%, var(--piece-3) 27%, var(--piece-2) 40%, var(--piece-1) 52%, var(--piece-2) 64%, var(--piece-3) 77%, var(--piece-2) 89%, var(--piece-1)); }
-/* le champ : la face, ses reflets tournés à l'inverse du listel, et l'éclat qui passe */
-.cloture.pret .cloture-rond::after, .cloture.deja .cloture-rond::after { content: ''; position: absolute; inset: 3.5px; clip-path: var(--piece-forme);
-  background: linear-gradient(120deg, transparent 44%, rgba(255,255,255,.95) 50%, transparent 56%) 130% 0 / 320% 100% no-repeat,
-    conic-gradient(from 20deg, var(--piece-1), var(--piece-2) 16%, var(--piece-3) 30%, var(--piece-2) 44%, var(--piece-1) 55%, var(--piece-2) 68%, var(--piece-3) 82%, var(--piece-2) 92%, var(--piece-1)); }
-.cloture.pret .cloture-rond::after { animation: eclat-jeton 3.6s ease-in-out infinite; }
-.cloture.pret .cloture-coche, .cloture.deja .cloture-coche { position: relative; z-index: 2; stroke: var(--sceau-trait); stroke-width: 3;
-  filter: drop-shadow(0 1px 0 rgba(255,255,255,.7)) drop-shadow(0 -1px 0 rgba(0,0,0,.3)); }
-.cloture.deja .cloture-rond { filter: saturate(.7) brightness(.95) drop-shadow(0 0 .6px rgba(0,0,0,.7)) drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
-@keyframes eclat-jeton { 0%, 60% { background-position: 130% 0, 0 0; } 100% { background-position: -30% 0, 0 0; } }
 /* rond d'une quête faite dans les listes : un petit jeton aux couleurs du thème */
 .faite .rond { background: radial-gradient(circle at 35% 28%, var(--hi), var(--accent) 55%, var(--lo)); border-color: transparent;
   box-shadow: inset 0 -1.5px 2px rgba(0,0,0,.25), inset 0 1px 1px rgba(255,255,255,.4), 0 1px 3px rgba(0,0,0,.3); }
@@ -583,7 +565,6 @@ body.t-ocre { --piece-1: #ffffff; --piece-2: #d6d1c4; --piece-3: #858073; }
 .copie-ok.vu { transform: translate(-50%, 0) scale(1); }
 .copie-ok::before { content: ''; flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%;
   background: radial-gradient(circle at 35% 28%, var(--hi), var(--accent) 55%, var(--lo)); box-shadow: inset 0 -1.5px 2px rgba(0,0,0,.25), 0 0 8px rgba(var(--accent-rgb),.5); }
-/* la pastille reste une pastille : pas de coche */
 
 /* bandeau « En cours » : un cadre d'accent, une pastille qui respire, des quêtes en jetons */
 .en-cours { padding: 8px 10px 8px 12px; border: 1px solid rgba(var(--accent-rgb),.3);
@@ -594,18 +575,6 @@ body.t-ocre { --piece-1: #ffffff; --piece-2: #d6d1c4; --piece-3: #858073; }
 .en-cours-q:hover { background: rgba(var(--accent-rgb),.18); border-color: var(--accent); }
 @keyframes respire { 0% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb),.6); } 70%, 100% { box-shadow: 0 0 0 6px rgba(var(--accent-rgb),0); } }
 
-/* interrupteurs (Quêtes des Dofus, Masquer les terminées) : des pastilles à bascule */
-.filtre { justify-content: center; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
-.interrupteur { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; padding: 5px 12px 5px 7px; border-radius: 99px;
-  border: 1px solid rgba(var(--ink),.14); background: rgba(var(--ink),.05); color: rgba(var(--ink),.72); font-size: 12.5px; transition: background .15s, border-color .15s, color .15s; }
-.interrupteur:hover { color: rgb(var(--ink)); border-color: rgba(var(--accent-rgb),.5); }
-.interrupteur-pastille { position: relative; flex: 0 0 auto; width: 24px; height: 14px; border-radius: 99px; background: rgba(var(--ink),.2); transition: background .2s; }
-.interrupteur-pastille::after { content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: rgba(var(--ink),.75);
-  box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .2s, background .2s; }
-.interrupteur.on { color: var(--accent-txt); border-color: rgba(var(--accent-rgb),.6); background: rgba(var(--accent-rgb),.15); }
-.interrupteur.on .interrupteur-pastille { background: radial-gradient(circle at 35% 30%, var(--hi), var(--accent) 60%, var(--lo)); }
-.interrupteur.on .interrupteur-pastille::after { transform: translateX(10px); background: var(--sur-accent); }
-@media (prefers-reduced-motion: reduce) { .cloture.pret .cloture-rond::after, .en-cours .libelle::before { animation: none; } }
 
 /* ---- gabarit : une seule échelle de tailles ----
    icônes et pastilles 16 / 20 / 24 / 32 / 40 (portraits 56 et 88) ; cases 20 (sous-étapes 16) ;
@@ -634,3 +603,101 @@ body.t-ocre { --piece-1: #ffffff; --piece-2: #d6d1c4; --piece-3: #858073; }
 .modale-x { width: var(--h-s); height: var(--h-s); display: inline-grid; place-items: center; padding: 0; border-radius: 50%; font-size: 20px; }
 .modale-x:hover { background: rgba(var(--ink),.1); }
 .bouton.discret:not(.preparer) { display: inline-grid; align-content: center; }
+
+/* ==== thème E : le vernis des consoles sur ce qu'on touche, des surfaces plates et nettes pour le reste ====
+   polices embarquées (SIL OFL, src/fonts) : M PLUS Rounded 1c pour les titres et les boutons, Rubik pour le texte */
+@font-face { font-family: 'Rubik'; font-weight: 400; font-display: swap; src: url('../fonts/rubik-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Rubik'; font-weight: 400; font-display: swap; src: url('../fonts/rubik-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Rubik'; font-weight: 500; font-display: swap; src: url('../fonts/rubik-latin-500-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Rubik'; font-weight: 500; font-display: swap; src: url('../fonts/rubik-latin-ext-500-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Rubik'; font-weight: 600; font-display: swap; src: url('../fonts/rubik-latin-600-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Rubik'; font-weight: 600; font-display: swap; src: url('../fonts/rubik-latin-ext-600-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'M PLUS Rounded 1c'; font-weight: 700; font-display: swap; src: url('../fonts/m-plus-rounded-1c-latin-700-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'M PLUS Rounded 1c'; font-weight: 700; font-display: swap; src: url('../fonts/m-plus-rounded-1c-latin-ext-700-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'M PLUS Rounded 1c'; font-weight: 800; font-display: swap; src: url('../fonts/m-plus-rounded-1c-latin-800-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'M PLUS Rounded 1c'; font-weight: 800; font-display: swap; src: url('../fonts/m-plus-rounded-1c-latin-ext-800-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+body { --police: Rubik, 'Segoe UI', system-ui, sans-serif; --police-titre: 'M PLUS Rounded 1c', Rubik, 'Segoe UI', sans-serif;
+  --vernis: linear-gradient(180deg, color-mix(in srgb, var(--accent), #fff 45%) 0 48%, var(--accent) 52% 100%);
+  --ombre-carte: 0 1px 2px rgba(0,0,0,.35); --r-m: 10px; }
+body.jour { --ombre-carte: 0 1px 2px rgba(0,0,0,.08); }
+body, .pos, textarea { font-family: var(--police); }
+.haut-titre, .etape-titre, .cloture-txt b, .bouton, .libelle, .boss-nom, .boss-donjon, .chapitre .ligne-nom, .carte-prog .ligne-nom, .fete h2 { font-family: var(--police-titre); }
+/* en-tête : un liseré d'accent, la jauge en gélule rayée */
+.haut { box-shadow: inset 0 -3px 0 var(--accent); }
+.haut:has(.jauge) .haut-ligne { padding-bottom: 24px; }
+.jauge { left: 12px; right: 12px; bottom: 10px; height: 6px; border-radius: 99px; overflow: hidden; background: rgba(var(--ink),.12); }
+.jauge i { border-radius: 99px; box-shadow: none; background: repeating-linear-gradient(135deg, rgba(255,255,255,.25) 0 5px, transparent 5px 10px), var(--accent); }
+/* flèches : des orbes vernies */
+.nav-quete { width: 38px; height: 38px; border: 0; color: #fff; background: var(--vernis);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.35), 0 3px 0 var(--lo), 0 4px 8px rgba(0,0,0,.35); transition: filter .15s, transform .1s, box-shadow .1s; }
+.nav-quete .ico { stroke: #fff; }
+.nav-quete:hover:not([disabled]) { transform: none; filter: brightness(1.08); background: var(--vernis); color: #fff;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.45), 0 3px 0 var(--lo), 0 4px 10px rgba(0,0,0,.4); }
+.nav-quete:active:not([disabled]) { transform: translateY(2px); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35), 0 1px 0 var(--lo); }
+/* cartes : plates, coins de 10 px, une ombre courte */
+.ligne, .chapitre, .obj, .carte-prog, .jalon, .tuile, .prep-quete, .prep-donjon { border-radius: 10px; box-shadow: var(--ombre-carte); }
+.infos { border-radius: 12px; }
+/* objectifs : l'icône dans une pastille carrée, la case vernie une fois cochée */
+.obj > svg.ico { width: 20px; height: 20px; padding: 6px; box-sizing: content-box; margin-top: -3px; border-radius: 8px; background: rgba(var(--accent-rgb),.18); stroke: var(--accent); stroke-width: 2; }
+.coche { width: 22px; height: 22px; border-radius: 7px; top: 12px; border: 2px solid rgba(var(--ink),.28); background: transparent; box-sizing: border-box; }
+.obj.faite .coche { background: var(--vernis); border-color: transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.45), 0 2px 0 var(--lo); }
+.obj.faite > .coche::after { border-color: #fff; }
+/* objectif en cours : l'anneau de sélection, détaché de la carte, avec une légère lueur */
+.obj.courante, body.jour .obj.courante { margin-top: 4px; background: rgba(var(--accent-rgb),.12);
+  box-shadow: 0 0 0 2px var(--fond-uni), 0 0 0 5px var(--accent), 0 0 16px 4px rgba(var(--accent-rgb),.35); }
+.obj.courante::before { content: none; }
+/* bouton de fin : une gélule ; vernie quand tout est fait */
+.cloture { border-radius: 999px; border: 0; background: rgba(var(--ink),.06); box-shadow: inset 0 0 0 2px rgba(var(--ink),.14); }
+.cloture:hover { transform: none; filter: brightness(1.05); }
+.cloture:active { transform: translateY(2px); }
+.cloture-txt b { font-size: 16px; }
+.cloture-fleche { width: 26px; height: 26px; flex: 0 0 auto; box-sizing: border-box; display: grid; place-items: center; border-radius: 50%; border: 2px solid currentColor; font-size: 14px; opacity: .7; }
+.cloture.pret { animation: none; color: #1a1a18; background: var(--vernis); text-shadow: 0 1px 0 rgba(255,255,255,.5);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.4), 0 4px 0 var(--lo), 0 6px 14px rgba(0,0,0,.3); }
+.cloture.pret .cloture-fond { animation: none; background: none; }
+.cloture.pret .cloture-txt small, .cloture.pret .cloture-fleche { opacity: .85; }
+.cloture.deja { background: rgba(var(--ink),.06); box-shadow: inset 0 0 0 2px rgba(var(--accent-rgb),.3); }
+/* la pièce : vingt pans, bombée, un reflet franc, la coche blanche cernée */
+:root { --piece-forme: polygon(57.82% 0.62%, 72.70% 5.45%, 85.36% 14.64%, 94.55% 27.30%, 99.38% 42.18%, 99.38% 57.82%, 94.55% 72.70%, 85.36% 85.36%, 72.70% 94.55%, 57.82% 99.38%, 42.18% 99.38%, 27.30% 94.55%, 14.64% 85.36%, 5.45% 72.70%, 0.62% 57.82%, 0.62% 42.18%, 5.45% 27.30%, 14.64% 14.64%, 27.30% 5.45%, 42.18% 0.62%); --piece-1: #fff3b0; --piece-2: #f3c53a; --piece-3: #b07a0c; --piece-4: #6b4604; }
+body.t-ocre { --piece-1: #ffffff; --piece-2: #dedad0; --piece-3: #9a958a; --piece-4: #57534a; }
+.cloture.reste .cloture-rond { border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='57.2,4.6 70.9,9.0 82.5,17.5 91.0,29.1 95.4,42.8 95.4,57.2 91.0,70.9 82.5,82.5 70.9,91.0 57.2,95.4 42.8,95.4 29.1,91.0 17.5,82.5 9.0,70.9 4.6,57.2 4.6,42.8 9.0,29.1 17.5,17.5 29.1,9.0 42.8,4.6' fill='none' stroke='%23888' stroke-opacity='.75' stroke-width='5' stroke-dasharray='8 6'/%3E%3C/svg%3E") center / contain no-repeat; }
+.cloture.pret .cloture-rond, .cloture.deja .cloture-rond { border: 0; background: none; box-shadow: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+.cloture.pret .cloture-rond::before, .cloture.deja .cloture-rond::before { content: ''; position: absolute; inset: 0; clip-path: var(--piece-forme); background: var(--piece-4); }
+.cloture.pret .cloture-rond::after, .cloture.deja .cloture-rond::after { content: ''; position: absolute; inset: 2px; clip-path: var(--piece-forme);
+  background: radial-gradient(ellipse 30% 13% at 44% 22%, rgba(255,255,255,.85), transparent 75%), radial-gradient(circle at 38% 30%, var(--piece-1), var(--piece-2) 45%, var(--piece-3) 100%); }
+.cloture.deja .cloture-rond { filter: saturate(.7) brightness(.95) drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+.cloture.pret .cloture-coche, .cloture.deja .cloture-coche { position: relative; z-index: 1; filter: none; stroke: none; }
+.cloture-coche .c-ombre { stroke: var(--piece-4); stroke-width: 4.4; }
+.cloture-coche .c-trait { stroke: #fff; stroke-width: 1.8; transform: translateY(-.3px); }
+/* bouton principal : vernis ; boutons secondaires : plats, cerclés */
+.bouton { background: var(--vernis); color: #1a1a18; text-shadow: 0 1px 0 rgba(255,255,255,.5);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.4), 0 4px 0 var(--lo), 0 6px 14px rgba(0,0,0,.3); }
+.bouton:hover { filter: brightness(1.06); }
+.bouton:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px rgba(255,255,255,.4), 0 2px 0 var(--lo); }
+.bouton.discret { background: rgba(var(--ink),.08); color: rgb(var(--ink)); text-shadow: none; box-shadow: inset 0 0 0 2px rgba(var(--ink),.14); }
+/* intitulés : courts, arrondis, à la couleur du thème */
+.libelle { text-transform: none; letter-spacing: .2px; font-size: 12px; font-weight: 800; color: var(--accent-txt); }
+/* notification : une carte plate, une pastille vernie */
+.copie-ok { border: 0; border-radius: 10px; padding: 9px 16px 9px 10px; font-weight: 500; background: color-mix(in srgb, var(--fond-uni), #fff 8%);
+  box-shadow: 0 6px 16px rgba(0,0,0,.4); }
+body.jour .copie-ok { background: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.15); }
+.copie-ok::before { background: var(--vernis); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.45); }
+/* interrupteurs : un rail, un curseur verni */
+.filtre { justify-content: center; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 10px; }
+.interrupteur { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; padding: 4px 2px; border: 0; background: none; font-size: 13px; font-weight: 500; color: rgba(var(--ink),.75); }
+.interrupteur:hover, .interrupteur.on { color: rgb(var(--ink)); }
+.interrupteur-pastille { position: relative; flex: 0 0 auto; width: 40px; height: 22px; border-radius: 99px; background: rgba(var(--ink),.18); transition: background .2s; }
+.interrupteur-pastille::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+  background: linear-gradient(180deg, #fff 0 48%, #dcdcd6 52%); box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .2s; }
+.interrupteur.on .interrupteur-pastille { background: var(--accent); }
+.interrupteur.on .interrupteur-pastille::after { transform: translateX(18px); }

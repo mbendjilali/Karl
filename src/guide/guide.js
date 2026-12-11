@@ -1201,7 +1201,7 @@ function quete(id) {
   const proch = prochaine(id);
   // bouton de fin : se remplit avec les objectifs, s'allume quand tout est fait, fête la quête au clic
   const clTitre = h('b'), clSous = h('small');
-  const COCHE = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+  const COCHE = '<path class="c-ombre" d="M5 12.5l4.5 4.5L19 7.5"/><path class="c-trait" d="M5 12.5l4.5 4.5L19 7.5"/>';   // coche cernée sur la pièce
   const coche = SVG(COCHE); coche.setAttribute('class', 'cloture-coche');
   const cloture = h('button', { class: 'cloture', onclick: () => terminer() },
     h('span', { class: 'cloture-fond' }), h('span', { class: 'cloture-rond' }, coche),
