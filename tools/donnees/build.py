@@ -96,7 +96,7 @@ def source_de(i):
             for b in sorted(normaux or butin):          # un même monstre (variantes) une seule fois
                 if b[3] in vus: continue
                 vus.add(b[3]); choisis.append(b)
-            choisis=choisis[:3]
+            choisis=choisis[:8]                           # l'affichage regroupe ceux d'un même taux et d'une même zone
             recolte=sorted(it.get('resourcesBySubarea',{}).get('Array',[]), key=lambda v:-v['values']['Array'][1])
             s={}
             if choisis: s['butin']=[[b[3], round(b[4],2), b[5]] + ([T(DONJ[b[6]]['nameId'])] if b[6] else []) for b in choisis]

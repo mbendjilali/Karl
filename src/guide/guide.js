@@ -497,8 +497,18 @@ function blocSources(iid, max = 3) {
   if (!s) return null;
   return h('div', { class: 'sources' },
     s.recolte ? h('div', {}, h('span', { class: 'sources-lbl', text: 'Récolte' }), ' ' + s.recolte.slice(0, max).join(' · ')) : null,
-    s.butin ? h('div', {}, h('span', { class: 'sources-lbl', text: 'Butin' }), ' ', s.butin.slice(0, max).map(([m, pct, zs, dj], k) => h('span', { class: 'source' },
-      k ? ' · ' : '', h('b', { text: m }), ` ${pct} %`, zs && zs.length ? h('span', { class: 'obj-lieu', style: 'display:inline', text: ' ' + zs.join(', ') }) : null, dj ? h('span', { class: 'obj-lieu', style: 'display:inline', text: ` (donjon ${dj})` }) : null))) : null);
+    s.butin ? h('div', {}, h('span', { class: 'sources-lbl', text: 'Butin' }), ' ', groupesButin(s.butin).slice(0, max).map(([noms, pct, zs, dj], k) => h('span', { class: 'source' },
+      k ? ' · ' : '', h('b', { text: noms.join(', ') }), ` ${pct} %`, zs && zs.length ? h('span', { class: 'obj-lieu', style: 'display:inline', text: ' ' + zs.join(', ') }) : null, dj ? h('span', { class: 'obj-lieu', style: 'display:inline', text: ` (donjon ${dj})` }) : null))) : null);
+}
+// les monstres d'un même taux, dans les mêmes zones, sur une seule ligne
+function groupesButin(butin) {
+  const g = new Map();
+  for (const [m, pct, zs, dj] of butin) {
+    const k = JSON.stringify([pct, zs || [], dj || '']);
+    if (!g.has(k)) g.set(k, [[], pct, zs, dj]);
+    g.get(k)[0].push(m);
+  }
+  return [...g.values()];
 }
 function blocRecette(iid, n, ouvert, avecSources, max) {
   const r = iid && D.recettes && D.recettes[iid];
