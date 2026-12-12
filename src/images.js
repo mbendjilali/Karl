@@ -10,11 +10,12 @@ function enregistrer() {
   protocol.registerSchemesAsPrivileged([{ scheme: 'karl-img', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 }
 // Téléchargées à la demande puis gardées en cache, sans laisser le cache grossir :
-// 50 Mo au plus (les moins récemment utilisées partent d'abord), rien de plus de 30 jours sans usage,
+// 100 Mo au plus (les moins récemment utilisées partent d'abord), rien de plus de 30 jours sans usage,
 // et tout est vidé quand la version des données du jeu change.
 // Les images permanentes (icônes des Dofus, portraits de classe du personnage) ont leur propre dossier :
-// le nettoyage n'y touche jamais, même au changement de version, et Karl les télécharge d'avance.
-const CACHE_MAX = 50 * 1024 * 1024, CACHE_GARDE = 40 * 1024 * 1024, CACHE_JOURS = 30;
+// le nettoyage par taille et par ancienneté n'y touche jamais, et Karl les télécharge d'avance.
+// Elles sont seulement reprises quand la version du jeu change, car les illustrations peuvent changer.
+const CACHE_MAX = 100 * 1024 * 1024, CACHE_GARDE = 80 * 1024 * 1024, CACHE_JOURS = 30;
 let dossierDonnees = null, fichierVersion = null;
 const cacheDir = () => path.join(dossierDonnees(), 'images');
 const permanentDir = () => path.join(dossierDonnees(), 'images-permanentes');
@@ -47,8 +48,9 @@ function nettoyerCache() {
     fs.mkdirSync(dir, { recursive: true });
     const marque = path.join(dir, 'version.txt');
     const v = lireVersionJeu();
-    if ((fs.existsSync(marque) ? fs.readFileSync(marque, 'utf8') : '') !== v) {   // nouvelle version du jeu : tout repart de zéro
-      fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(marque, v);
+    if ((fs.existsSync(marque) ? fs.readFileSync(marque, 'utf8') : '') !== v) {   // nouvelle version du jeu : tout repart de zéro, images permanentes comprises
+      fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(permanentDir(), { recursive: true, force: true });
+      fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(marque, v);
       return;
     }
     const limite = Date.now() - CACHE_JOURS * 86400000;
