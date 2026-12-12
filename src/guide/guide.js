@@ -410,8 +410,7 @@ function carteAlmanax() {
     boite.replaceChildren(h('p', { class: 'libelle', text: 'Almanax · ' + date }),
       h('div', { class: 'ligne almanax' + (fait ? ' faite' : ''), onclick: () => q && go('#/q/' + q.id) }, rond,
         h('div', { class: 'ligne-txt' },
-          h('div', { class: 'ligne-nom' }, o ? iconeItem(o.ic, 'ico-mini') : null, `${a.n || (o && o.n) || '?'} × ${a.nom || (o && o.item) || 'offrande'}`),
-          a.bonus ? h('div', { class: 'ligne-sous', text: (a.type ? a.type + ' : ' : '') + a.bonus }) : null),
+          h('div', { class: 'ligne-nom' }, o ? iconeItem(o.ic, 'ico-mini') : null, `${a.n || (o && o.n) || '?'} × ${a.nom || (o && o.item) || 'offrande'}`)),
         q ? h('span', { class: 'fleche', text: '›' }) : null));
   };
   if (almanax && almanax.jour === jour) remplir(almanax.donnees);
@@ -483,7 +482,7 @@ const iconeItem = (ic, cls = 'ico-item') => ic ? img(`karl-img://item/${ic}.png`
 const iconeSucces = (ic, cls = 'ico-succes') => ic ? img(`karl-img://succes/${ic}.png`, cls) : SVG(ICO.trophee);
 function iconeGuide(g) {
   if (g.type === 'dofus') return iconeItem(g.icone, 'ico-guide');
-  if (g.type === 'progression') return profil() ? avatar(prog, 'petit') : SVG(AVENTURE);   // le portrait du personnage, dès qu'il est créé
+  if (g.type === 'progression') return profil() ? avatar(prog, 'aventure') : SVG(AVENTURE);   // le portrait du personnage, dès qu'il est créé
   return SVG(ICO.carte);
 }
 function carteGuide(g) {
@@ -1158,7 +1157,8 @@ function quete(id) {
   const fleche = (sens, cible) => h('button', { class: 'nav-quete', disabled: cible ? null : 'disabled', title: cible ? (sens < 0 ? 'Quête précédente : ' : 'Quête suivante : ') + D.quetes[cible].nom : '',
     onclick: () => { if (!cible) return; prog.guideActif = gNav; go('#/q/' + cible, true); } }, SVG(sens < 0 ? '<path d="M14.5 5.5L8 12l6.5 6.5"/>' : '<path d="M9.5 5.5L16 12l-6.5 6.5"/>'));
   haut([h('div', { class: 'haut-ligne' }, gNav ? fleche(-1, lNav[iNav - 1]) : null,
-    h('div', { class: 'haut-mid' }, h('div', { class: 'haut-titre titre-quete', text: q.nom }), compte),
+    h('div', { class: 'haut-mid' }, voletQ ? h('div', { class: 'haut-volet', title: voletQ.v.lieux.join(', ') }, h('b', { text: voletQ.v.detour && voletQ.v.cats.length > 1 ? 'Détours' : voletQ.v.nom }), ` · ${voletQ.v.ids.indexOf(+id) + 1} / ${voletQ.v.ids.length}`) : null,
+      h('div', { class: 'haut-titre titre-quete', text: q.nom }), compte),
     gNav ? fleche(1, lNav[iNav + 1]) : null), h('div', { class: 'jauge' }, jauge)]);
 
   const infos = [];
@@ -1302,8 +1302,7 @@ function quete(id) {
     h('p', { class: 'credit', text: 'Données du jeu DOFUS © Ankama Games · extraites par dofusdude' }));
 
   page(h('div', {},
-    h('p', { class: 'sur' }, h('span', { text: 'Quête' }), c ? ' · ' + c.nom : '', voletQ && !voletQ.v.detour && voletQ.v.nom !== (c && c.nom) ? ' · ' + voletQ.v.nom : '',
-      voletQ ? ` · volet ${voletQ.v.ids.indexOf(+id) + 1}/${voletQ.v.ids.length}` : '', ' · niv ' + Math.max(q.niv, q.nivMin || 0, chemin() && chemin().niv.get(id) || 0), q.repet ? ' · répétable' : '', saisonniere(q) ? ' · saisonnière' : ''),
+    h('p', { class: 'sur' }, h('span', { text: 'Quête' }), c ? ' · ' + c.nom : '', ' · niv ' + Math.max(q.niv, q.nivMin || 0, chemin() && chemin().niv.get(id) || 0), q.repet ? ' · répétable' : '', saisonniere(q) ? ' · saisonnière' : ''),
     (() => {   // place dans le guide d'où l'on vient (sinon le premier qui la contient)
       if (!chemin()) return null;
       const gs = guidesDe(id);
@@ -1355,7 +1354,8 @@ function quete(id) {
         prog.sous[id] = [...l]; if (!prog.sous[id].length) delete prog.sous[id];
         el.classList.toggle('faite', l.has(cle));
         const ligne = el.closest('.obj'), toutes = o.sous.every((_, j) => l.has(`${i}:${j}`));
-        if (toutes && ligne && !ligne.classList.contains('faite')) cocher(lignes.indexOf(ligne)); else sauver();
+        if (toutes && ligne && !ligne.classList.contains('faite')) cocher(lignes.indexOf(ligne));
+        else { sauver(); if (l.has(cle)) copierSuivante(el); }
       } }, h('span', { class: 'coche' }), h('span', {}, se.txt, se.pos ? [' ', puce(se.pos)] : null, se.lieu ? h('span', { class: 'obj-lieu', text: se.lieu }) : null));
       return el;
     }));
@@ -1369,6 +1369,20 @@ function quete(id) {
     if (el.classList.contains('faite')) el.classList.remove('faite');
     else for (let k = 0; k <= i; k++) lignes[k].classList.add('faite'); // les objectifs d'avant sont faits aussi
     enregistrer(); maj(!lignes[i].classList.contains('faite') ? false : true);
+    if (lignes[i].classList.contains('faite')) copierSuivante(el);
+  }
+  // après une étape cochée : la position de l'étape qui la suit est copiée (/travel), si elle en a une.
+  // Les étapes, dans l'ordre : les sous-étapes d'un objectif, sinon l'objectif lui-même.
+  function copierSuivante(depuis) {
+    const etapes = lignes.flatMap((l) => { const ss = [...l.querySelectorAll('.sous-etape')]; return ss.length ? ss : [l]; });
+    const faite = (e) => e.classList.contains('faite') || !!(e.closest('.obj') && e.closest('.obj').classList.contains('faite'));
+    let i = depuis ? etapes.indexOf(depuis) : -1;
+    if (i < 0 && depuis) { const ss = depuis.querySelectorAll('.sous-etape'); i = ss.length ? etapes.indexOf(ss[ss.length - 1]) : -1; }
+    const suivante = etapes.slice(i + 1).find((e) => !faite(e)) || etapes.find((e) => !faite(e));
+    if (!suivante) return;
+    const pos = suivante.classList.contains('sous-etape') ? suivante.querySelector('.pos')
+      : suivante.querySelector('.obj-txt > .pos, .boss-tete .pos, .donjon-sous .pos');
+    if (pos) pos.click();
   }
   function terminer() {
     if (cloture.classList.contains('fete')) return;

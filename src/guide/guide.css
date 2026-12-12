@@ -756,3 +756,9 @@ body.jour .copie-ok { background: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.15); 
 .cap-volet-ensuite { font-size: 12px; color: rgba(var(--ink),.5); margin-top: 6px; }
 .cap-volet .mini-jauge { position: absolute; left: 14px; right: 14px; bottom: 6px; height: 3px; border-radius: 99px; background: rgba(var(--ink),.08); overflow: hidden; }
 .cap-volet .mini-jauge i { display: block; height: 100%; background: var(--accent); }
+
+/* portrait du personnage sur la carte « Mon aventure » */
+.carte-prog .perso-avatar.aventure { width: 52px; height: 52px; font-size: 20px; }
+/* volet en cours, au-dessus du titre de la quête */
+.haut-volet { font-size: 11.5px; font-weight: 700; color: rgba(var(--ink),.55); margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.haut-volet b { color: var(--accent-txt); font-family: var(--police-titre); }
