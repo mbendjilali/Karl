@@ -33,6 +33,8 @@ SAISON = {31, 28, 47, 26, 29}  # Almanax, Événements, Temporis, îles saisonni
 BUTIN = set()                   # quêtes de butin, fournies par build.py
 NIV_DONJON = {}                 # niveau du donjon le plus haut de chaque quête, fourni par build.py
 DONJONS_Q = {}                  # donjons de chaque quête, fournis par build.py
+DONJON_BOSS = {}                # donjons dont la quête combat le boss, fournis par build.py
+DONJON_DEBUT = {}               # donjons de la première étape de chaque quête, fournis par build.py
 # quêtes longues : leurs étapes montent en niveau (ex. L'éternelle moisson, 40 → 200).
 # On les lance à leur niveau de départ et on les termine au niveau de leur dernière étape.
 def _niveaux_etapes(q):
@@ -356,6 +358,28 @@ def construire(camp, classe, ordre_choisi=0, base_ids=None):
         return bouge
     for _ in range(3):
         if not regrouper(): break
+    # dans un bloc de quêtes d'un même donjon, celle qui combat le boss passe en tête quand ses prérequis le permettent :
+    # c'est là qu'on fait le donjon. Les autres sont à lancer juste avant elle (carte « Lancer »), pour avancer dans le
+    # même passage, et se rendent juste après. Sans cela, le chemin fait refaire le donjon pour chacune.
+    lancer_donjon = {}
+    i = 0
+    while i < len(ordre):
+        a = ordre[i]
+        if a not in DONJONS_Q: i += 1; continue
+        dj = DONJONS_Q[a]; fin = i
+        while fin + 1 < len(ordre) and DONJONS_Q.get(ordre[fin + 1], set()) & dj: dj = dj | DONJONS_Q[ordre[fin + 1]]; fin += 1
+        bloc = ordre[i:fin + 1]
+        if len(bloc) > 1:
+            avant = set(ordre[:i])
+            hote = next((x for x in bloc if DONJON_BOSS.get(x, set()) & dj and all(r in avant or r not in chemin for r in besoin[x][0])), None)
+            if hote is not None and bloc[0] != hote:
+                bloc = [hote] + [x for x in bloc if x != hote]; ordre[i:fin + 1] = bloc
+            hote = bloc[0]
+            for x in bloc[1:]:
+                # comme la carte du donjon : seulement si le donjon est dans sa première étape (sinon la lancer ne suffit pas)
+                if DONJON_DEBUT.get(x, set()) & DONJONS_Q[hote] and all(r in avant or r not in chemin for r in besoin[x][0]):
+                    lancer_donjon[x] = hote
+        i = fin + 1
     # quêtes de butin (« apporte N × objet ») : on la lance en arrivant dans sa région,
     # on la rend après les autres quêtes de la région dans la même tranche
     lancer = {}
@@ -378,6 +402,8 @@ def construire(camp, classe, ordre_choisi=0, base_ids=None):
             y = ordre[j]
             if y not in BUTIN and pos[y] and pos[y][3] == a and neff[y] >= niveau(d) and all(r in set(ordre[:j]) or r not in chemin for r in req):
                 lancer[d] = y; break
+    for d, y in lancer_donjon.items():
+        lancer.setdefault(d, y)
     # quêtes longues : « Lancer » à la première quête du chemin de leur niveau de départ
     for d in [x for x in ordre if (x in LONGUES or x in ATTENTE) and x not in lancer]:
         i = ordre.index(d); req = besoin[d][0]

@@ -540,7 +540,7 @@ function guidePage(cle, focus) {
   // carte « Lancer » : devant sa quête d'ancrage, ou devant la première quête du guide qui vient après elle
   const ancres = new Map(), apresAncres = new Map();
   for (const [d, y] of c.lancerDe) {
-    if (!dansGuide.has(d) || faiteChemin(d) || prog.lances[d]) continue;
+    if (!dansGuide.has(d) || faiteChemin(d) || prog.lances[d] || etat(d).obj.length) continue;   // déjà commencée : rien à lancer
     const a = dansGuide.has(y) ? y : ids.find((x) => c.rang.get(x) >= c.rang.get(y));
     if (a != null && a !== d) { if (!ancres.has(a)) ancres.set(a, []); ancres.get(a).push(d); continue; }
     // rien entre les deux dans ce guide : juste après la dernière quête du guide qui la précède
@@ -727,13 +727,22 @@ function aReunirQuete(id, max = 2, compact = false) {
 
 // ---------- quêtes de butin : « Lancer » puis « Rendre » ----------
 const objetsButin = (q) => q.etapes.flatMap((e) => e.obj).filter((o) => o.item || o.mob).map((o) => `${o.n} × ${o.item || o.mob}`);
+// lancée avant une quête du même donjon : le lieu du donjon partagé
+function donjonPartage(d) {
+  const y = chemin() && chemin().lancerDe.get(d);
+  if (y == null || !D.quetes[y]) return null;
+  const dj = new Map(D.quetes[y].etapes.flatMap((e) => e.obj).filter((o) => o.donjon).map((o) => [o.donjon, o.lieu]));
+  const o = D.quetes[d].etapes.flatMap((e) => e.obj).find((x) => x.donjon && dj.has(x.donjon));
+  return o ? { lieu: dj.get(o.donjon) || o.lieu, avec: D.quetes[y].nom } : null;
+}
 function carteLancer(d) {
-  const q = D.quetes[d];
+  const q = D.quetes[d], dp = !q.attente && !q.longue && !q.butin ? donjonPartage(d) : null;
   // pas un rond de quête : un bouton à part, pour ne pas le cocher en descendant la liste
   const bouton = h('button', { class: 'bouton-lancer', title: 'Je l’ai lancée', onclick: (e) => { e.stopPropagation(); lancer(d, true); } }, '▶');
   return h('div', { class: 'ligne lancer', onclick: () => go('#/q/' + d) }, bouton,
     h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom' }, h('span', { class: 'puce butin', text: 'Lancer' }), q.nom),
-      h('div', { class: 'ligne-sous', text: q.attente ? `${q.debut[0] ? q.debut[0].npc + ' · ' : ''}Ses objets tombent sur les Dopeuls, un combat par jour : lance-la maintenant, tu la rendras plus tard`
+      h('div', { class: 'ligne-sous', text: dp ? `${q.debut[0] ? q.debut[0].npc + ' · ' : ''}Même donjon que « ${dp.avec} » (${dp.lieu}) : lance-la avant, elle avancera dans le même passage`
+        : q.attente ? `${q.debut[0] ? q.debut[0].npc + ' · ' : ''}Ses objets tombent sur les Dopeuls, un combat par jour : lance-la maintenant, tu la rendras plus tard`
         : q.longue ? `${q.debut[0] ? q.debut[0].npc + ' · ' : ''}Quête longue : commence-la maintenant, tu la termineras vers le niveau ${q.longue[1]}`
         : `${q.debut[0] ? q.debut[0].npc + ' · ' : ''}${q.chasse ? 'Tu vaincras' : 'Tu ramasseras'} ${objetsButin(q).join(', ')} en faisant la suite` })),
     h('div', { class: 'ligne-droite', text: 'niv ' + (q.attente ? q.attente.niv : q.longue ? q.longue[0] : chemin().niv.get(d)) }));

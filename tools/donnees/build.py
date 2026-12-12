@@ -403,6 +403,10 @@ print(f'optionnelles : {len(_opt)} quêtes lancées par un objet qui peut ne pas
 for q in quetes.values():
     nd=[donjons[o['donjon']]['niv'] or 0 for e in q['etapes'] for o in e['obj'] if o.get('donjon') in donjons]
     if nd: progression.NIV_DONJON[q['id']]=max(nd); progression.DONJONS_Q[q['id']]={o['donjon'] for e in q['etapes'] for o in e['obj'] if o.get('donjon') in donjons}
+    bo={o['donjon'] for e in q['etapes'] for o in e['obj'] if o.get('donjon') in donjons and o['t']==16}
+    if bo: progression.DONJON_BOSS[q['id']]=bo      # la quête combat le boss du donjon (« Vaincre le boss »)
+    d0={o['donjon'] for o in (q['etapes'][0]['obj'] if q['etapes'] else []) if o.get('donjon') in donjons}
+    if d0: progression.DONJON_DEBUT[q['id']]=d0     # donjons de la première étape : lancer la quête suffit pour qu'ils comptent
 for d in donjons.values():
     for c in d['cles']:
         recette_de(c[3]); source_de(c[3])
