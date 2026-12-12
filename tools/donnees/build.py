@@ -227,6 +227,50 @@ if os.path.exists(_f):
             for o in e['obj']:
                 if 'sous' in o: o['sous'].sort(key=lambda z:z.pop('ordre'))
     print(f'sous-étapes : {ok} ajoutées sur {len(lignes)} lignes', file=sys.stderr)
+# objets nommés par les sous-étapes (« Acheter 1 Bol auprès de… », « Acheter 25 Or et 1 000 kamas… ») :
+# ajoutés aux objets à prévoir de leur objectif. Le nom de l'objet est le plus long début de texte qui est un objet
+# du jeu (un seul) ; « et » ou une virgule séparent plusieurs objets ; les kamas ne sont pas des objets à prévoir.
+# Laissés de côté : objets donnés pendant la quête, objets qui ne tombent que pendant la quête, et objets de quête
+# sans autre source, sauf à acheter. Quantité 0 : non précisée (« Acheter des Blagues de Soufre »).
+_VERBES=re.compile(r"^(acheter|fabriquer|obtenir|récupérer|recuperer|avoir|équiper|equiper|se procurer)\s+", re.I)
+_NOMBRE={'un':1,'une':1,'des':1,'le':1,'la':1,'les':1,"l'":1}
+_items=globals().get('_items') or {}
+if not _items:
+    for i_ in IT: _items.setdefault(_norm(name(IT,i_)),[]).append(i_)
+_MONNAIE={i_ for i_ in IT if _norm(name(IT,i_)) in ('kama','kamas')}   # « 1 000 kamas » : de l'argent, pas un objet à prévoir
+def _objet_en_tete(mots):
+    for k in range(len(mots), 0, -1):
+        n_=_norm(' '.join(mots[:k]))
+        for v in (n_, re.sub(r'(?<=\w)[sx]\b','',n_)):          # pluriel : « 8 Bananagrumes »
+            if len(_items.get(v,[]))==1 and _items[v][0] not in _MONNAIE: return _items[v][0], k
+    return None, 0
+def _objets_de(txt):
+    m=_VERBES.match(txt.strip())
+    if not m: return []
+    out=[]
+    for part in re.split(r'\s+et\s+|,\s*', txt.strip()[m.end():]):
+        mq=re.match(r"^\s*(?:(\d[\d\u202f\u00a0 ]*)|(une|un|des|les|le|la|du|de la)\b|(l['’]))\s*(?:x|×)?\s*(.*)$", part, re.I)
+        if not mq: n_, reste = 1, part
+        else: n_, reste = (int(re.sub(r'\D','',mq.group(1))) if mq.group(1) else 0 if (mq.group(2) or '').lower() in ('des','les','du','de la') else 1), mq.group(4)
+        i_, k = _objet_en_tete(reste.replace("’","'").split())
+        if i_: out.append((i_, n_))
+    return out
+_auto=0
+for q in quetes.values():
+    donnes=set(q.get('donnes',[]))
+    for e in q['etapes']:
+        for o in e['obj']:
+            for se in o.get('sous',[]):
+                achat=bool(re.match(r'^(acheter|se procurer)\b', se['txt'].strip(), re.I))
+                for i_, n_ in _objets_de(se['txt']):
+                    if i_ in donnes or i_==o.get('iid') or any(p_['iid']==i_ for p_ in o.get('prevoir',[])): continue
+                    recette_de(i_); source_de(i_)
+                    src=sources.get(i_,{})
+                    if src.get('lie') and i_ not in recettes: continue
+                    if objet_de_quete(i_) and i_ not in recettes and not src and not achat: continue
+                    o.setdefault('prevoir',[]).append({'item':name(IT,i_),'iid':i_,'n':n_,'ic':IT[i_].get('iconId'),'auto':1}); _auto+=1
+                    for ing in recettes.get(i_,{}).get('ing',[]): source_de(ing[3])
+print(f'objets à prévoir tirés des sous-étapes : {_auto}', file=sys.stderr)
 # PNJ sans position : l'objectif n'a pas de carte dans les données du jeu. On reprend la position du même PNJ
 # ailleurs dans le jeu (début de quête, autre objectif), sinon celle des sous-étapes qui le nomment, seulement
 # si elle est unique. Un objectif qui a déjà des sous-étapes situées garde les siennes (PNJ qui se déplace).

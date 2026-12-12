@@ -705,6 +705,8 @@ function prepPage(cle) {
 
 // ce qu'une quête demande d'apporter et qu'on peut réunir avant de partir : tout, sauf ce que la quête donne en route
 // ou ce qui ne tombe que pendant la quête
+// « 3 × Bol », ou le nom seul quand la quantité n'est pas précisée (0)
+const qteObjet = (o) => o.n ? `${o.n} × ${o.item}` : o.item;
 function aReunirQuete(id, max = 2, compact = false) {
   const q = D.quetes[id], objs = q.etapes.flatMap((e) => e.obj), donnes = new Set(q.donnes || []);
   const fab = new Set(objs.filter((o) => o.t === 17).map((o) => o.iid)), vus = new Map();
@@ -717,8 +719,8 @@ function aReunirQuete(id, max = 2, compact = false) {
     if (!rec && !(src && !src.lie) && o.oq) continue;            // objet de quête sans autre source : donné en route
     vus.set(o.iid, vus.has(o.iid) ? { ...o, n: Math.max(o.n, vus.get(o.iid).n) } : o);   // un même objet apporté deux fois : une ligne
   }
-  if (compact) return [...vus.values()].map((o) => h('span', { class: 'reunir-objet' }, iconeItem(o.ic, 'ico-mini'), `${o.n} × ${o.item}`));
-  return [...vus.values()].map((o) => h('div', { class: 'prep-objet' }, iconeItem(o.ic, 'ico-mini'), h('b', { text: `${o.n} × ${o.item}` }), o.t === 17 ? h('span', { class: 'puce', text: 'à fabriquer' }) : null,
+  if (compact) return [...vus.values()].map((o) => h('span', { class: 'reunir-objet' }, iconeItem(o.ic, 'ico-mini'), qteObjet(o)));
+  return [...vus.values()].map((o) => h('div', { class: 'prep-objet' }, iconeItem(o.ic, 'ico-mini'), h('b', { text: qteObjet(o) }), o.t === 17 ? h('span', { class: 'puce', text: 'à fabriquer' }) : null,
     D.recettes && D.recettes[o.iid] ? blocRecette(o.iid, o.n, false, true, max)
       : blocSources(o.iid, max)));      // source inconnue : rien à afficher
 }
@@ -1266,7 +1268,7 @@ function quete(id) {
       const contenu = boss ? [carteBoss(o), consigne] : g.objs.length === 1
         ? [iconeItem(o.ic, 'ico-mini'), texteObj(o), o.pos && !o.donjon ? [' ', puce(o.pos)] : null, o.lieu && !o.donjon ? h('span', { class: 'obj-lieu', text: o.lieu }) : null, recette(o), ouTrouver(o), dejaMontre(o) ? null : carteDonjon(o),
            o.prevoir ? h('div', { class: 'sous-liste prevoir' }, h('span', { class: 'sources-lbl', text: 'À prévoir' }),
-             o.prevoir.map((p) => h('div', { class: 'sous-obj' }, iconeItem(p.ic, 'ico-mini'), h('b', { text: `${p.n} × ${p.item}` }), blocRecette(p.iid, p.n), ouTrouver(p)))) : null,
+             o.prevoir.map((p) => h('div', { class: 'sous-obj' }, iconeItem(p.ic, 'ico-mini'), h('b', { text: qteObjet(p) }), blocRecette(p.iid, p.n || 1), ouTrouver(p)))) : null,
            o.sous ? sousEtapes(o, idx[0], fait) : null, !o.donjon && cleCible(o) && !fait ? blocAussi(cleCible(o), id) : null,
            !o.donjon && !fait ? rappelOptionnelles(o) : null]
         : [titreGroupe(o), (o.t === 2 || o.t === 3) && o.pos ? [' ', puce(o.pos)] : null, (o.t === 2 || o.t === 3) && o.lieu ? h('span', { class: 'obj-lieu', text: o.lieu }) : null,

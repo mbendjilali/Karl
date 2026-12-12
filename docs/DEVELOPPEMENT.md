@@ -157,6 +157,12 @@ Dans Karl, chaque sous-étape se coche ; toutes cochées, l'objectif l'est aussi
 
 La construction signale les lignes qu'elle ne comprend pas (« OBJETS MANUELS ligne n : … »).
 
+Les objets que nomment les sous-étapes (« Acheter 1 Bol auprès de… », « Acheter 25 Or et 1 000 kamas… »,
+« Se procurer », « Récupérer », « Équiper »…) s'y ajoutent tout seuls : le nom de l'objet est le plus long début
+de texte qui correspond à un seul objet du jeu ; « et » ou une virgule séparent plusieurs objets ; les kamas,
+les objets donnés pendant la quête et ceux qui n'existent que pendant la quête sont laissés de côté.
+Quantité « des » : non précisée, Karl affiche le nom seul. `objets-manuels.csv` reste pour le reste.
+
 **`objectifs-retires.csv`** : objectifs des données du jeu à retirer (vides, en double, ou absents du jeu).
 Colonnes `quete,objectif,raison`, objectif comme dans `sous-etapes.csv` ; toutes les correspondances partent.
 Les numéros `#n` de `sous-etapes.csv` comptent les objectifs restants.
