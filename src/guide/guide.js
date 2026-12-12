@@ -317,6 +317,59 @@ function prochaineDuChemin(apresId) {
   const ordre = c.ids.slice(debut).concat(c.ids.slice(0, debut)).filter((x) => !horsBranche(x));
   return ordre.find((x) => libre(x) && c.niv.get(x) <= niv) || ordre.find(libre) || ordre.find((x) => !faiteChemin(x)) || null;
 }
+// ---------- volets : les quêtes du chemin qui se suivent dans une même région ----------
+// Une suite d'au moins VOLET_MIN quêtes de la même catégorie (Sidimote, Sufokia…) forme un volet, nommé d'après elle,
+// avec ses lieux principaux. Les petites suites entre deux volets sont réunies en un volet « Détours ».
+const VOLET_MIN = 3;
+const voletsCache = new WeakMap();
+function volets(ids) {
+  if (voletsCache.has(ids)) return voletsCache.get(ids);
+  const suites = [];
+  for (const x of ids) {
+    const q = D.quetes[x]; if (!q) continue;
+    const cat = (catDe(q) || {}).nom || 'Autres quêtes', der = suites[suites.length - 1];
+    if (der && der.cat === cat) der.ids.push(x); else suites.push({ cat, ids: [x] });
+  }
+  // une courte parenthèse entre deux suites de la même région en fait partie : Sidimote, 1 quête mondiale, Sidimote → Sidimote
+  for (let i = 1; i < suites.length - 1; i++) {
+    if (comptees(suites[i].ids).length < VOLET_MIN && suites[i - 1].cat === suites[i + 1].cat) {
+      suites[i - 1].ids.push(...suites[i].ids, ...suites[i + 1].ids); suites.splice(i, 2); i--;
+    }
+  }
+  const liste = [];
+  let detour = null;
+  for (const su of suites) {
+    if (comptees(su.ids).length >= VOLET_MIN) { detour = null; liste.push({ nom: su.cat, ids: su.ids, cats: [su.cat] }); continue; }
+    if (!detour) { detour = { nom: '', ids: [], cats: [], detour: true }; liste.push(detour); }
+    detour.ids.push(...su.ids); if (!detour.cats.includes(su.cat)) detour.cats.push(su.cat);
+  }
+  const de = new Map();
+  liste.forEach((v, i) => {
+    v.rang = i;
+    if (v.detour) v.nom = v.cats.length === 1 ? v.cats[0] : 'Détours';
+    const n = new Map();
+    for (const x of v.ids) { const l = D.quetes[x].debut[0] && D.quetes[x].debut[0].lieu; if (l) n.set(l, (n.get(l) || 0) + 1); }
+    v.lieux = [...n].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([l]) => l);
+    for (const x of v.ids) de.set(x, v);
+  });
+  const r = { liste, de };
+  voletsCache.set(ids, r);
+  return r;
+}
+// avancement d'un volet (sans les optionnelles, comme les pourcentages)
+function etatVolet(v) { const ids = comptees(v.ids), faites = ids.filter(faiteChemin).length; return { total: ids.length, faites, reste: ids.length - faites }; }
+const lieuxVolet = (v) => v.detour && v.cats.length > 1 ? v.cats.slice(0, 3).join(', ') + (v.cats.length > 3 ? '…' : '') : v.lieux.join(', ');
+const quetesTxt = (n) => n + (n > 1 ? ' quêtes' : ' quête');
+// le volet d'une quête dans le guide en cours (ou « Mon aventure »)
+function voletDe(id) {
+  if (!chemin()) return null;
+  for (const cle of [prog.guideActif, 'progression']) {
+    if (!cle || !guideDe(cle)) continue;
+    const ids = idsGuide(cle);
+    if (ids.includes(+id)) return { v: volets(ids).de.get(+id), r: volets(ids) };
+  }
+  return null;
+}
 const nomClasse = (id) => (D.progression.classes.find((c) => c.id === id) || {}).nom || '?';
 const nomCamp = (id) => (CAMPS.find((c) => c[0] === id) || [0, '?'])[1];
 const nomOrdre = (id) => { for (const l of Object.values(D.progression.ordres)) { const o = l.find((x) => x.id === id); if (o) return o.nom; } return ''; };
@@ -441,7 +494,7 @@ function carteGuide(g) {
   const ids = comptees(idsGuide(g.cle)), faites = ids.filter(faiteChemin).length, p = prochaineDuGuide(g.cle);
   return h('div', { class: g.type === 'progression' ? 'carte-prog' : 'ligne', onclick: () => go(lienGuide(g.cle)) }, iconeGuide(g),
     h('div', { class: 'ligne-txt' }, h('div', { class: 'ligne-nom' }, titre, g.type === 'progression' && prog.nom ? h('span', { class: 'puce', text: prog.nom }) : null),
-      h('div', { class: 'ligne-sous', text: p ? `Prochaine : ${D.quetes[p].nom} (niv ${c.niv.get(p)})` : 'Terminé !' })),
+      h('div', { class: 'ligne-sous', text: p ? `${g.type === 'progression' && volets(idsGuide(g.cle)).de.get(p) ? volets(idsGuide(g.cle)).de.get(p).nom + ' · ' : ''}Prochaine : ${D.quetes[p].nom} (niv ${c.niv.get(p)})` : 'Terminé !' })),
     h('div', { class: 'ligne-droite' }, h('b', { text: faites }), ` / ${ids.length}`),
     h('div', { class: 'mini-jauge' }, h('i', { style: `width:${(100 * faites / Math.max(1, ids.length)).toFixed(1)}%` })));
 }
@@ -497,6 +550,7 @@ function guidePage(cle, focus) {
   }
   const aLancerIci = (x) => ancres.get(x) || [];
   const masquer = !!prog.masquerFaites;
+  const vs = volets(ids);
   const blocs = tranches.map(([lo, hi], ti) => {
     const dans = ids.filter((x) => trancheDe(x) === ti);
     if (!dans.length) return null;
@@ -511,9 +565,12 @@ function guidePage(cle, focus) {
       h('div', { class: 'mini-jauge' }, h('i', { style: `width:${(100 * nf / Math.max(1, dansC.length)).toFixed(1)}%` })));
     if (!ouvert) return tete;
     const lignes = [];
+    let voletCourant = null;
     for (const x of dans) {
       for (const d of aLancerIci(x)) lignes.push(carteLancer(d));
       if (masquer && faiteChemin(x) && x !== focus) { for (const d of apresAncres.get(x) || []) lignes.push(carteLancer(d)); continue; }
+      const v = vs.de.get(x);
+      if (v && v !== voletCourant) { voletCourant = v; lignes.push(enteteVolet(v, trancheDe(v.ids[0]) < ti, p != null && vs.de.get(p) === v)); }
       const l = ligneQuete(x, true, c.niv.get(x));
       if (x === focus) l.classList.add('repere');
       if (g.type === 'dofus') l.querySelectorAll('.puce.dofus').forEach((e) => e.remove());   // tout le guide mène au Dofus
@@ -532,6 +589,7 @@ function guidePage(cle, focus) {
     p ? h('div', { class: 'fin', style: 'margin:0 0 14px' }, h('button', { class: 'bouton', onclick: () => go('#/q/' + p) },
       h('span', { text: '▶ Prochaine quête' }), h('small', { text: `${D.quetes[p].nom} · niv ${c.niv.get(p)}` })),
       h('button', { class: 'bouton discret preparer', onclick: () => go('#/preparer/' + encodeURIComponent(cle)) }, SVG(SAC), 'Préparer ce chapitre')) : h('div', { class: 'vide', text: 'Toutes les quêtes de ce guide sont faites. Bravo !' }),
+    p ? capVolet(vs, p) : null,
     bandeauEnCours(ids),
     h('div', { class: 'filtre' },
       g.type === 'progression' ? interrupteur('Quêtes des Dofus', essentielSeul, () => { essentielSeul = !essentielSeul; rendre(); }, essentielSeul ? `Le chemin complet compte ${tous.length} quêtes` : 'Ne garder que les quêtes qui mènent aux Dofus') : null,
@@ -542,6 +600,24 @@ function guidePage(cle, focus) {
     history.replaceState(null, '', lienGuide(cle));
     requestAnimationFrame(() => { const el = document.querySelector('.repere'); if (el) el.scrollIntoView({ block: 'center' }); });
   }
+}
+// en-tête d'un volet dans la liste : sa région, ses lieux, combien de quêtes il reste
+function enteteVolet(v, suite, actif) {
+  const e = etatVolet(v), fini = !e.reste;
+  return h('div', { class: 'volet' + (fini ? ' fini' : '') + (actif ? ' actif' : '') },
+    h('div', { class: 'volet-nom' }, v.nom, suite ? h('span', { class: 'volet-suite', text: 'suite' }) : null, actif ? h('span', { class: 'puce', text: 'en cours' }) : null),
+    h('div', { class: 'volet-sous', text: [lieuxVolet(v), fini ? `${quetesTxt(e.total)} · terminé ✓` : e.faites ? `${e.faites} / ${e.total} quêtes · encore ${e.reste}` : quetesTxt(e.total)].filter(Boolean).join(' · ') }));
+}
+// le cap : le volet de la prochaine quête, ce qu'il en reste, puis le volet suivant
+function capVolet(vs, p) {
+  const v = vs.de.get(p);
+  if (!v) return null;
+  const e = etatVolet(v), suivant = vs.liste.slice(v.rang + 1).find((x) => etatVolet(x).reste);
+  return h('div', { class: 'cap-volet' },
+    h('div', { class: 'cap-volet-titre' }, h('span', { class: 'cap-volet-lbl', text: v.detour && v.cats.length > 1 ? 'Quelques détours' : 'Tu es en ' }), v.detour && v.cats.length > 1 ? null : h('b', { text: v.nom })),
+    h('div', { class: 'cap-volet-txt', text: [lieuxVolet(v), e.reste > 1 ? `encore ${e.reste} quêtes avant de partir` : e.reste === 1 ? 'dernière quête ici' : null].filter(Boolean).join(' · ') }),
+    h('div', { class: 'mini-jauge' }, h('i', { style: `width:${(100 * e.faites / Math.max(1, e.total)).toFixed(1)}%` })),
+    suivant ? h('div', { class: 'cap-volet-ensuite', text: `Ensuite : ${suivant.detour && suivant.cats.length > 1 ? 'quelques détours (' + lieuxVolet(suivant) + ')' : suivant.nom + (suivant.lieux.length ? ' (' + suivant.lieux.join(', ') + ')' : '')}` }) : null);
 }
 // ---------- où trouver un objet : récolte, puis butin (meilleurs taux d'abord) ; sa recette ----------
 function blocSources(iid, max = 3) {
@@ -1073,6 +1149,7 @@ function quete(id) {
   const q = D.quetes[id];
   if (!q) return go('#/');
   const c = catDe(q), total = nbObj(q);
+  const voletQ = (() => { const r = voletDe(id); return r && r.v && r.v.ids.length > 1 ? r : null; })();
   const compte = h('div', { class: 'haut-compte' });
   const jauge = h('i');
   // ‹ › : quête précédente / suivante du guide suivi (ou du premier guide qui la contient)
@@ -1225,7 +1302,8 @@ function quete(id) {
     h('p', { class: 'credit', text: 'Données du jeu DOFUS © Ankama Games · extraites par dofusdude' }));
 
   page(h('div', {},
-    h('p', { class: 'sur' }, h('span', { text: 'Quête' }), c ? ' · ' + c.nom : '', ' · niv ' + Math.max(q.niv, q.nivMin || 0, chemin() && chemin().niv.get(id) || 0), q.repet ? ' · répétable' : '', saisonniere(q) ? ' · saisonnière' : ''),
+    h('p', { class: 'sur' }, h('span', { text: 'Quête' }), c ? ' · ' + c.nom : '', voletQ && !voletQ.v.detour && voletQ.v.nom !== (c && c.nom) ? ' · ' + voletQ.v.nom : '',
+      voletQ ? ` · volet ${voletQ.v.ids.indexOf(+id) + 1}/${voletQ.v.ids.length}` : '', ' · niv ' + Math.max(q.niv, q.nivMin || 0, chemin() && chemin().niv.get(id) || 0), q.repet ? ' · répétable' : '', saisonniere(q) ? ' · saisonnière' : ''),
     (() => {   // place dans le guide d'où l'on vient (sinon le premier qui la contient)
       if (!chemin()) return null;
       const gs = guidesDe(id);
@@ -1303,7 +1381,9 @@ function quete(id) {
     if (deja || matchMedia('(prefers-reduced-motion: reduce)').matches) return transition(suite);
     lignes.forEach((l) => l.classList.add('faite')); jauge.style.width = '100%';
     cloture.className = 'cloture pret fete'; cloture.style.setProperty('--p', 1);
-    clTitre.textContent = 'Quête terminée !'; clSous.textContent = p ? 'En route : ' + D.quetes[p].nom : 'Bravo !';
+    const vq = voletDe(id), finVolet = vq && vq.v && !etatVolet(vq.v).reste;
+    clTitre.textContent = finVolet ? `${vq.v.detour && vq.v.cats.length > 1 ? 'Détours' : vq.v.nom} : terminé !` : 'Quête terminée !';
+    clSous.textContent = p ? (finVolet && vq.r.de.get(p) && vq.r.de.get(p) !== vq.v ? `Cap sur ${vq.r.de.get(p).nom} : ` : 'En route : ') + D.quetes[p].nom : 'Bravo !';
     eclats(cloture);
     setTimeout(() => transition(suite), 900);
   }
