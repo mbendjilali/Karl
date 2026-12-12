@@ -170,6 +170,18 @@ def _cibles(q,cle):                         # objectifs de q désignés par cle 
            or [o for o in objs if _norm(cle) and any(_norm(cle) in n for n in noms(o))]
 _parnom={}
 for q in quetes.values(): _parnom.setdefault(_norm(q['nom']),[]).append(q)
+# objectifs retirés à la main (objectifs-retires.csv) : étapes des données du jeu qui n'existent pas en jeu,
+# ou qui font doublon. Un objectif désigné comme dans sous-etapes.csv ; toutes les correspondances partent.
+_f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'objectifs-retires.csv')
+if os.path.exists(_f):
+    for n,r in enumerate(csv.DictReader(open(_f,encoding='utf-8-sig',newline='')), start=2):
+        qq=[quetes[int(r['quete'])]] if (r.get('quete') or '').strip().isdigit() and int(r['quete']) in quetes else _parnom.get(_norm(r.get('quete')),[])
+        if not qq: print(f"OBJECTIFS RETIRÉS ligne {n} : quête inconnue « {r.get('quete')} »", file=sys.stderr); continue
+        for q in qq:
+            cle=(r.get('objectif') or '').strip()
+            cibles=[o for e in q['etapes'] for o in e['obj'] if _norm(_libelle(o))==_norm(cle)] or _cibles(q,cle)
+            if not cibles: print(f"OBJECTIFS RETIRÉS ligne {n} : objectif « {cle} » introuvable dans « {q['nom']} »", file=sys.stderr); continue
+            for e in q['etapes']: e['obj']=[o for o in e['obj'] if not any(o is x for x in cibles)]
 _f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'sous-etapes.csv')
 if os.path.exists(_f):
     lignes=list(csv.DictReader(open(_f,encoding='utf-8-sig',newline='')))
