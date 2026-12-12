@@ -430,7 +430,8 @@ const iconeItem = (ic, cls = 'ico-item') => ic ? img(`karl-img://item/${ic}.png`
 const iconeSucces = (ic, cls = 'ico-succes') => ic ? img(`karl-img://succes/${ic}.png`, cls) : SVG(ICO.trophee);
 function iconeGuide(g) {
   if (g.type === 'dofus') return iconeItem(g.icone, 'ico-guide');
-  return SVG(g.type === 'progression' ? AVENTURE : ICO.carte);
+  if (g.type === 'progression') return profil() ? avatar(prog, 'petit') : SVG(AVENTURE);   // le portrait du personnage, dès qu'il est créé
+  return SVG(ICO.carte);
 }
 function carteGuide(g) {
   const c = chemin();

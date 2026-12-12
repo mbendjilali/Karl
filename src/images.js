@@ -12,9 +12,18 @@ function enregistrer() {
 // Téléchargées à la demande puis gardées en cache, sans laisser le cache grossir :
 // 50 Mo au plus (les moins récemment utilisées partent d'abord), rien de plus de 30 jours sans usage,
 // et tout est vidé quand la version des données du jeu change.
+// Les images permanentes (icônes des Dofus, portraits de classe du personnage) ont leur propre dossier :
+// le nettoyage n'y touche jamais, même au changement de version, et Karl les télécharge d'avance.
 const CACHE_MAX = 50 * 1024 * 1024, CACHE_GARDE = 40 * 1024 * 1024, CACHE_JOURS = 30;
 let dossierDonnees = null, fichierVersion = null;
 const cacheDir = () => path.join(dossierDonnees(), 'images');
+const permanentDir = () => path.join(dossierDonnees(), 'images-permanentes');
+let iconesDofus = null;   // icônes (objets) des Dofus, d'après les guides des données de Karl
+function lireIconesDofus() {
+  if (iconesDofus) return iconesDofus;
+  try { iconesDofus = new Set(JSON.parse(fs.readFileSync(fichierVersion, 'utf8')).guides.filter((g) => g.type === 'dofus' && g.icone).map((g) => String(g.icone))); } catch { iconesDofus = new Set(); }
+  return iconesDofus;
+}
 let versionJeu = null;
 function lireVersionJeu() {
   if (versionJeu) return versionJeu;
@@ -64,11 +73,11 @@ async function telecharger(url) {
 // Pour les monstres (128 px), on ne garde que les boss de donjon (liste « bossGfx » des données de Karl).
 const PACKS = {
   succes: { archive: 'achievement_images.tar.gz' },
-  classe: { archive: 'class_head_images_64.tar.gz' },               // Head_<classe><sexe>-64.png
+  classe: { archive: 'class_head_images_64.tar.gz', permanent: true },   // Head_<classe><sexe>-64.png
   monstre: { archive: 'monster_images_128.tar.gz', dossier: 'boss128', garder: () => { try { return new Set(JSON.parse(fs.readFileSync(fichierVersion, 'utf8')).bossGfx.map(String)); } catch { return new Set(); } } },
 };
 async function pack(type, forcer = false) {
-  const dir = path.join(cacheDir(), PACKS[type].dossier || type);
+  const dir = path.join(PACKS[type].permanent ? permanentDir() : cacheDir(), PACKS[type].dossier || type);
   if (fs.existsSync(path.join(dir, 'ok')) && !forcer) return dir;
   if (enCours.has(type)) return enCours.get(type);
   const p = (async () => {
@@ -101,7 +110,7 @@ async function image(type, id) {
     return f;
   }
   if (type !== 'item') throw new Error('type');
-  const f = path.join(cacheDir(), 'item', id + '.png');
+  const f = path.join(lireIconesDofus().has(id) ? permanentDir() : cacheDir(), 'item', id + '.png');
   if (fs.existsSync(f)) return f;
   const cle = 'item' + id;
   if (!enCours.has(cle)) enCours.set(cle, (async () => {
@@ -112,9 +121,23 @@ async function image(type, id) {
   })().finally(() => enCours.delete(cle)));
   return enCours.get(cle);
 }
+// les images permanentes déjà présentes dans le cache ordinaire (versions précédentes de Karl) y passent
+function migrerPermanentes() {
+  const ancien = cacheDir(), neuf = permanentDir();
+  const deplacer = (de, vers) => { try { if (fs.existsSync(de) && !fs.existsSync(vers)) { fs.mkdirSync(path.dirname(vers), { recursive: true }); fs.renameSync(de, vers); } } catch {} };
+  deplacer(path.join(ancien, 'classe'), path.join(neuf, 'classe'));
+  for (const id of lireIconesDofus()) deplacer(path.join(ancien, 'item', id + '.png'), path.join(neuf, 'item', id + '.png'));
+}
+// téléchargées d'avance, une seule fois : ensuite elles sont là même hors ligne
+async function prechargerPermanentes() {
+  try { await pack('classe'); } catch {}
+  for (const id of lireIconesDofus()) { try { await image('item', id); } catch {} }
+}
 function installer(dossier, fichier) {
   dossierDonnees = dossier; fichierVersion = fichier;
+  migrerPermanentes();
   nettoyerCache();
+  setTimeout(prechargerPermanentes, 10000);
   setInterval(nettoyerCache, 24 * 3600 * 1000);
   protocol.handle('karl-img', async (req) => {
     try {
