@@ -26,8 +26,9 @@ def requis_de(crit):
     r=besoins(parse(crit), None, None)
     return sorted(r[0]) if r else sorted({int(x) for x in re.findall(r'Qf=(\d+)',crit)})
 TYPES=table('item_types')
-def objet_de_quete(iid):                    # catégorie « Quête » : obtenu pendant une quête, pas dans le commerce
-    return TYPES.get(IT.get(iid,{}).get('typeId'),{}).get('superTypeId')==14
+def objet_de_quete(iid):                    # catégorie « Quête » : obtenu pendant une quête, pas dans le commerce,
+    it_=IT.get(iid,{})                       # ou objet qui ne sert que pendant une quête (conditions « Qa=… », « Qo>… » : l'Épée Langue de Feu)
+    return TYPES.get(it_.get('typeId'),{}).get('superTypeId')==14 or bool(re.search(r'\bQ[aof][=<>]', it_.get('criterions') or ''))
 RECOMP={}                                   # récompenses par étape de quête
 for r_ in table('quest_step_rewards').values(): RECOMP.setdefault(r_['stepId'],[]).append(r_)
 quetes={}
@@ -281,7 +282,7 @@ for q in quetes.values():
     for e in q['etapes']:
         for o in e['obj']:
             if o.get('npc') and o.get('pos'): _vu.setdefault(o['npc'],set()).add((*o['pos'],o['lieu']))
-_noms={_norm(n):n for n in _vu.keys()|{o['npc'] for q in quetes.values() for e in q['etapes'] for o in e['obj'] if o.get('npc')} if len(_norm(n))>=4}
+_noms={_norm(n):n for n in sorted(_vu.keys()|{o['npc'] for q in quetes.values() for e in q['etapes'] for o in e['obj'] if o.get('npc')}) if len(_norm(n))>=4}   # trié : deux noms qui se ressemblent (Jujü, Juju) donnent le même choix à chaque construction
 for q in quetes.values():
     for e in q['etapes']:
         for o in e['obj']:
@@ -298,7 +299,7 @@ for q in quetes.values():
             if not o.get('npc') or o.get('pos') or any(se.get('pos') for se in o.get('sous',[])): continue
             p=_vu.get(o['npc']) or _sous.get(o['npc'])
             if p and len({c[:2] for c in p})==1:
-                x,y,l=next(iter(p)); o['pos']=[x,y]; o['lieu']=l or zone_coords(x,y); _places+=1
+                x,y,l=min(p); o['pos']=[x,y]; o['lieu']=l or zone_coords(x,y); _places+=1   # min : même position sous deux noms de lieu, choix stable
 print(f'PNJ : {_places} positions reprises d\'ailleurs', file=sys.stderr)
 # quêtes à attendre (objets lâchés par les Dopeuls, un combat par jour) : niveau de départ, monstres
 for qid, ms in PR.ATTENTE.items():
