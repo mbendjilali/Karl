@@ -143,10 +143,29 @@ le jeu, sinon celle d'une sous-étape qui le nomme seul, à condition qu'elle so
 Dans Karl, chaque sous-étape se coche ; toutes cochées, l'objectif l'est aussi ;
 `Ctrl+Alt+C` copie la position de la prochaine.
 
+**`objets-manuels.csv`** : objets à prévoir qu'une étape demande sans que les données du jeu les nomment
+(« Rapporter les ingrédients nécessaires… », ou une sous-étape « Acheter… »). Ils s'affichent sous l'objectif
+(« À prévoir », avec recette et sources), dans « À réunir avant de partir » et dans « Préparer ce chapitre ».
+
+| colonne | contenu |
+|---|---|
+| quete | nom ou numéro de la quête |
+| objectif | comme dans `sous-etapes.csv` ; pour une sous-étape, l'objectif qui la porte |
+| objet | nom de l'objet dans le jeu, ou son numéro |
+| quantite | nombre à prévoir (1 si vide) |
+| raison | pourquoi |
+
+La construction signale les lignes qu'elle ne comprend pas (« OBJETS MANUELS ligne n : … »).
+
+**`objectifs-retires.csv`** : objectifs des données du jeu à retirer (vides, en double, ou absents du jeu).
+Colonnes `quete,objectif,raison`, objectif comme dans `sous-etapes.csv` ; toutes les correspondances partent.
+Les numéros `#n` de `sous-etapes.csv` comptent les objectifs restants.
+
 ### Les images
 
 Icônes d'objets, de succès, portraits de boss et de classes : téléchargés à la demande et
-gardés dans un cache limité à 50 Mo et 30 jours (`src/images.js`). Aucune image du jeu n'est dans le dépôt.
+gardés dans un cache limité à 100 Mo et 30 jours (`src/images.js`) ; icônes des Dofus et portraits de
+classe à part, gardés jusqu'au changement de version du jeu. Aucune image du jeu n'est dans le dépôt.
 
 ## Publier une version
 

@@ -68,6 +68,40 @@ for q in Q.values():
         m=re.search(r'PG=(\d+)',crit); s_=re.search(r'Ps=(\d)',crit)
         if m: quetes[q['id']]['classe']=int(m.group(1))
         if s_: quetes[q['id']]['camp']=int(s_.group(1))
+import csv, unicodedata
+def _norm(x): return re.sub(r'[^a-z0-9]+',' ',unicodedata.normalize('NFKD',(x or '').replace('œ','oe').replace('’',"'").lower()).encode('ascii','ignore').decode()).strip()
+def _libelle(o):
+    if o.get('txt'): return o['txt']
+    if o['t'] in (1,9) and o.get('npc'): return 'Parler à '+o['npc']
+    if o['t'] in (2,3) and o.get('item'): return f"Apporter {o.get('n',1)} × {o['item']}" + (' à '+o['npc'] if o.get('npc') else '')
+    return ''
+def _cibles(q,cle):                         # objectifs de q désignés par cle : « #3 », texte de l'objectif, nom du monstre, de l'objet ou du PNJ
+    objs=[o for e in q['etapes'] for o in e['obj']]
+    if cle.startswith('#') and cle[1:].isdigit(): return [objs[int(cle[1:])-1]] if 0 < int(cle[1:]) <= len(objs) else []
+    noms=lambda o: [_norm(_libelle(o))]+[_norm(o[k]) for k in ('mob','item','npc') if o.get(k)]
+    return [o for o in objs if _norm(_libelle(o))==_norm(cle)] or [o for o in objs if _norm(cle) in noms(o)] \
+           or [o for o in objs if _norm(cle) and any(_norm(cle) in n for n in noms(o))]
+_parnom={}
+for q in quetes.values(): _parnom.setdefault(_norm(q['nom']),[]).append(q)
+# objets à prévoir ajoutés à la main (objets-manuels.csv) : ceux qu'une étape demande sans que les données du jeu
+# les nomment (« Rapporter les ingrédients nécessaires… », sous-étapes « Acheter… »). Ils vont sur l'objectif désigné
+# comme dans sous-etapes.csv, sous « prevoir », et passent dans « À réunir » et « Préparer » comme les objets à apporter.
+_f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'objets-manuels.csv')
+if os.path.exists(_f):
+    _items={}
+    for i_ in IT: _items.setdefault(_norm(name(IT,i_)),[]).append(i_)
+    for n,r in enumerate(csv.DictReader(open(_f,encoding='utf-8-sig',newline='')), start=2):
+        err=lambda m: print(f'OBJETS MANUELS ligne {n} : {m}', file=sys.stderr)
+        qq=[quetes[int(r['quete'])]] if (r.get('quete') or '').strip().isdigit() and int(r['quete']) in quetes else _parnom.get(_norm(r.get('quete')),[])
+        if not qq: err(f"quête inconnue « {r.get('quete')} »"); continue
+        ob=(r.get('objet') or '').strip()
+        ii=[int(ob)] if ob.isdigit() and int(ob) in IT else _items.get(_norm(ob),[])
+        if len(ii)!=1: err(f"objet « {ob} » {'introuvable' if not ii else 'ambigu : ' + ', '.join(map(str,ii))}"); continue
+        for q in qq:
+            cle=(r.get('objectif') or '').strip(); cible=_cibles(q,cle)
+            if len(cible)!=1: err(f"objectif « {cle} » {'introuvable' if not cible else 'ambigu'} dans « {q['nom']} »"); continue
+            i_=ii[0]
+            cible[0].setdefault('prevoir',[]).append({'item':name(IT,i_),'iid':i_,'n':int(r.get('quantite') or 1),'ic':IT[i_].get('iconId')})
 # recettes des objets à fabriquer ou à apporter (quand l'objet se fabrique)
 REC={r['resultId']:r for r in table('recipes').values()}
 JOBS=table('jobs')
@@ -81,6 +115,7 @@ for q in quetes.values():
     for e in q['etapes']:
         for o in e['obj']:
             if o.get('iid'): recette_de(o['iid'])
+            for p_ in o.get('prevoir',[]): recette_de(p_['iid'])
 # où trouver les objets à apporter : butin (meilleurs taux, sans archimonstres ni boss sauf s'ils sont seuls) et récolte
 DONJ=table('dungeons')
 BOSS={b:d['id'] for d in DONJ.values() for b in d.get('bosses',{}).get('Array',[])}
@@ -127,6 +162,7 @@ for q in quetes.values():
     for e in q['etapes']:
         for o in e['obj']:
             if o['t'] in (2,3): source_de(o.get('iid'))
+            for p_ in o.get('prevoir',[]): source_de(p_['iid'])
 # ingrédients des recettes : où les trouver (liste de courses de la page « Préparer »)
 for r in list(recettes.values()):
     for ing in r['ing']: source_de(ing[3])
@@ -155,21 +191,6 @@ for q in Q.values():
         if m and int(m.group(1)) in ACH: conds.append({'t':'succes','id':int(m.group(1)),'nom':T(ACH[int(m.group(1))]['nameId'])})
     if conds: quetes[q['id']]['conds']=conds
 # sous-étapes ajoutées à la main (sous-etapes.csv) : lieux et instructions absents des données du jeu
-import csv, unicodedata
-def _norm(x): return re.sub(r'[^a-z0-9]+',' ',unicodedata.normalize('NFKD',(x or '').replace('œ','oe').replace('’',"'").lower()).encode('ascii','ignore').decode()).strip()
-def _libelle(o):
-    if o.get('txt'): return o['txt']
-    if o['t'] in (1,9) and o.get('npc'): return 'Parler à '+o['npc']
-    if o['t'] in (2,3) and o.get('item'): return f"Apporter {o.get('n',1)} × {o['item']}" + (' à '+o['npc'] if o.get('npc') else '')
-    return ''
-def _cibles(q,cle):                         # objectifs de q désignés par cle : « #3 », texte de l'objectif, nom du monstre, de l'objet ou du PNJ
-    objs=[o for e in q['etapes'] for o in e['obj']]
-    if cle.startswith('#') and cle[1:].isdigit(): return [objs[int(cle[1:])-1]] if 0 < int(cle[1:]) <= len(objs) else []
-    noms=lambda o: [_norm(_libelle(o))]+[_norm(o[k]) for k in ('mob','item','npc') if o.get(k)]
-    return [o for o in objs if _norm(_libelle(o))==_norm(cle)] or [o for o in objs if _norm(cle) in noms(o)] \
-           or [o for o in objs if _norm(cle) and any(_norm(cle) in n for n in noms(o))]
-_parnom={}
-for q in quetes.values(): _parnom.setdefault(_norm(q['nom']),[]).append(q)
 # objectifs retirés à la main (objectifs-retires.csv) : étapes des données du jeu qui n'existent pas en jeu,
 # ou qui font doublon. Un objectif désigné comme dans sous-etapes.csv ; toutes les correspondances partent.
 _f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'objectifs-retires.csv')

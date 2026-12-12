@@ -708,6 +708,8 @@ function prepPage(cle) {
 function aReunirQuete(id, max = 2, compact = false) {
   const q = D.quetes[id], objs = q.etapes.flatMap((e) => e.obj), donnes = new Set(q.donnes || []);
   const fab = new Set(objs.filter((o) => o.t === 17).map((o) => o.iid)), vus = new Map();
+  // objets à prévoir ajoutés à la main (étapes dont les données du jeu ne nomment pas les objets) : toujours listés
+  for (const o of objs) for (const p of o.prevoir || []) vus.set(p.iid, vus.has(p.iid) ? { ...p, t: 3, n: Math.max(p.n, vus.get(p.iid).n) } : { ...p, t: 3 });
   for (const o of objs) {
     if (!o.iid || donnes.has(o.iid) || !(o.t === 17 || ((o.t === 2 || o.t === 3) && !fab.has(o.iid)))) continue;
     const rec = D.recettes && D.recettes[o.iid], src = D.sources && D.sources[o.iid];
@@ -1263,6 +1265,8 @@ function quete(id) {
         : /^(sortie|fin|sommet)\b|\bsortie\.?$/i.test(o.txt || '') ? null : h('div', { class: 'obj-lieu', text: o.txt })) : null;
       const contenu = boss ? [carteBoss(o), consigne] : g.objs.length === 1
         ? [iconeItem(o.ic, 'ico-mini'), texteObj(o), o.pos && !o.donjon ? [' ', puce(o.pos)] : null, o.lieu && !o.donjon ? h('span', { class: 'obj-lieu', text: o.lieu }) : null, recette(o), ouTrouver(o), dejaMontre(o) ? null : carteDonjon(o),
+           o.prevoir ? h('div', { class: 'sous-liste prevoir' }, h('span', { class: 'sources-lbl', text: 'À prévoir' }),
+             o.prevoir.map((p) => h('div', { class: 'sous-obj' }, iconeItem(p.ic, 'ico-mini'), h('b', { text: `${p.n} × ${p.item}` }), blocRecette(p.iid, p.n), ouTrouver(p)))) : null,
            o.sous ? sousEtapes(o, idx[0], fait) : null, !o.donjon && cleCible(o) && !fait ? blocAussi(cleCible(o), id) : null,
            !o.donjon && !fait ? rappelOptionnelles(o) : null]
         : [titreGroupe(o), (o.t === 2 || o.t === 3) && o.pos ? [' ', puce(o.pos)] : null, (o.t === 2 || o.t === 3) && o.lieu ? h('span', { class: 'obj-lieu', text: o.lieu }) : null,

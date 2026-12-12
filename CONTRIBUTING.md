@@ -33,6 +33,8 @@ vérifiée en jeu, ne pose pas de problème. Indiquez la source dans la colonne 
 | `optionnelles.csv` | quêtes optionnelles ajoutées (`oui`) ou retirées (`non`) à la main : `quete,optionnelle,raison` |
 | `donjons-manuels.csv` | objectifs qui se font dans un donjon sans que leur texte le dise : `quete,objectif,donjon,raison` |
 | `guides.csv` | dans quel guide va chaque succès ou catégorie de quêtes |
+| `objets-manuels.csv` | objets à prévoir qu'une étape demande sans que les données du jeu les nomment : `quete,objectif,objet,quantite,raison` |
+| `objectifs-retires.csv` | objectifs des données du jeu à retirer : `quete,objectif,raison` |
 
 Le format de chaque fichier est détaillé dans [docs/DEVELOPPEMENT.md](docs/DEVELOPPEMENT.md).
 
